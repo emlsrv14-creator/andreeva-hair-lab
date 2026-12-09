@@ -4,91 +4,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#180e28">
 <title>ANDREEVA HAIR LAB — Колесо удачи</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#100d09;color:#f5dfad;
- font-family:Arial,sans-serif;text-align:center;
- min-height:100vh;padding:25px 15px;
+ margin:0;
+ background:
+ radial-gradient(ellipse at 50% 20%,#493064 0%,#241433 42%,#10091c 100%);
+ color:#f8eaff;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ min-height:100vh;
+ padding:25px 15px 35px;
+ overflow-x:hidden;
+ position:relative;
 }
-h1{font-size:25px;letter-spacing:2px;margin:12px 0}
-.subtitle{color:#d2b77f;font-size:15px;line-height:1.5}
+
+/* Снежный фон */
+body:before{
+ content:"";
+ position:fixed;inset:0;pointer-events:none;z-index:0;
+ background-image:
+ radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),
+ radial-gradient(2px 2px at 80px 120px,#e9d8ff 98%,transparent),
+ radial-gradient(3px 3px at 150px 70px,#fff 98%,transparent),
+ radial-gradient(2px 2px at 220px 170px,#d8c0ff 98%,transparent);
+ background-size:250px 210px;
+ opacity:.55;
+ animation:snowfall 14s linear infinite;
+}
+
+@keyframes snowfall{
+ from{background-position:0 -210px}
+ to{background-position:80px 420px}
+}
+
+.page{position:relative;z-index:1;max-width:520px;margin:auto}
+
+h1{
+ font-size:24px;letter-spacing:2px;margin:12px 0;
+ color:#fff1ff;
+ text-shadow:0 0 15px #d9a8ff,0 0 30px #a45bdf;
+}
+
+.subtitle{color:#ead8ff;font-size:15px;line-height:1.5}
+
+/* Гирлянда */
+.garland{
+ display:flex;justify-content:space-around;align-items:flex-start;
+ max-width:440px;margin:0 auto 15px;
+ height:38px;position:relative;
+ border-top:2px solid #8e6aab;
+ border-radius:50%;
+}
+.bulb{
+ width:11px;height:15px;border-radius:50% 50% 45% 45%;
+ margin-top:5px;
+ background:#f6d8ff;
+ box-shadow:0 0 8px #f6d8ff,0 0 17px #e6aaff;
+ animation:blink 1.8s infinite alternate;
+}
+.bulb:nth-child(2n){background:#b9a0ff;box-shadow:0 0 10px #b9a0ff;animation-delay:.4s}
+.bulb:nth-child(3n){background:#ffb9df;box-shadow:0 0 12px #ffb9df;animation-delay:.8s}
+@keyframes blink{to{opacity:.45;filter:brightness(.7)}}
+
+/* Украшения */
+.decor{
+ position:fixed;z-index:2;pointer-events:none;
+ font-size:30px;
+ filter:drop-shadow(0 0 9px #d9a8ff);
+ animation:float 4s ease-in-out infinite;
+}
+.d1{top:95px;left:8px;font-size:35px}
+.d2{top:180px;right:7px;font-size:34px;animation-delay:1s}
+.d3{top:330px;left:5px;font-size:28px;animation-delay:2s}
+.d4{top:430px;right:8px;font-size:28px;animation-delay:.6s}
+.d5{top:560px;left:12px;font-size:32px;animation-delay:1.5s}
+.d6{top:650px;right:12px;font-size:30px;animation-delay:2.2s}
+
+@keyframes float{
+ 0%,100%{transform:translateY(0) rotate(-5deg)}
+ 50%{transform:translateY(-9px) rotate(7deg)}
+}
+
+.ornaments{
+ display:flex;justify-content:center;gap:18px;
+ margin:12px auto 4px;font-size:25px;
+ filter:drop-shadow(0 0 7px #d9b6ff);
+}
+
+/* Колесо */
 .wheel-wrap{
  position:relative;width:min(88vw,370px);
- margin:30px auto 22px;
+ margin:24px auto 22px;
+ filter:drop-shadow(0 0 15px #d7a5ff88);
+}
+.wheel-frame{
+ border:5px solid #c9a5e8;
+ border-radius:50%;padding:5px;
+ background:linear-gradient(135deg,#f3d9ff,#8c5bb7,#e9caff,#70418f);
+ box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88;
 }
 svg{width:100%;display:block;overflow:visible}
 #wheel{transform-origin:200px 200px;transition:transform 5s cubic-bezier(.12,.75,.12,1)}
-.sector{stroke:#d2ad69;stroke-width:2}
+.sector{stroke:#d9b9f1;stroke-width:2}
 .prize-label{
- fill:#f9e6bd;text-anchor:middle;
- font-size:12px;font-weight:bold;letter-spacing:.5px
+ fill:#fff3ff;text-anchor:middle;
+ font-size:12px;font-weight:bold;letter-spacing:.5px;
+ paint-order:stroke;stroke:#4a2d68;stroke-width:1px;
 }
-.center{fill:#17110a;stroke:#e5c27e;stroke-width:4}
+.center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
 .pointer{
  position:absolute;z-index:3;top:-9px;left:50%;
  transform:translateX(-50%);
  width:0;height:0;
  border-left:16px solid transparent;
  border-right:16px solid transparent;
- border-top:31px solid #f1cf8a;
- filter:drop-shadow(0 2px 4px #000);
+ border-top:31px solid #f7d8ff;
+ filter:drop-shadow(0 2px 5px #000) drop-shadow(0 0 8px #e5b4ff);
 }
+
+/* Кнопка */
 button{
- border:1px solid #e7c47e;border-radius:30px;
- background:linear-gradient(135deg,#e9cc8f,#a77b38);
- color:#21170b;font-size:17px;font-weight:bold;
+ border:1px solid #f0d5ff;border-radius:30px;
+ background:linear-gradient(135deg,#f3d5ff,#bd8ce5,#9258c2);
+ color:#29113b;font-size:17px;font-weight:bold;
  padding:16px 30px;cursor:pointer;
+ box-shadow:0 0 18px #d9a2ff88,inset 0 1px 3px #fff;
 }
 button:disabled{opacity:.55;cursor:default}
-.note{color:#bba77e;font-size:12px;margin-top:18px}
-#status{min-height:25px;color:#e8c986;font-size:14px}
+.note{color:#d8c1ed;font-size:12px;margin-top:18px}
+#status{min-height:25px;color:#f0d5ff;font-size:14px;margin-top:10px}
+
+/* Окно выигрыша */
 .overlay{
- display:none;position:fixed;inset:0;background:#090705ed;
- z-index:10;align-items:center;justify-content:center;padding:20px;
+ display:none;position:fixed;inset:0;
+ background:#10091cee;z-index:10;
+ align-items:center;justify-content:center;padding:20px;
 }
 .modal{
  width:min(100%,390px);padding:30px 22px;
- background:linear-gradient(145deg,#282017,#100d09);
- border:1px solid #c7a15e;border-radius:22px;
- box-shadow:0 0 35px #c59b4933;
+ background:
+ radial-gradient(ellipse at top,#57366f,#261536 55%,#160c23);
+ border:2px solid #d5a9f3;border-radius:24px;
+ box-shadow:0 0 35px #c88dff77;
+ position:relative;overflow:hidden;
 }
-.modal h2{color:#f3d28e;font-size:27px}
-.prize{font-size:23px;font-weight:bold;margin:22px 0;color:#fff0c9}
+.modal h2{color:#f3d6ff;font-size:27px;text-shadow:0 0 12px #d59cff}
+.prize{font-size:23px;font-weight:bold;margin:22px 0;color:#fff0ff}
 .code{
- padding:15px;border:1px dashed #d9b66e;
+ padding:15px;border:1px dashed #e2b9ff;
  border-radius:12px;font-size:22px;letter-spacing:2px;
- margin:18px 0;color:#f7d995;overflow-wrap:anywhere;
+ margin:18px 0;color:#f7d9ff;overflow-wrap:anywhere;
 }
-.modal p{line-height:1.55;color:#e4d3b1}
+.modal p{line-height:1.55;color:#ead9f5}
 .modal button{width:100%;margin-top:10px}
 .secondary{
- background:transparent;color:#f2d69e;
- border:1px solid #b89455;
+ background:transparent;color:#f2d6ff;
+ border:1px solid #c99be8;
+ box-shadow:none;
 }
 a{color:#f2d69e}
+
+/* Праздничные частицы */
+#celebration{
+ position:fixed;inset:0;pointer-events:none;
+ z-index:20;overflow:hidden;display:none;
+}
+.confetti{
+ position:absolute;top:-25px;
+ animation:confettiFall linear forwards;
+ text-shadow:0 0 10px currentColor;
+}
+@keyframes confettiFall{
+ 0%{transform:translateY(-20px) rotate(0deg) scale(.5);opacity:1}
+ 100%{transform:translateY(110vh) rotate(700deg) scale(1.2);opacity:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
+
 <body>
 
+<div class="decor d1">🍭</div>
+<div class="decor d2">🎀</div>
+<div class="decor d3">⭐</div>
+<div class="decor d4">🔮</div>
+<div class="decor d5">❄️</div>
+<div class="decor d6">🍬</div>
+
+<div class="page">
+
+<div class="garland">
+ <span class="bulb"></span><span class="bulb"></span>
+ <span class="bulb"></span><span class="bulb"></span>
+ <span class="bulb"></span><span class="bulb"></span>
+ <span class="bulb"></span><span class="bulb"></span>
+ <span class="bulb"></span><span class="bulb"></span>
+</div>
+
+<div class="ornaments">❄️ ✨ 🎄 ✨ ❄️</div>
+
 <h1>ANDREEVA HAIR LAB</h1>
+
 <div class="subtitle">
 Приветики, это колесо удачи от Насти Андреевой!<br><br>
 Ну что, готова узнать, какой подарок тебя ждёт? ✨
 </div>
 
+<div class="ornaments">🎀 🔮 ⭐ 🔮 🎀</div>
+
 <div class="wheel-wrap">
  <div class="pointer"></div>
+ <div class="wheel-frame">
  <svg viewBox="0 0 400 400">
   <g id="wheel">
-   <path class="sector" fill="#604522" d="M200 200 L200 0 A200 200 0 0 1 373.2 100 Z"/>
-   <path class="sector" fill="#292017" d="M200 200 L373.2 100 A200 200 0 0 1 373.2 300 Z"/>
-   <path class="sector" fill="#604522" d="M200 200 L373.2 300 A200 200 0 0 1 200 400 Z"/>
-   <path class="sector" fill="#292017" d="M200 200 L200 400 A200 200 0 0 1 26.8 300 Z"/>
-   <path class="sector" fill="#604522" d="M200 200 L26.8 300 A200 200 0 0 1 26.8 100 Z"/>
-   <path class="sector" fill="#292017" d="M200 200 L26.8 100 A200 200 0 0 1 200 0 Z"/>
+   <path class="sector" fill="#754a9c" d="M200 200 L200 0 A200 200 0 0 1 373.2 100 Z"/>
+   <path class="sector" fill="#39234f" d="M200 200 L373.2 100 A200 200 0 0 1 373.2 300 Z"/>
+   <path class="sector" fill="#754a9c" d="M200 200 L373.2 300 A200 200 0 0 1 200 400 Z"/>
+   <path class="sector" fill="#39234f" d="M200 200 L200 400 A200 200 0 0 1 26.8 300 Z"/>
+   <path class="sector" fill="#754a9c" d="M200 200 L26.8 300 A200 200 0 0 1 26.8 100 Z"/>
+   <path class="sector" fill="#39234f" d="M200 200 L26.8 100 A200 200 0 0 1 200 0 Z"/>
 
    <g class="prize-label" transform="translate(252 110) rotate(60)">
     <text y="-7">КУПОН</text><text y="9">500 ₽</text>
@@ -110,16 +253,24 @@ a{color:#f2d69e}
    </g>
   </g>
   <circle class="center" cx="200" cy="200" r="32"/>
-  <text x="200" y="205" fill="#f3d28e" font-size="15" text-anchor="middle">★</text>
+  <text x="200" y="205" fill="#f3d8ff" font-size="15" text-anchor="middle">★</text>
  </svg>
+ </div>
 </div>
+
+<div class="ornaments">🍭 ⭐ ❄️ 🎁 ⭐ 🍭</div>
 
 <button id="spinButton" onclick="spin()">Крутить колесо!</button>
 <div id="status"></div>
 <div class="note">Один Telegram-аккаунт — один подарок 💛</div>
 
+</div>
+
+<div id="celebration"></div>
+
 <div class="overlay" id="overlay">
  <div class="modal">
+  <div class="ornaments">⭐ 🎀 ⭐</div>
   <h2>Ура! Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
   <p>Это твой подарок от Насти Андреевой и ANDREEVA HAIR LAB! 💛<br><br>
@@ -151,6 +302,29 @@ const prizes = [
 let currentCode = "";
 let spinning = false;
 let rotation = 0;
+
+function celebrate() {
+    const area = document.getElementById("celebration");
+    const symbols = ["⭐","✨","❄️","💜","🎀","✦","🍬"];
+    area.innerHTML = "";
+    area.style.display = "block";
+
+    for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+        piece.style.left = Math.random()*100 + "%";
+        piece.style.animationDuration = (2.5+Math.random()*3)+"s";
+        piece.style.animationDelay = Math.random()*1.2+"s";
+        piece.style.fontSize = (14+Math.random()*20)+"px";
+        area.appendChild(piece);
+    }
+
+    setTimeout(() => {
+        area.style.display = "none";
+        area.innerHTML = "";
+    }, 6500);
+}
 
 async function spin() {
     if (spinning) return;
@@ -202,6 +376,7 @@ async function spin() {
             document.getElementById("prize").textContent = data.prize;
             document.getElementById("code").textContent = data.code;
             document.getElementById("overlay").style.display = "flex";
+            celebrate();
             status.textContent = data.already_played
                 ? "Это твой ранее сохранённый подарок 💛"
                 : "Твой подарок сохранён! 💛";
