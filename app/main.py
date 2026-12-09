@@ -504,3 +504,34 @@ async def admin_stats(request: AdminRequest):
             for row in prizes
         ]
     }
+
+
+class RedeemRequest(BaseModel):
+    init_data: str
+    participant_telegram_id: int
+
+
+@app.post("/api/admin/redeem")
+async def redeem_coupon(request: RedeemRequest):
+    user = verify_telegram_data(request.init_data)
+
+    if str(user["id"]) != str(ADMIN_TELEGRAM_ID):
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        result = conn.execute("""
+            UPDATE participants
+            SET coupon_used = TRUE
+            WHERE telegram_id = %s
+              AND prize IS NOT NULL
+              AND coupon_used = FALSE
+            RETURNING telegram_id
+        """, (request.participant_telegram_id,)).fetchone()
+
+    if not result:
+        raise HTTPException(
+            status_code=400,
+            detail="Купон уже использован или участница не найдена"
+        )
+
+    return {"status": "redeemed"}
