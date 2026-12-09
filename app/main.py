@@ -6,29 +6,30 @@ import hmac
 import hashlib
 import random
 import time
-from pathlib import Path
 from urllib.parse import parse_qsl
 from contextlib import asynccontextmanager
 
 import psycopg
 from aiogram import Bot, Dispatcher, Router, F
-from aiogram.filters import CommandStart
+from aiogram.filters import CommandStart, Command
 from aiogram.types import (
-    Message, CallbackQuery, InlineKeyboardMarkup,
-    InlineKeyboardButton, WebAppInfo
+    Message,
+    CallbackQuery,
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
+    WebAppInfo,
 )
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_TELEGRAM_ID = os.getenv("ADMIN_TELEGRAM_ID")
 CHANNEL_ID = os.getenv("CHANNEL_ID", "@andreevahairlab")
 
-APP_URL = "https://andreeva-hair-lab-production.up.railway.app/"
 WEBAPP_URL = "https://andreeva-hair-lab-production.up.railway.app/"
 
 PRIZES = [
@@ -84,18 +85,13 @@ def webapp_keyboard():
 def save_participant(user):
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute("""
-            INSERT INTO participants
-                (telegram_id, name, username)
+            INSERT INTO participants (telegram_id, name, username)
             VALUES (%s, %s, %s)
             ON CONFLICT (telegram_id)
             DO UPDATE SET
                 name = EXCLUDED.name,
                 username = EXCLUDED.username
-        """, (
-            user.id,
-            user.full_name,
-            user.username
-        ))
+        """, (user.id, user.full_name, user.username))
 
 
 @router.message(CommandStart())
@@ -110,6 +106,20 @@ async def start(message: Message):
         "Привет! 💛 Добро пожаловать в ANDREEVA HAIR LAB!\n\n"
         "Чтобы получить подарок, подпишись на наш канал:",
         reply_markup=subscription_keyboard()
+    )
+
+
+@router.message(Command("privacy"))
+async def privacy_command(message: Message):
+    await message.answer(
+        "Информация об обработке данных:\n\n"
+        "Telegram ID, имя и username используются для организации "
+        "участия и учёта выигрыша. Телефон можно будет предоставить "
+        "добровольно отдельно.\n\n"
+        "По вопросам обработки данных: @nastaybluu.\n\n"
+        "Это предварительное уведомление. До публичного запуска "
+        "его необходимо дополнить юридическими данными оператора "
+        "и сроками хранения."
     )
 
 
@@ -138,9 +148,9 @@ async def check_subscription(callback: CallbackQuery):
 
         await callback.answer("Подписка подтверждена! 💛")
         await callback.message.answer(
-            "Ура! Подписка подтверждена! ✨\n\n"
+            "Ура! Ты подписана на наш канал! ✨\n\n"
             "Перед участием ознакомься с информацией об обработке "
-            "персональных данных: /privacy\n\n"
+            "данных командой /privacy.\n\n"
             "Если согласна, нажми кнопку ниже.",
             reply_markup=consent_keyboard()
         )
@@ -178,7 +188,10 @@ async def decline_consent(callback: CallbackQuery):
 
 def verify_telegram_data(init_data):
     if not BOT_TOKEN or not init_data:
-        raise HTTPException(401, "Telegram authentication required")
+        raise HTTPException(
+            status_code=401,
+            detail="Telegram authentication required"
+        )
 
     try:
         values = dict(parse_qsl(init_data, keep_blank_values=True))
@@ -208,92 +221,28 @@ def verify_telegram_data(init_data):
             raise ValueError("Invalid hash")
 
         auth_date = int(values["auth_date"])
+
         if auth_date > time.time() + 60:
             raise ValueError("Invalid auth date")
+
         if time.time() - auth_date > 86400:
             raise ValueError("Expired auth data")
 
-        user = json.loads(values["user"])
-        return user
+        return json.loads(values["user"])
 
     except Exception:
-        raise HTTPException(401, "Invalid Telegram authentication")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid Telegram authentication"
+        )
 
 
 class SpinRequest(BaseModel):
     init_data: str
 
 
-@app.post("/api/spin")
-async def spin(request: SpinRequest):
-    user = verify_telegram_data(request.init_data)
-    telegram_id = int(user["id"])
-
-    new_win = False
-
-    with psycopg.connect(DATABASE_URL) as conn:
-        participant = conn.execute("""
-            SELECT name, username, prize, code, consent_at
-            FROM participants
-            WHERE telegram_id = %s
-            FOR UPDATE
-        """, (telegram_id,)).fetchone()
-
-        if not participant:
-            raise HTTPException(403, "Start the bot first")
-
-        name, username, old_prize, old_code, consent_at = participant
-
-        if not consent_at:
-            raise HTTPException(403, "Consent required")
-
-        if old_prize:
-            return {
-                "prize": old_prize,
-                "code": old_code,
-                "already_played": True
-            }
-
-        selected = random.choices(
-            PRIZES,
-            weights=[item["weight"] for item in PRIZES],
-            k=1
-        )[0]
-
-        conn.execute("""
-            UPDATE participants
-            SET prize = %s, code = %s
-            WHERE telegram_id = %s
-        """, (
-            selected["name"],
-            selected["code"],
-            telegram_id
-        ))
-
-        new_win = True
-
-    if new_win and bot and ADMIN_TELEGRAM_ID:
-        try:
-            await bot.send_message(
-                int(ADMIN_TELEGRAM_ID),
-                "🎉 Новый участник колеса!\n\n"
-                f"Имя: {name or 'Не указано'}\n"
-                f"Telegram: @{username or 'не указан'}\n"
-                f"Приз: {selected['name']}\n"
-                f"Код: {selected['code']}"
-            )
-        except Exception:
-            pass
-
-    return {
-        "prize": selected["name"],
-        "code": selected["code"],
-        "already_played": False
-    }
-
-
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app):
     if DATABASE_URL:
         with psycopg.connect(DATABASE_URL) as conn:
             conn.execute("""
@@ -311,7 +260,13 @@ async def lifespan(app: FastAPI):
                 )
             """)
 
+            conn.execute("""
+                ALTER TABLE participants
+                ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ
+            """)
+
     task = None
+
     if bot:
         task = asyncio.create_task(dp.start_polling(bot))
 
@@ -321,6 +276,7 @@ async def lifespan(app: FastAPI):
         if task:
             await dp.stop_polling()
             await task
+
         if bot:
             await bot.session.close()
 
@@ -347,7 +303,9 @@ def db_health():
     try:
         with psycopg.connect(DATABASE_URL) as conn:
             conn.execute("SELECT 1")
+
         return {"status": "database_connected"}
+
     except Exception:
         return JSONResponse(
             status_code=503,
@@ -355,21 +313,88 @@ def db_health():
         )
 
 
+@app.post("/api/spin")
+async def spin(request: SpinRequest):
+    user = verify_telegram_data(request.init_data)
+    telegram_id = int(user["id"])
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        participant = conn.execute("""
+            SELECT name, username, prize, code, consent_at
+            FROM participants
+            WHERE telegram_id = %s
+            FOR UPDATE
+        """, (telegram_id,)).fetchone()
+
+        if not participant:
+            raise HTTPException(
+                status_code=403,
+                detail="Start the bot first"
+            )
+
+        name, username, old_prize, old_code, consent_at = participant
+
+        if not consent_at:
+            raise HTTPException(
+                status_code=403,
+                detail="Consent required"
+            )
+
+        if old_prize:
+            return {
+                "prize": old_prize,
+                "code": old_code,
+                "already_played": True
+            }
+
+        selected = random.choices(
+            PRIZES,
+            weights=[item["weight"] for item in PRIZES],
+            k=1
+        )[0]
+
+        conn.execute("""
+            UPDATE participants
+            SET prize = %s, code = %s
+            WHERE telegram_id = %s
+        """, (selected["name"], selected["code"], telegram_id))
+
+    if bot and ADMIN_TELEGRAM_ID:
+        try:
+            await bot.send_message(
+                int(ADMIN_TELEGRAM_ID),
+                "🎉 Новый участник колеса!\n\n"
+                f"Имя: {name or 'Не указано'}\n"
+                f"Telegram: @{username or 'не указан'}\n"
+                f"Приз: {selected['name']}\n"
+                f"Код: {selected['code']}"
+            )
+        except Exception:
+            pass
+
+    return {
+        "prize": selected["name"],
+        "code": selected["code"],
+        "already_played": False
+    }
+
+
 @app.get("/privacy")
 def privacy():
     return {
         "notice": (
-            "Проект ANDREEVA HAIR LAB использует Telegram ID, "
-            "имя и username для организации участия в розыгрыше, "
-            "учёта выигрыша и связи с участницей. "
-            "Телефон может быть предоставлен добровольно отдельно. "
-            "Для вопросов об обработке данных напишите @nastaybluu. "
-            "Перед публичным запуском необходимо дополнить это "
-            "уведомление юридическими данными оператора и сроками хранения."
+            "Предварительное уведомление ANDREEVA HAIR LAB. "
+            "Используются Telegram ID, имя и username для организации "
+            "участия и учёта выигрышей. Телефон предоставляется "
+            "добровольно. По вопросам: @nastaybluu. "
+            "До публичного запуска необходимо дополнить сведения "
+            "о юридическом операторе и сроках хранения данных."
         )
     }
 
 
 @app.get("/")
 def index():
-    return FileResponse(ROOT / "static" / "index.html")
+    return FileResponse(
+        os.path.join(ROOT, "static", "index.html")
+    )
