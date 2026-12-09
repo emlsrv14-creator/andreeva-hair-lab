@@ -241,6 +241,15 @@ class SpinRequest(BaseModel):
     init_data: str
 
 
+class AdminRequest(BaseModel):
+    init_data: str
+
+
+class RedeemRequest(BaseModel):
+    init_data: str
+    participant_telegram_id: int
+
+
 @asynccontextmanager
 async def lifespan(app):
     if DATABASE_URL:
@@ -263,6 +272,11 @@ async def lifespan(app):
             conn.execute("""
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ
+            """)
+
+            conn.execute("""
+                ALTER TABLE participants
+                ADD COLUMN IF NOT EXISTS coupon_used BOOLEAN DEFAULT FALSE
             """)
 
     task = None
@@ -399,9 +413,6 @@ def index():
         os.path.join(ROOT, "static", "index.html")
     )
 
-class AdminRequest(BaseModel):
-    init_data: str
-
 
 @app.post("/api/admin/participants")
 async def admin_participants(request: AdminRequest):
@@ -412,7 +423,8 @@ async def admin_participants(request: AdminRequest):
 
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
-            SELECT telegram_id, name, username, prize, code, created_at
+            SELECT telegram_id, name, username, prize, code,
+                   created_at, coupon_used
             FROM participants
             WHERE prize IS NOT NULL
             ORDER BY created_at DESC
@@ -426,37 +438,12 @@ async def admin_participants(request: AdminRequest):
                 "username": row[2],
                 "prize": row[3],
                 "code": row[4],
-                "created_at": row[5].isoformat() if row[5] else None
+                "created_at": row[5].isoformat() if row[5] else None,
+                "coupon_used": row[6]
             }
             for row in rows
         ]
     }
-
-
-@app.get("/admin")
-def admin_page():
-    return FileResponse(
-        os.path.join(ROOT, "static", "admin.html")
-    )
-
-
-@router.message(Command("admin"))
-async def admin_command(message: Message):
-    if str(message.from_user.id) != str(ADMIN_TELEGRAM_ID):
-        await message.answer("Доступ запрещён.")
-        return
-
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(
-            text="Открыть админ-панель 🔐",
-            web_app=WebAppInfo(url=WEBAPP_URL + "admin")
-        )]
-    ])
-
-    await message.answer(
-        "Панель управления ANDREEVA HAIR LAB 💛",
-        reply_markup=keyboard
-    )
 
 
 @app.post("/api/admin/stats")
@@ -506,11 +493,6 @@ async def admin_stats(request: AdminRequest):
     }
 
 
-class RedeemRequest(BaseModel):
-    init_data: str
-    participant_telegram_id: int
-
-
 @app.post("/api/admin/redeem")
 async def redeem_coupon(request: RedeemRequest):
     user = verify_telegram_data(request.init_data)
@@ -535,3 +517,29 @@ async def redeem_coupon(request: RedeemRequest):
         )
 
     return {"status": "redeemed"}
+
+
+@router.message(Command("admin"))
+async def admin_command(message: Message):
+    if str(message.from_user.id) != str(ADMIN_TELEGRAM_ID):
+        await message.answer("Доступ запрещён.")
+        return
+
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(
+            text="Открыть админ-панель 🔐",
+            web_app=WebAppInfo(url=WEBAPP_URL + "admin")
+        )]
+    ])
+
+    await message.answer(
+        "Панель управления ANDREEVA HAIR LAB 💛",
+        reply_markup=keyboard
+    )
+
+
+@app.get("/admin")
+def admin_page():
+    return FileResponse(
+        os.path.join(ROOT, "static", "admin.html")
+    )
