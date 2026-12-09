@@ -398,3 +398,36 @@ def index():
     return FileResponse(
         os.path.join(ROOT, "static", "index.html")
     )
+
+class AdminRequest(BaseModel):
+    init_data: str
+
+
+@app.post("/api/admin/participants")
+async def admin_participants(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+
+    if str(user["id"]) != str(ADMIN_TELEGRAM_ID):
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("""
+            SELECT telegram_id, name, username, prize, code, created_at
+            FROM participants
+            WHERE prize IS NOT NULL
+            ORDER BY created_at DESC
+        """).fetchall()
+
+    return {
+        "participants": [
+            {
+                "telegram_id": row[0],
+                "name": row[1],
+                "username": row[2],
+                "prize": row[3],
+                "code": row[4],
+                "created_at": row[5].isoformat() if row[5] else None
+            }
+            for row in rows
+        ]
+    }
