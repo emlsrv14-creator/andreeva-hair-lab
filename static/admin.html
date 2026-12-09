@@ -1,1 +1,138 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANDREEVA HAIR LAB — Админ-панель</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body {
+  margin: 0;
+  padding: 22px 15px;
+  background: #100d09;
+  color: #f5dfad;
+  font-family: Arial, sans-serif;
+}
+h1 { font-size: 21px; text-align: center; }
+.summary {
+  text-align: center;
+  color: #e7c47e;
+  margin: 22px 0;
+}
+.card {
+  background: #282017;
+  border: 1px solid #9d7a45;
+  border-radius: 14px;
+  padding: 15px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.name { font-size: 17px; font-weight: bold; }
+.muted { color: #c4b18d; font-size: 13px; line-height: 1.6; }
+.prize { color: #f5d28e; margin-top: 10px; }
+button {
+  display: block;
+  margin: 18px auto;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 25px;
+  background: #d7b575;
+  color: #21170b;
+  font-weight: bold;
+}
+#error { color: #ff9b8e; text-align: center; }
+</style>
+</head>
+<body>
+<h1>ANDREEVA HAIR LAB</h1>
+<div class="summary">
+  <div>АДМИНИСТРАТИВНАЯ ПАНЕЛЬ</div>
+  <h2 id="count">Загрузка…</h2>
+  <div>Участниц получили подарок</div>
+</div>
+<button onclick="loadParticipants()">Обновить список</button>
+<div id="error"></div>
+<div id="list"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+async function loadParticipants() {
+  const error = document.getElementById("error");
+  const list = document.getElementById("list");
+  error.textContent = "";
+  list.innerHTML = "Загружаем данные…";
+
+  if (!tg || !tg.initData) {
+    list.innerHTML = "";
+    error.textContent = "Открой панель через Telegram.";
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/admin/participants", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({init_data: tg.initData})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Нет доступа");
+    }
+
+    const participants = data.participants || [];
+    document.getElementById("count").textContent =
+      participants.length;
+
+    list.innerHTML = "";
+
+    if (!participants.length) {
+      list.textContent = "Пока нет полученных призов.";
+      return;
+    }
+
+    participants.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = p.name || "Без имени";
+
+      const details = document.createElement("div");
+      details.className = "muted";
+      details.textContent =
+        "Telegram: " + (p.username ? "@" + p.username : "не указан") +
+        " · ID: " + p.telegram_id;
+
+      const prize = document.createElement("div");
+      prize.className = "prize";
+      prize.textContent = "Приз: " + (p.prize || "—");
+
+      const code = document.createElement("div");
+      code.textContent = "Кодовое слово: " + (p.code || "—");
+
+      const date = document.createElement("div");
+      date.className = "muted";
+      date.textContent = p.created_at
+        ? "Дата: " + new Date(p.created_at).toLocaleString("ru-RU")
+        : "";
+
+      card.append(name, details, prize, code, date);
+      list.appendChild(card);
+    });
+  } catch (e) {
+    list.innerHTML = "";
+    error.textContent = e.message;
+  }
+}
+</script>
+</body>
+</html>
