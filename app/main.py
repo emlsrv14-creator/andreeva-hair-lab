@@ -457,3 +457,50 @@ async def admin_command(message: Message):
         "Панель управления ANDREEVA HAIR LAB 💛",
         reply_markup=keyboard
     )
+
+
+@app.post("/api/admin/stats")
+async def admin_stats(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+
+    if str(user["id"]) != str(ADMIN_TELEGRAM_ID):
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        total = conn.execute("""
+            SELECT COUNT(*) FROM participants
+        """).fetchone()[0]
+
+        winners = conn.execute("""
+            SELECT COUNT(*) FROM participants
+            WHERE prize IS NOT NULL
+        """).fetchone()[0]
+
+        unused = conn.execute("""
+            SELECT COUNT(*) FROM participants
+            WHERE prize IS NOT NULL AND coupon_used = FALSE
+        """).fetchone()[0]
+
+        used = conn.execute("""
+            SELECT COUNT(*) FROM participants
+            WHERE prize IS NOT NULL AND coupon_used = TRUE
+        """).fetchone()[0]
+
+        prizes = conn.execute("""
+            SELECT prize, COUNT(*)
+            FROM participants
+            WHERE prize IS NOT NULL
+            GROUP BY prize
+            ORDER BY prize
+        """).fetchall()
+
+    return {
+        "total_participants": total,
+        "winners": winners,
+        "unused_coupons": unused,
+        "used_coupons": used,
+        "prizes": [
+            {"name": row[0], "count": row[1]}
+            for row in prizes
+        ]
+    }
