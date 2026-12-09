@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,6 +6,7 @@
 <title>ANDREEVA HAIR LAB — Админ-панель</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+* { box-sizing: border-box; }
 body {
   margin: 0;
   padding: 22px 15px;
@@ -14,125 +14,238 @@ body {
   color: #f5dfad;
   font-family: Arial, sans-serif;
 }
-h1 { font-size: 21px; text-align: center; }
-.summary {
+h1 {
+  font-size: 22px;
   text-align: center;
-  color: #e7c47e;
-  margin: 22px 0;
+  letter-spacing: 1px;
 }
-.card {
+.subtitle {
+  text-align: center;
+  color: #d2b77f;
+  margin-bottom: 25px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.stat, .card {
   background: #282017;
   border: 1px solid #9d7a45;
   border-radius: 14px;
   padding: 15px;
+}
+.stat {
+  text-align: center;
+}
+.stat-number {
+  display: block;
+  font-size: 27px;
+  color: #f5d28e;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+.stat-label {
+  color: #c4b18d;
+  font-size: 13px;
+}
+.section-title {
+  margin-top: 28px;
+  font-size: 18px;
+}
+.card {
   margin: 12px 0;
   overflow-wrap: anywhere;
 }
-.name { font-size: 17px; font-weight: bold; }
-.muted { color: #c4b18d; font-size: 13px; line-height: 1.6; }
-.prize { color: #f5d28e; margin-top: 10px; }
-button {
-  display: block;
-  margin: 18px auto;
-  padding: 13px 22px;
-  border: 0;
-  border-radius: 25px;
-  background: #d7b575;
-  color: #21170b;
+.name {
+  font-size: 17px;
   font-weight: bold;
 }
-#error { color: #ff9b8e; text-align: center; }
+.muted {
+  color: #c4b18d;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 7px;
+}
+.prize {
+  color: #f5d28e;
+  margin-top: 10px;
+  font-weight: bold;
+}
+button {
+  display: block;
+  width: 100%;
+  margin: 18px auto;
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 25px;
+  background: linear-gradient(135deg,#e9cc8f,#a77b38);
+  color: #21170b;
+  font-size: 16px;
+  font-weight: bold;
+}
+#error {
+  color: #ff9b8e;
+  text-align: center;
+  line-height: 1.5;
+}
+#loading {
+  text-align: center;
+  color: #d2b77f;
+  margin: 20px 0;
+}
+.empty {
+  color: #c4b18d;
+  text-align: center;
+  padding: 20px;
+}
 </style>
 </head>
 <body>
 <h1>ANDREEVA HAIR LAB</h1>
-<div class="summary">
-  <div>АДМИНИСТРАТИВНАЯ ПАНЕЛЬ</div>
-  <h2 id="count">Загрузка…</h2>
-  <div>Участниц получили подарок</div>
-</div>
-<button onclick="loadParticipants()">Обновить список</button>
+<div class="subtitle">АДМИНИСТРАТИВНАЯ ПАНЕЛЬ 💛</div>
+<div id="loading">Загружаем статистику…</div>
 <div id="error"></div>
+<div class="stats">
+  <div class="stat">
+    <span class="stat-number" id="total">—</span>
+    <span class="stat-label">Всего участниц</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number" id="winners">—</span>
+    <span class="stat-label">Выдано подарков</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number" id="unused">—</span>
+    <span class="stat-label">Не использовано</span>
+  </div>
+  <div class="stat">
+    <span class="stat-number" id="used">—</span>
+    <span class="stat-label">Использовано</span>
+  </div>
+</div>
+<h2 class="section-title">Статистика по призам</h2>
+<div id="prizeStats"></div>
+<h2 class="section-title">Участницы и их подарки</h2>
 <div id="list"></div>
-
+<button onclick="loadAll()">Обновить данные ↻</button>
 <script>
 const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
 }
-
-async function loadParticipants() {
-  const error = document.getElementById("error");
-  const list = document.getElementById("list");
-  error.textContent = "";
-  list.innerHTML = "Загружаем данные…";
-
+async function apiRequest(path) {
   if (!tg || !tg.initData) {
-    list.innerHTML = "";
-    error.textContent = "Открой панель через Telegram.";
+    throw new Error("Открой панель через кнопку в Telegram.");
+  }
+  const response = await fetch(path, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      init_data: tg.initData
+    })
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.detail || "Ошибка доступа");
+  }
+  return data;
+}
+function addText(parent, tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = value;
+  parent.appendChild(element);
+  return element;
+}
+async function loadStats() {
+  const data = await apiRequest("/api/admin/stats");
+  document.getElementById("total").textContent =
+    data.total_participants;
+  document.getElementById("winners").textContent =
+    data.winners;
+  document.getElementById("unused").textContent =
+    data.unused_coupons;
+  document.getElementById("used").textContent =
+    data.used_coupons;
+  const container = document.getElementById("prizeStats");
+  container.replaceChildren();
+  if (!data.prizes.length) {
+    addText(container, "div", "empty", "Пока нет выданных призов.");
     return;
   }
-
+  data.prizes.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+    addText(card, "div", "name", item.name);
+    addText(card, "div", "muted", "Выдано: " + item.count);
+    container.appendChild(card);
+  });
+}
+async function loadParticipants() {
+  const data = await apiRequest("/api/admin/participants");
+  const container = document.getElementById("list");
+  container.replaceChildren();
+  if (!data.participants.length) {
+    addText(container, "div", "empty", "Пока нет участников с выданными призами.");
+    return;
+  }
+  data.participants.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    addText(card, "div", "name", p.name || "Без имени");
+    addText(
+      card,
+      "div",
+      "muted",
+      "Telegram: " + (p.username ? "@" + p.username : "не указан")
+    );
+    addText(card, "div", "muted", "ID: " + p.telegram_id);
+    addText(
+      card,
+      "div",
+      "prize",
+      "Приз: " + (p.prize || "—")
+    );
+    addText(
+      card,
+      "div",
+      "",
+      "Кодовое слово: " + (p.code || "—")
+    );
+    addText(
+      card,
+      "div",
+      "muted",
+      "Дата: " + (
+        p.created_at
+          ? new Date(p.created_at).toLocaleString("ru-RU")
+          : "не указана"
+      )
+    );
+    container.appendChild(card);
+  });
+}
+async function loadAll() {
+  const loading = document.getElementById("loading");
+  const error = document.getElementById("error");
+  loading.textContent = "Обновляем данные…";
+  error.textContent = "";
   try {
-    const response = await fetch("/api/admin/participants", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({init_data: tg.initData})
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.detail || "Нет доступа");
-    }
-
-    const participants = data.participants || [];
-    document.getElementById("count").textContent =
-      participants.length;
-
-    list.innerHTML = "";
-
-    if (!participants.length) {
-      list.textContent = "Пока нет полученных призов.";
-      return;
-    }
-
-    participants.forEach(p => {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const name = document.createElement("div");
-      name.className = "name";
-      name.textContent = p.name || "Без имени";
-
-      const details = document.createElement("div");
-      details.className = "muted";
-      details.textContent =
-        "Telegram: " + (p.username ? "@" + p.username : "не указан") +
-        " · ID: " + p.telegram_id;
-
-      const prize = document.createElement("div");
-      prize.className = "prize";
-      prize.textContent = "Приз: " + (p.prize || "—");
-
-      const code = document.createElement("div");
-      code.textContent = "Кодовое слово: " + (p.code || "—");
-
-      const date = document.createElement("div");
-      date.className = "muted";
-      date.textContent = p.created_at
-        ? "Дата: " + new Date(p.created_at).toLocaleString("ru-RU")
-        : "";
-
-      card.append(name, details, prize, code, date);
-      list.appendChild(card);
-    });
+    await Promise.all([
+      loadStats(),
+      loadParticipants()
+    ]);
+    loading.textContent = "Данные обновлены 💛";
   } catch (e) {
-    list.innerHTML = "";
+    loading.textContent = "";
     error.textContent = e.message;
   }
 }
+loadAll();
 </script>
 </body>
 </html>
