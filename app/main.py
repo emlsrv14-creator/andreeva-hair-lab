@@ -431,3 +431,10 @@ async def admin_participants(request: AdminRequest):
             for row in rows
         ]
     }
+
+
+@app.get("/admin")
+def admin_page():
+    return FileResponse(
+        os.path.join(ROOT, "static", "admin.html")
+    )
