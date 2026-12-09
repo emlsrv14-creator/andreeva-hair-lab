@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANDREEVA HAIR LAB — Колесо призов</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b56d;--bg:#090909}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#252016,#090909 60%);color:#f7f1e5;font:16px Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,520px);text-align:center;border:1px solid #6f592d;border-radius:22px;padding:28px;background:#0d0d0de8;box-shadow:0 20px 70px #000}
+h1{color:var(--gold);letter-spacing:2px;font-size:25px}p{color:#d5c9b2;line-height:1.5}
+.wheel{width:min(78vw,330px);aspect-ratio:1;border-radius:50%;margin:24px auto;background:conic-gradient(#b38a3e 0 60deg,#17130d 60deg 120deg,#b38a3e 120deg 180deg,#17130d 180deg 240deg,#b38a3e 240deg 300deg,#17130d 300deg);border:7px solid var(--gold);display:grid;place-items:center;position:relative}
+.wheel:after{content:"";position:absolute;top:-16px;border-left:14px solid transparent;border-right:14px solid transparent;border-top:0;border-bottom:25px solid #f4d58c}
+.center{width:90px;height:90px;border-radius:50%;background:#090909;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:bold}
+button{background:linear-gradient(135deg,#f1d58f,#a77b32);color:#15110a;border:0;border-radius:999px;padding:15px 28px;font-weight:bold;font-size:16px}
+small{display:block;color:#9e927e;margin-top:18px}
+</style>
+</head>
+<body><main>
+<h1>ANDREEVA HAIR LAB</h1>
+<p>Премиальное колесо подарков</p>
+<div class="wheel"><div class="center">AH</div></div>
+<button onclick="alert('Демо-версия: розыгрыш пока не подключён к серверу.')">Крутить колесо</button>
+<small>Демонстрационный макет. Не выдаёт реальные призы.</small>
+</main></body></html>
