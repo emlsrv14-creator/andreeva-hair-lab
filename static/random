@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANDREEVA HAIR LAB — Колесо удачи</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100d09;color:#f5dfad;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;padding:25px 15px;
+}
+h1{font-size:25px;letter-spacing:2px;margin:12px 0}
+.subtitle{color:#d2b77f;font-size:15px;line-height:1.5}
+.wheel-wrap{
+ position:relative;width:min(88vw,370px);
+ margin:30px auto 22px;
+}
+svg{width:100%;display:block;overflow:visible}
+#wheel{transform-origin:200px 200px;transition:transform 5s cubic-bezier(.12,.75,.12,1)}
+.sector{stroke:#d2ad69;stroke-width:2}
+.prize-label{
+ fill:#f9e6bd;text-anchor:middle;
+ font-size:12px;font-weight:bold;letter-spacing:.5px
+}
+.center{fill:#17110a;stroke:#e5c27e;stroke-width:4}
+.pointer{
+ position:absolute;z-index:3;top:-9px;left:50%;
+ transform:translateX(-50%);
+ width:0;height:0;
+ border-left:16px solid transparent;
+ border-right:16px solid transparent;
+ border-top:31px solid #f1cf8a;
+ filter:drop-shadow(0 2px 4px #000);
+}
+button{
+ border:1px solid #e7c47e;border-radius:30px;
+ background:linear-gradient(135deg,#e9cc8f,#a77b38);
+ color:#21170b;font-size:17px;font-weight:bold;
+ padding:16px 30px;cursor:pointer;
+}
+button:disabled{opacity:.55;cursor:default}
+.note{color:#bba77e;font-size:12px;margin-top:18px}
+#status{min-height:25px;color:#e8c986;font-size:14px}
+.overlay{
+ display:none;position:fixed;inset:0;background:#090705ed;
+ z-index:10;align-items:center;justify-content:center;padding:20px;
+}
+.modal{
+ width:min(100%,390px);padding:30px 22px;
+ background:linear-gradient(145deg,#282017,#100d09);
+ border:1px solid #c7a15e;border-radius:22px;
+ box-shadow:0 0 35px #c59b4933;
+}
+.modal h2{color:#f3d28e;font-size:27px}
+.prize{font-size:23px;font-weight:bold;margin:22px 0;color:#fff0c9}
+.code{
+ padding:15px;border:1px dashed #d9b66e;
+ border-radius:12px;font-size:22px;letter-spacing:2px;
+ margin:18px 0;color:#f7d995;overflow-wrap:anywhere;
+}
+.modal p{line-height:1.55;color:#e4d3b1}
+.modal button{width:100%;margin-top:10px}
+.secondary{
+ background:transparent;color:#f2d69e;
+ border:1px solid #b89455;
+}
+a{color:#f2d69e}
+</style>
+</head>
+<body>
+
+<h1>ANDREEVA HAIR LAB</h1>
+<div class="subtitle">
+Приветики, это колесо удачи от Насти Андреевой!<br><br>
+Ну что, готова узнать, какой подарок тебя ждёт? ✨
+</div>
+
+<div class="wheel-wrap">
+ <div class="pointer"></div>
+ <svg viewBox="0 0 400 400">
+  <g id="wheel">
+   <path class="sector" fill="#604522" d="M200 200 L200 0 A200 200 0 0 1 373.2 100 Z"/>
+   <path class="sector" fill="#292017" d="M200 200 L373.2 100 A200 200 0 0 1 373.2 300 Z"/>
+   <path class="sector" fill="#604522" d="M200 200 L373.2 300 A200 200 0 0 1 200 400 Z"/>
+   <path class="sector" fill="#292017" d="M200 200 L200 400 A200 200 0 0 1 26.8 300 Z"/>
+   <path class="sector" fill="#604522" d="M200 200 L26.8 300 A200 200 0 0 1 26.8 100 Z"/>
+   <path class="sector" fill="#292017" d="M200 200 L26.8 100 A200 200 0 0 1 200 0 Z"/>
+
+   <g class="prize-label" transform="translate(252 110) rotate(60)">
+    <text y="-7">КУПОН</text><text y="9">500 ₽</text>
+   </g>
+   <g class="prize-label" transform="translate(304 200)">
+    <text y="-7">КУПОН</text><text y="9">1 000 ₽</text>
+   </g>
+   <g class="prize-label" transform="translate(252 290) rotate(-60)">
+    <text y="-7">ХОЛОДНЫЙ</text><text y="9">УХОД</text>
+   </g>
+   <g class="prize-label" transform="translate(148 290) rotate(60)">
+    <text y="-7">СКИДКА</text><text y="9">10%</text>
+   </g>
+   <g class="prize-label" transform="translate(96 200)">
+    <text y="-7">СКИДКА</text><text y="9">15%</text>
+   </g>
+   <g class="prize-label" transform="translate(148 110) rotate(-60)">
+    <text y="-7">СКИДКА</text><text y="9">20%</text>
+   </g>
+  </g>
+  <circle class="center" cx="200" cy="200" r="32"/>
+  <text x="200" y="205" fill="#f3d28e" font-size="15" text-anchor="middle">★</text>
+ </svg>
+</div>
+
+<button id="spinButton" onclick="spin()">Крутить колесо!</button>
+<div id="status"></div>
+<div class="note">Один Telegram-аккаунт — один подарок 💛</div>
+
+<div class="overlay" id="overlay">
+ <div class="modal">
+  <h2>Ура! Поздравляю! 🎉</h2>
+  <div class="prize" id="prize"></div>
+  <p>Это твой подарок от Насти Андреевой и ANDREEVA HAIR LAB! 💛<br><br>
+  Сохрани своё кодовое слово и покажи его при записи. Буду рада видеть тебя и подарить твоим волосам ещё больше красоты!</p>
+  <div class="code" id="code"></div>
+  <button onclick="copyCode()">Скопировать кодовое слово</button>
+  <button class="secondary" onclick="book()">Записаться в Telegram</button>
+ </div>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp
+    ? window.Telegram.WebApp : null;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
+
+const prizes = [
+    "Купон на 500 ₽",
+    "Купон на 1 000 ₽",
+    "Холодный уход",
+    "Скидка 10%",
+    "Скидка 15%",
+    "Скидка 20%"
+];
+
+let currentCode = "";
+let spinning = false;
+let rotation = 0;
+
+async function spin() {
+    if (spinning) return;
+
+    if (!tg || !tg.initData) {
+        document.getElementById("status").textContent =
+            "Открой колесо через Telegram-бота @andreevawheelbot.";
+        return;
+    }
+
+    spinning = true;
+    const button = document.getElementById("spinButton");
+    const status = document.getElementById("status");
+
+    button.disabled = true;
+    status.textContent = "Узнаём, какой подарок тебя ждёт… ✨";
+
+    try {
+        const response = await fetch("/api/spin", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({init_data: tg.initData})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Не удалось получить результат");
+        }
+
+        const index = prizes.indexOf(data.prize);
+
+        if (index < 0) {
+            throw new Error("Неизвестный приз");
+        }
+
+        currentCode = data.code;
+
+        const target = (330 - index * 60 + 360) % 360;
+        const current = ((rotation % 360) + 360) % 360;
+        const extra = (target - current + 360) % 360;
+
+        rotation += 360 * 6 + extra;
+
+        document.getElementById("wheel").style.transform =
+            `rotate(${rotation}deg)`;
+
+        setTimeout(() => {
+            document.getElementById("prize").textContent = data.prize;
+            document.getElementById("code").textContent = data.code;
+            document.getElementById("overlay").style.display = "flex";
+            status.textContent = data.already_played
+                ? "Это твой ранее сохранённый подарок 💛"
+                : "Твой подарок сохранён! 💛";
+            spinning = false;
+            button.disabled = false;
+        }, 5200);
+
+    } catch (error) {
+        status.textContent = error.message ||
+            "Не удалось связаться с сервером. Попробуй позже.";
+        spinning = false;
+        button.disabled = false;
+    }
+}
+
+async function copyCode() {
+    try {
+        if (navigator.clipboard) {
+            await navigator.clipboard.writeText(currentCode);
+        } else {
+            const field = document.createElement("textarea");
+            field.value = currentCode;
+            document.body.appendChild(field);
+            field.select();
+            document.execCommand("copy");
+            field.remove();
+        }
+        alert("Кодовое слово скопировано! 💛");
+    } catch (e) {
+        alert("Твоё кодовое слово: " + currentCode);
+    }
+}
+
+function book() {
+    const message = encodeURIComponent(
+        "Здравствуйте! Хочу записаться и воспользоваться подарком: " +
+        currentCode
+    );
+    const url = "https://t.me/nastaybluu?text=" + message;
+
+    if (tg) {
+        tg.openTelegramLink(url);
+    } else {
+        window.location.href = url;
+    }
+}
+</script>
+</body>
+</html>
