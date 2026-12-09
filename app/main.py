@@ -438,3 +438,22 @@ def admin_page():
     return FileResponse(
         os.path.join(ROOT, "static", "admin.html")
     )
+
+
+@router.message(Command("admin"))
+async def admin_command(message: Message):
+    if str(message.from_user.id) != str(ADMIN_TELEGRAM_ID):
+        await message.answer("Доступ запрещён.")
+        return
+
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(
+            text="Открыть админ-панель 🔐",
+            web_app=WebAppInfo(url=WEBAPP_URL + "admin")
+        )]
+    ])
+
+    await message.answer(
+        "Панель управления ANDREEVA HAIR LAB 💛",
+        reply_markup=keyboard
+    )
