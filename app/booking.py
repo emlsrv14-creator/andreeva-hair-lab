@@ -20,6 +20,7 @@ BONUS_PER_100_RUB = 10
 BONUS_RUB_VALUE = 0.1
 BONUS_EXPIRY_MONTHS = 6
 
+
 DEFAULT_SERVICES = [
     {
         "code": "keratin",
@@ -83,6 +84,13 @@ DEFAULT_SERVICES = [
                 {"max": 12, "amount": 2000}
             ]
         }
+    },
+    {
+        "code": "total_reconstruction",
+        "name": "Тотальная реконструкция волос",
+        "description": "Комплексная реконструкция и восстановление волос",
+        "pricing_type": "fixed",
+        "pricing": {"min_price": 4000, "max_price": 9000}
     },
     {
         "code": "spa",
