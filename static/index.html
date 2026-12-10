@@ -484,6 +484,146 @@ function book() {
         window.location.href = url;
     }
 }
+ let selectedBookingSlot = null;
+
+async function loadBookingSlots() {
+    const date = document.getElementById("bookingDate").value;
+    const area = document.getElementById("bookingSlots");
+
+    selectedBookingSlot = null;
+    area.innerHTML = "";
+
+    if (!date) {
+        area.textContent = "Сначала выбери дату.";
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            "/api/booking/slots/" + encodeURIComponent(date)
+        );
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Ошибка загрузки");
+        }
+
+        if (!data.slots.length) {
+            area.textContent = "На эту дату свободных окон пока нет.";
+            return;
+        }
+
+        data.slots.forEach(slot => {
+            const button = document.createElement("button");
+            const time = new Date(slot.starts_at).toLocaleTimeString(
+                "ru-RU",
+                {
+                    timeZone: "Europe/Moscow",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+            button.textContent = time + " · " +
+                slot.duration_hours + " часа";
+
+            button.style.margin = "5px";
+            button.style.width = "auto";
+
+            button.onclick = () => {
+                selectedBookingSlot = slot.id;
+                area.querySelectorAll("button").forEach(item => {
+                    item.style.opacity = "0.5";
+                });
+                button.style.opacity = "1";
+                document.getElementById("bookingStatus").textContent =
+                    "Выбрано время: " + time;
+            };
+
+            area.appendChild(button);
+        });
+
+    } catch (error) {
+        area.textContent = error.message;
+    }
+}
+
+
+async function sendBooking() {
+    const status = document.getElementById("bookingStatus");
+
+    if (!tg || !tg.initData) {
+        status.textContent = "Открой приложение через Telegram.";
+        return;
+    }
+
+    if (!selectedBookingSlot) {
+        status.textContent = "Сначала выбери свободное время.";
+        return;
+    }
+
+    const selected = Array.from(
+        document.getElementById("bookingServices").selectedOptions
+    );
+
+    if (!selected.length) {
+        status.textContent = "Выбери хотя бы одну услугу.";
+        return;
+    }
+
+    const lengthValue = document.getElementById("hairLength").value;
+    const thicknessValue = document.getElementById("hairThickness").value;
+
+    const services = selected.map(option => {
+        const treatment = ["keratin", "cold"].includes(option.value);
+
+        return {
+            service_code: option.value,
+            hair_length: treatment && lengthValue
+                ? Number(lengthValue) : null,
+            hair_thickness: treatment && thicknessValue
+                ? Number(thicknessValue) : null
+        };
+    });
+
+    if (services.some(item =>
+        ["keratin", "cold"].includes(item.service_code) &&
+        !item.hair_length
+    )) {
+        status.textContent = "Укажи длину волос для выбранной процедуры.";
+        return;
+    }
+
+    status.textContent = "Отправляем заявку мастеру…";
+
+    try {
+        const response = await fetch("/api/booking/create", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                init_data: tg.initData,
+                slot_id: selectedBookingSlot,
+                services: services
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Не удалось отправить заявку");
+        }
+
+        status.textContent =
+            "Заявка №" + data.appointment_id +
+            " отправлена! Мастер подтвердит запись. 💜";
+
+        selectedBookingSlot = null;
+        document.getElementById("bookingSlots").innerHTML = "";
+
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
 </script>
 </body>
 </html>
