@@ -579,6 +579,22 @@ a{color:#f2d69e}
  <button id="openBookingButton" onclick="openBooking()">Записаться онлайн 💜</button>
  <button id="shareButton" onclick="shareWheel()">↗ Поделиться с подругой</button>
 </div>
+<div id="clientCabinet" style="display:none;">
+ <div class="booking-inner">
+  <button type="button" onclick="showPrizes()">← Назад к призам</button>
+  <h2>💎 Мой кабинет</h2>
+
+  <div class="notice" id="cabinetBalance">
+   Загружаем баланс коинов…
+  </div>
+
+  <h3>История коинов</h3>
+  <div id="cabinetBonusHistory">Загрузка…</div>
+
+  <h3>История записей</h3>
+  <div id="cabinetBookingHistory">Загрузка…</div>
+ </div>
+</div>
 <div id="bookingSection">
  <div class="booking-inner">
   <button id="bookingBackButton" onclick="closeBooking()">← Назад</button>
