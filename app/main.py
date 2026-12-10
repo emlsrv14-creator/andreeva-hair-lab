@@ -330,11 +330,9 @@ def booking_slots(booking_date: str):
             detail="Не удалось загрузить свободное время"
         )
 class BookingRequest(BaseModel):
-        init_data: str
-        slot_id: int
-        services: list[dict]
-
-
+    init_data: str
+    slot_id: int
+    services: list[dict]
 @app.post("/api/booking/create")
 async def booking_create(request: BookingRequest):
     user = verify_telegram_data(request.init_data)
