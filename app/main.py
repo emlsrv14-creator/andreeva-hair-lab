@@ -706,9 +706,11 @@ def booking_services():
         )
 
 
+
 @app.post("/api/booking/create")
 async def booking_create(request: BookingRequest):
     user = verify_telegram_data(request.init_data)
+
     try:
         result = create_appointment(
             telegram_id=int(user["id"]),
@@ -731,16 +733,26 @@ async def booking_create(request: BookingRequest):
                         "Открой админ-панель, чтобы обработать заявку.",
                     )
                 except Exception:
-                    pass
+                    import traceback
+                    traceback.print_exc()
 
         return result
+
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
     except Exception:
+        import traceback
+        traceback.print_exc()
+
         raise HTTPException(
             status_code=500,
             detail="Не удалось создать заявку",
         )
+
 
 
 @app.post("/api/client/bonuses")
