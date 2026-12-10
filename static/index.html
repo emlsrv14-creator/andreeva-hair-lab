@@ -70,7 +70,7 @@ h1{
  filter:drop-shadow(0 0 7px #d9b6ff);flex-shrink:0;
 }
 .wheel-wrap{
- position:relative;width:min(68vw,34dvh,300px);max-width:300px;
+ position:relative;width:min(74vw,36dvh,330px);max-width:330px;
  margin:2px auto;flex-shrink:1;filter:drop-shadow(0 0 15px #d7a5ff88);
 }
 .wheel-frame{
@@ -82,8 +82,8 @@ svg{width:100%;display:block;overflow:visible}
 #wheel{transform-origin:200px 200px;transition:transform 5s cubic-bezier(.12,.75,.12,1)}
 .sector{stroke:#d9b9f1;stroke-width:2}
 .prize-label{
- fill:#fff3ff;text-anchor:middle;font-size:11px;font-weight:bold;
- letter-spacing:.3px;paint-order:stroke;stroke:#4a2d68;stroke-width:1px;
+ fill:#fff3ff;text-anchor:middle;font-size:10px;font-weight:bold;
+ letter-spacing:0;paint-order:stroke;stroke:#4a2d68;stroke-width:1px;
 }
 .center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
 .pointer{
@@ -235,7 +235,7 @@ a{color:#f2d69e}
  .page{justify-content:space-around;gap:1px;padding-top:1px;padding-bottom:3px}
  .garland{height:12px}.ornaments{font-size:14px;margin:0}
  h1{font-size:17px}.subtitle{font-size:11px}
- .wheel-wrap{width:min(58vw,29dvh,245px)}
+ .wheel-wrap{width:min(64vw,32dvh,270px)}
  #spinButton,#openBookingButton{padding:10px 18px;font-size:14px}
  .decor{display:none}
  #bookingSection{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
@@ -383,21 +383,59 @@ function sectorColor(color,index){
  return index%2===0?"#754a9c":"#39234f";
 }
 
+/* Перенос названий и подгонка текста под ширину сектора */
+function wrapPrizeName(name,maxChars){
+ const words=safeText(name||"Подарок").trim().split(/\s+/).filter(Boolean);
+ const lines=[];
+ let line="";
+
+ words.forEach(word=>{
+  if(word.length>maxChars){
+   if(line){lines.push(line);line="";}
+   for(let i=0;i<word.length;i+=maxChars){
+    lines.push(word.slice(i,i+maxChars));
+   }
+   return;
+  }
+
+  const candidate=line?line+" "+word:word;
+  if(candidate.length>maxChars){
+   if(line)lines.push(line);
+   line=word;
+  }else{
+   line=candidate;
+  }
+ });
+
+ if(line)lines.push(line);
+
+ if(lines.length>3){
+  lines.length=3;
+  const last=lines[2];
+  lines[2]=last.length>=maxChars?last.slice(0,maxChars-1)+"…":last+"…";
+ }
+
+ return lines;
+}
+
 function renderWheel(sectors){
  const group=document.getElementById("wheel");
  group.innerHTML="";
  const count=sectors.length;
  if(!count)return;
+
  const step=360/count;
  const ns="http://www.w3.org/2000/svg";
 
  sectors.forEach((sector,index)=>{
   const start=-90+index*step;
   const end=start+step;
+
   const x1=200+200*Math.cos(start*Math.PI/180);
   const y1=200+200*Math.sin(start*Math.PI/180);
   const x2=200+200*Math.cos(end*Math.PI/180);
   const y2=200+200*Math.sin(end*Math.PI/180);
+
   const path=document.createElementNS(ns,"path");
   path.setAttribute("class","sector");
   path.setAttribute("fill",sectorColor(sector.color,index));
@@ -406,30 +444,46 @@ function renderWheel(sectors){
 
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
-  const radius=count>9?133:125;
+
+  /* Текст находится внутри сектора, не у самого края */
+  const radius=count>9?126:130;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
+
+  /* Рассчитываем допустимую ширину надписи */
+  const maxTextWidth=Math.max(34,2*radius*Math.sin((step/2)*Math.PI/180)-15);
+  const maxChars=count>9?10:16;
+  const lines=wrapPrizeName(sector.name,maxChars);
+
   const label=document.createElementNS(ns,"text");
   label.setAttribute("class","prize-label");
   label.setAttribute("x",tx);
   label.setAttribute("y",ty);
   label.setAttribute("transform",`rotate(${middle+90},${tx},${ty})`);
   label.setAttribute("text-anchor","middle");
+  label.setAttribute("font-size",count>9?"10":"11");
 
-  const words=safeText(sector.name||"Подарок").split(/\s+/);
-  const line1=words.slice(0,2).join(" ");
-  const line2=words.slice(2).join(" ");
-  const t1=document.createElementNS(ns,"tspan");
-  t1.setAttribute("x",tx);t1.setAttribute("dy","-3");
-  t1.textContent=line1.length>17?line1.slice(0,16)+"…":line1;
-  label.appendChild(t1);
-  if(line2){
-   const t2=document.createElementNS(ns,"tspan");
-   t2.setAttribute("x",tx);t2.setAttribute("dy","13");
-   t2.textContent=line2.length>17?line2.slice(0,16)+"…":line2;
-   label.appendChild(t2);
-  }
+  const lineHeight=count>9?11:13;
+  const firstDy=-((lines.length-1)*lineHeight)/2;
+
+  lines.forEach((line,lineIndex)=>{
+   const tspan=document.createElementNS(ns,"tspan");
+   tspan.setAttribute("x",tx);
+   tspan.setAttribute("dy",lineIndex===0?firstDy:lineHeight);
+   tspan.textContent=line;
+   label.appendChild(tspan);
+  });
+
   group.appendChild(label);
+
+  /* Если надпись всё ещё шире сектора, уменьшаем только её шрифт */
+  let fontSize=count>9?10:11;
+  const measuredWidth=label.getComputedTextLength();
+
+  if(measuredWidth>maxTextWidth){
+   fontSize=Math.max(7,fontSize*(maxTextWidth/measuredWidth));
+   label.setAttribute("font-size",fontSize.toFixed(1));
+  }
  });
 }
 
@@ -437,6 +491,7 @@ function applySettings(settings){
  appSettings=settings||{};
  const appColor=settings.app_background;
  const wheelColor=settings.wheel_background;
+
  if(/^#[0-9a-f]{6}$/i.test(appColor||"")){
   document.body.style.background=`radial-gradient(ellipse at 50% 20%, ${appColor} 0%, ${appColor} 45%, #10091c 100%)`;
  }
