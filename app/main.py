@@ -329,10 +329,10 @@ def booking_slots(booking_date: str):
             status_code=500,
             detail="Не удалось загрузить свободное время"
         )
-        class BookingRequest(BaseModel):
-    init_data: str
-    slot_id: int
-    services: list[dict]
+class BookingRequest(BaseModel):
+        init_data: str
+        slot_id: int
+        services: list[dict]
 
 
 @app.post("/api/booking/create")
