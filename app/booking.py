@@ -708,9 +708,13 @@ def get_available_slots(booking_date):
             } for row in cur.fetchall()]
 
 
+
 def create_booking_slot(starts_at, duration_hours):
     if isinstance(starts_at, str):
-        starts_at = datetime.fromisoformat(starts_at.replace("Z", "+00:00"))
+        starts_at = datetime.fromisoformat(
+            starts_at.replace("Z", "+00:00")
+        )
+
     if starts_at.tzinfo is None:
         starts_at = starts_at.replace(tzinfo=TIMEZONE)
 
@@ -727,37 +731,54 @@ def create_booking_slot(starts_at, duration_hours):
 
     if local_start <= datetime.now(TIMEZONE):
         raise ValueError("Нельзя создать окно в прошлом")
+
     if local_start.minute != 0 or local_start.second != 0:
         raise ValueError("Время начала должно быть ровно в час")
+
     if local_start.hour < WORK_START:
         raise ValueError("Рабочий день начинается в 08:00")
-    if local_end.hour > WORK_END or (local_end.hour == WORK_END and local_end.minute > 0):
+
+    if local_end.hour > WORK_END or (
+        local_end.hour == WORK_END and local_end.minute > 0
+    ):
         raise ValueError("Рабочий день заканчивается в 20:00")
 
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT pg_advisory_xact_lock(741852)")
+
             cur.execute("""
-                SELECT id FROM booking_slots
+                SELECT id
+                FROM booking_slots
                 WHERE starts_at < %s
-                  AND starts_at + duration_hours * INTERVAL '1 hour' > %s
+                  AND ends_at > %s
                   AND status != 'cancelled'
                 LIMIT 1
             """, (local_end, local_start))
+
             if cur.fetchone():
                 raise ValueError("Это время пересекается с другим окном")
 
             cur.execute("""
-                INSERT INTO booking_slots (starts_at, duration_hours, status)
-                VALUES (%s, %s, 'available')
-                RETURNING id, starts_at, duration_hours
-            """, (local_start, duration_hours))
+                INSERT INTO booking_slots (
+                    starts_at,
+                    ends_at,
+                    duration_hours,
+                    status
+                )
+                VALUES (%s, %s, %s, 'available')
+                RETURNING id, starts_at, ends_at, duration_hours
+            """, (local_start, local_end, duration_hours))
+
             slot = cur.fetchone()
+
             return {
                 "id": slot["id"],
                 "starts_at": slot["starts_at"].isoformat(),
+                "ends_at": slot["ends_at"].isoformat(),
                 "duration_hours": slot["duration_hours"],
             }
+
 
 
 def cancel_booking_slot(slot_id):
