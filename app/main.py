@@ -22,7 +22,11 @@ from aiogram.types import (
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
-from app.booking import init_booking_db
+from app.booking import (
+    init_booking_db,
+    get_available_slots,
+    create_appointment,
+)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DATABASE_URL = os.getenv("DATABASE_URL")
