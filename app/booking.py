@@ -1250,28 +1250,24 @@ def delete_appointment(appointment_id):
 
 
 def update_appointment_payment(
-    appointment_id, actual_amount, discount_amount=0, notes=None
+    appointment_id,
+    actual_amount,
+    discount_amount=0,
+    notes=None
 ):
-    try:
-        actual_amount = int(actual_amount)
-        discount_amount = int(discount_amount)
-    except (ValueError, TypeError):
-        raise ValueError("Суммы должны быть целыми числами")
+    actual_amount = int(actual_amount or 0)
+    discount_amount = int(discount_amount or 0)
 
     if actual_amount < 0 or discount_amount < 0:
         raise ValueError("Суммы не могут быть отрицательными")
 
     if discount_amount > actual_amount:
-        raise ValueError("Скидка не может быть больше суммы оплаты")
+        raise ValueError("Скидка не может быть больше фактической оплаты")
 
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT
-                    id,
-                    telegram_id,
-                    status,
-                    bonuses_awarded
+                SELECT id, telegram_id, status, bonuses_awarded
                 FROM appointments
                 WHERE id = %s
                 FOR UPDATE
@@ -1283,25 +1279,27 @@ def update_appointment_payment(
                 raise ValueError("Запись не найдена")
 
             if appointment["status"] != "attended":
-                raise ValueError("Сначала отметь запись как посещённую")
+                raise ValueError(
+                    "Начислить коины можно только после отметки «Пришёл»"
+                )
 
-            telegram_id = int(appointment["telegram_id"])
+            telegram_id = appointment["telegram_id"]
 
             cur.execute(
                 "SELECT pg_advisory_xact_lock(%s)",
-                (telegram_id,)
+                (int(telegram_id),)
             )
 
             cur.execute("""
                 UPDATE appointments
                 SET actual_amount = %s,
                     discount_amount = %s,
-                    notes = COALESCE(%s, notes)
+                    notes = %s
                 WHERE id = %s
             """, (
                 actual_amount,
                 discount_amount,
-                str(notes)[:2000] if notes is not None else None,
+                notes,
                 appointment_id
             ))
 
@@ -1311,17 +1309,10 @@ def update_appointment_payment(
 
             earned = 0
 
-            # 0 — начисление ещё не обрабатывалось.
-            # -1 — обработано, но сумма была меньше 500 ₽.
             if previous_awarded == 0:
                 earned = calculate_earned_bonuses(actual_amount)
 
                 if earned > 0:
-                    expires_at = _add_months(
-                        datetime.now(TIMEZONE),
-                        BONUS_EXPIRY_MONTHS
-                    )
-
                     cur.execute("""
                         INSERT INTO bonus_transactions (
                             telegram_id,
@@ -1331,13 +1322,16 @@ def update_appointment_payment(
                             appointment_id,
                             expires_at
                         )
-                        VALUES (%s, %s, 'earn', %s, %s, %s)
+                        VALUES (
+                            %s, %s, 'earn', %s, %s,
+                            NOW() + (%s * INTERVAL '1 month')
+                        )
                     """, (
                         telegram_id,
                         earned,
-                        f"Начисление {earned} коинов за посещение №{appointment_id}",
+                        f"Начисление за посещение: {actual_amount} ₽",
                         appointment_id,
-                        expires_at
+                        BONUS_EXPIRY_MONTHS
                     ))
 
                 cur.execute("""
@@ -1349,19 +1343,19 @@ def update_appointment_payment(
                     appointment_id
                 ))
 
-            else:
-                # Повторно коины за эту запись не начисляем.
-                earned = max(0, previous_awarded)
+            elif previous_awarded > 0:
+                earned = previous_awarded
+
+            balance = _get_bonus_balance_cursor(cur, telegram_id)
 
             return {
                 "success": True,
+                "appointment_id": appointment_id,
                 "actual_amount": actual_amount,
                 "discount_amount": discount_amount,
                 "paid_amount": actual_amount,
-                "earned_bonuses": earned,
-                "bonus_balance": _get_bonus_balance_cursor(
-                    cur, telegram_id
-                )
+                "bonuses_earned": earned,
+                "bonus_balance": balance
             }
 
             # Начисляем бонусы только один раз.
