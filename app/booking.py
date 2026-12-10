@@ -332,3 +332,134 @@ def create_booking_slot(starts_at, duration_hours):
         """, (starts_at, ends_at, duration_hours)).fetchone()
 
         return row[0]
+
+
+def create_appointment(
+    telegram_id,
+    client_name,
+    username,
+    slot_id,
+    services
+):
+    """Создаёт заявку клиента на свободное время."""
+
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL не настроен")
+
+    if not services:
+        raise ValueError("Выберите хотя бы одну услугу")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute("SELECT pg_advisory_xact_lock(4815162342)")
+
+        slot = conn.execute("""
+            SELECT id, starts_at, ends_at
+            FROM booking_slots
+            WHERE id = %s
+              AND is_active = TRUE
+              AND starts_at > NOW()
+            FOR UPDATE
+        """, (slot_id,)).fetchone()
+
+        if not slot:
+            raise ValueError("Это время уже недоступно")
+
+        overlap = conn.execute("""
+            SELECT id
+            FROM appointments
+            WHERE slot_id = %s
+              AND status IN ('pending', 'confirmed')
+            LIMIT 1
+        """, (slot_id,)).fetchone()
+
+        if overlap:
+            raise ValueError("Это время уже занято")
+
+        total_min = 0
+        total_max = 0
+        needs_consultation = False
+        prepared_services = []
+
+        for item in services:
+            code = item["service_code"]
+            length = item.get("hair_length")
+            thickness = item.get("hair_thickness")
+
+            price = calculate_service_price(
+                code,
+                length,
+                thickness
+            )
+
+            if price["needs_consultation"]:
+                needs_consultation = True
+            else:
+                total_min += price["min"]
+                total_max += price["max"]
+
+            prepared_services.append({
+                "code": code,
+                "name": SERVICES[code]["name"],
+                "length": length,
+                "thickness": thickness,
+                "min": price["min"],
+                "max": price["max"]
+            })
+
+        estimated_price = (
+            (total_min + total_max) / 2
+            if not needs_consultation
+            else 0
+        )
+
+        appointment = conn.execute("""
+            INSERT INTO appointments (
+                telegram_id,
+                client_name,
+                username,
+                slot_id,
+                status,
+                estimated_price
+            )
+            VALUES (%s, %s, %s, %s, 'pending', %s)
+            RETURNING id
+        """, (
+            telegram_id,
+            client_name,
+            username,
+            slot_id,
+            estimated_price
+        )).fetchone()
+
+        appointment_id = appointment[0]
+
+        for item in prepared_services:
+            conn.execute("""
+                INSERT INTO appointment_services (
+                    appointment_id,
+                    service_code,
+                    service_name,
+                    hair_length,
+                    hair_thickness,
+                    price_min,
+                    price_max
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """, (
+                appointment_id,
+                item["code"],
+                item["name"],
+                item["length"],
+                item["thickness"],
+                item["min"],
+                item["max"]
+            ))
+
+        return {
+            "appointment_id": appointment_id,
+            "status": "pending",
+            "estimated_price_min": total_min,
+            "estimated_price_max": total_max,
+            "needs_consultation": needs_consultation,
+            "message": "Заявка отправлена мастеру на подтверждение"
+        }
