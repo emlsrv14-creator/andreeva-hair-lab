@@ -424,7 +424,10 @@ class AdminPaymentRequest(BaseModel):
     actual_amount: int
     discount_amount: int = 0
     notes: str | None = None
-
+class AdminRedeemBonusesRequest(BaseModel):
+    init_data: str
+    appointment_id: int
+    bonus_amount: int
 
 class AdminClientSearchRequest(BaseModel):
     init_data: str
@@ -1536,6 +1539,27 @@ async def admin_appointment_payment(request: AdminPaymentRequest):
             actual_amount=request.actual_amount,
             discount_amount=request.discount_amount,
             notes=request.notes,
+        )
+        @app.post("/api/admin/appointments/redeem-bonuses")
+async def admin_redeem_appointment_bonuses(
+    request: AdminRedeemBonusesRequest
+):
+    require_admin(request.init_data)
+
+    try:
+        result = redeem_bonuses(
+            appointment_id=request.appointment_id,
+            bonus_amount=request.bonus_amount,
+        )
+        return result
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось списать коины",
         )
         return result
     except ValueError as error:
