@@ -76,7 +76,7 @@ h1{
  filter:drop-shadow(0 0 7px #d9b6ff);flex-shrink:0;
 }
 .wheel-wrap{
- position:relative;width:min(76vw,37dvh,340px);max-width:340px;
+ position:relative;width:min(82vw,40dvh,370px);max-width:370px;
  margin:8px auto 2px;flex-shrink:1;
  filter:drop-shadow(0 0 15px #d7a5ff88);
 }
@@ -92,20 +92,18 @@ svg{width:100%;display:block;overflow:visible}
 }
 .sector{stroke:#e6c8ff;stroke-width:2}
 .prize-label{
- fill:#fff;
+ fill:var(--wheel-text-color,#17131B);
  text-anchor:middle;
  font-family:Arial,sans-serif;
  font-weight:900;
  letter-spacing:0;
- paint-order:stroke;
- stroke:#321746;
- stroke-width:2.5px;
- stroke-linejoin:round;
+ stroke:none;
+ paint-order:normal;
  filter:none;
 }
 .center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
 
-/* Стрелочка-указатель */
+/* Стрелочка-указатель без декоративной точки */
 .pointer{
  position:absolute;z-index:4;top:-13px;left:50%;
  transform:translateX(-50%);
@@ -114,13 +112,6 @@ svg{width:100%;display:block;overflow:visible}
  border-right:17px solid transparent;
  border-top:34px solid #fff0ff;
  filter:drop-shadow(0 2px 3px #16091f) drop-shadow(0 0 5px #d9a8ff);
-}
-.pointer:before{
- content:"";position:absolute;
- width:12px;height:12px;border-radius:50%;
- background:#fff3ff;border:2px solid #9a65bd;
- top:-39px;left:-8px;
- box-shadow:0 0 8px #e8c5ff;
 }
 button{
  border:1px solid #f0d5ff;border-radius:30px;color:#29113b;
@@ -259,7 +250,7 @@ a{color:#f2d69e}
  .page{justify-content:space-around;gap:1px;padding-top:1px;padding-bottom:3px}
  .garland{height:12px}.ornaments{font-size:14px;margin:0}
  h1{font-size:17px}.subtitle{font-size:11px}
- .wheel-wrap{width:min(66vw,33dvh,280px)}
+ .wheel-wrap{width:min(72vw,35dvh,300px)}
  #spinButton,#openBookingButton{padding:10px 18px;font-size:14px}
  .decor{display:none}
  #bookingSection{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
@@ -377,7 +368,7 @@ a{color:#f2d69e}
   Сохрани своё кодовое слово и покажи его при записи. Буду рада видеть тебя и подарить твоим волосам ещё больше красоты!</p>
   <div class="code" id="code"></div>
   <button onclick="copyCode()">Скопировать кодовое слово</button>
-  <button class="secondary" onclick="book()">Записаться в Telegram</button>
+  <button class="secondary" onclick="openBooking()">Записаться на услугу 💜</button>
  </div>
 </div>
 
@@ -446,6 +437,8 @@ function renderWheel(sectors){
 
  const step=360/count;
  const ns="http://www.w3.org/2000/svg";
+ const textColor=/^#[0-9a-f]{6}$/i.test(appSettings.wheel_text_color||"")
+  ?appSettings.wheel_text_color:"#17131B";
 
  sectors.forEach((sector,index)=>{
   const start=-90+index*step;
@@ -478,15 +471,16 @@ function renderWheel(sectors){
   label.setAttribute("class","prize-label");
   label.setAttribute("x",tx);
   label.setAttribute("y",ty);
+  label.setAttribute("fill",textColor);
 
-  /* Поворачиваем слова вдоль сектора */
+  /* Располагаем надписи вертикально относительно центра сектора */
   label.setAttribute("transform",`rotate(${middle+90},${tx},${ty})`);
   label.setAttribute("text-anchor","middle");
 
-  const fontSize=count>9?15:16;
+  const fontSize=count>9?17:18;
   label.setAttribute("font-size",fontSize);
 
-  const lineHeight=count>9?14:16;
+  const lineHeight=count>9?15:18;
   const firstDy=-((lines.length-1)*lineHeight)/2;
 
   lines.forEach((line,lineIndex)=>{
@@ -511,12 +505,16 @@ function applySettings(settings){
  appSettings=settings||{};
  const appColor=settings.app_background;
  const wheelColor=settings.wheel_background;
+ const textColor=settings.wheel_text_color;
 
  if(/^#[0-9a-f]{6}$/i.test(appColor||"")){
   document.body.style.background=`radial-gradient(ellipse at 50% 20%, ${appColor} 0%, ${appColor} 45%, #10091c 100%)`;
  }
  if(/^#[0-9a-f]{6}$/i.test(wheelColor||"")){
   document.querySelector(".wheel-frame").style.background=wheelColor;
+ }
+ if(/^#[0-9a-f]{6}$/i.test(textColor||"")){
+  document.documentElement.style.setProperty("--wheel-text-color",textColor);
  }
 }
 
@@ -647,19 +645,16 @@ async function spin(){
 
   currentCode=data.code||"";
 
-  /* Небольшая пауза для предвкушения перед стартом */
   setStatus("💜 Твой подарок уже выбран… Колесо запускается!");
   await wait(900);
 
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
 
-  /* Совмещаем выигрышный сектор со стрелочкой сверху */
   const target=(360-(index+0.5)*step+360)%360;
   const current=((rotation%360)+360)%360;
   const extra=(target-current+360)%360;
 
-  /* Несколько полных оборотов с плавным замедлением */
   rotation+=360*8+extra;
 
   button.textContent="Колесо вращается…";
@@ -667,7 +662,6 @@ async function spin(){
 
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
 
-  /* Ждём окончания CSS-анимации */
   await wait(10700);
 
   document.getElementById("prize").textContent=data.prize||sector.name;
@@ -718,6 +712,7 @@ function book(){
 }
 
 function openBooking(){
+ document.getElementById("overlay").style.display="none";
  document.getElementById("bookingSection").style.display="block";
  document.getElementById("bookingBackButton").textContent=wheelEnabled?"← Назад к колесу":"← Назад";
 }
