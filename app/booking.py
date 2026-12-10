@@ -714,6 +714,39 @@ def get_available_slots(booking_date):
             } for row in cur.fetchall()]
 
 
+def get_available_dates(start_date, end_date):
+    if isinstance(start_date, str):
+        start_date = date.fromisoformat(start_date)
+
+    if isinstance(end_date, str):
+        end_date = date.fromisoformat(end_date)
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            release_expired_bookings(cur)
+
+            cur.execute("""
+                SELECT DISTINCT
+                    DATE(s.starts_at AT TIME ZONE 'Europe/Moscow') AS booking_date
+                FROM booking_slots s
+                WHERE s.status = 'available'
+                  AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow')
+                      BETWEEN %s AND %s
+                  AND s.starts_at > NOW()
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM appointments a
+                      WHERE a.slot_id = s.id
+                        AND a.status IN ('pending', 'confirmed')
+                  )
+                ORDER BY booking_date
+            """, (start_date, end_date))
+
+            return [
+                row["booking_date"].isoformat()
+                for row in cur.fetchall()
+            ]
+
 
 def create_booking_slot(starts_at, duration_hours):
     if isinstance(starts_at, str):
