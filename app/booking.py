@@ -1,1 +1,168 @@
 
+import os
+import psycopg
+
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+WORK_START = "08:00"
+WORK_END = "20:00"
+TIMEZONE = "Europe/Moscow"
+
+BONUSES_PER_100_RUB = 10
+BONUS_RUB_VALUE = 0.1
+BONUS_LIFETIME_MONTHS = 6
+
+
+SERVICES = {
+    "keratin": {
+        "name": "Кератин / Ботокс",
+        "prices": [
+            (35, 2500, 3000),
+            (45, 3000, 3500),
+            (55, 3500, 4500),
+            (65, 4500, 5500),
+            (75, 5500, 6500),
+        ],
+    },
+    "cold": {
+        "name": "Холодное восстановление",
+        "prices": [
+            (35, 2000, 2500),
+            (45, 2500, 3000),
+            (55, 3000, 3500),
+            (65, 3500, 4000),
+            (75, 4000, 4500),
+        ],
+    },
+    "spa": {
+        "name": "SPA-уход",
+        "min_price": 1500,
+        "max_price": 3000,
+    },
+    "consultation": {
+        "name": "Консультация",
+        "min_price": 500,
+        "max_price": 1500,
+    },
+    "trimming": {
+        "name": "Подравнивание кончиков",
+        "min_price": 300,
+        "max_price": 500,
+    },
+}
+
+
+THICKNESS_SURCHARGES = [
+    (8, 500),
+    (10, 1000),
+    (11, 1500),
+    (12, 2000),
+]
+
+
+def init_booking_db():
+    """Создаёт таблицы системы записи и бонусов."""
+
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL не настроен")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS booking_slots (
+                id BIGSERIAL PRIMARY KEY,
+                starts_at TIMESTAMPTZ NOT NULL,
+                ends_at TIMESTAMPTZ NOT NULL,
+                duration_hours INTEGER NOT NULL
+                    CHECK (duration_hours IN (3, 4)),
+                is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                CHECK (ends_at > starts_at),
+                UNIQUE (starts_at)
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS appointments (
+                id BIGSERIAL PRIMARY KEY,
+                telegram_id BIGINT NOT NULL,
+                client_name TEXT,
+                username TEXT,
+                slot_id BIGINT REFERENCES booking_slots(id),
+                status TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (status IN (
+                        'pending',
+                        'confirmed',
+                        'attended',
+                        'no_show',
+                        'cancelled',
+                        'rejected'
+                    )),
+                estimated_price NUMERIC(10,2) DEFAULT 0,
+                final_price NUMERIC(10,2),
+                paid_amount NUMERIC(10,2) DEFAULT 0,
+                discount_amount NUMERIC(10,2) DEFAULT 0,
+                bonus_spent INTEGER DEFAULT 0,
+                admin_note TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS appointment_services (
+                id BIGSERIAL PRIMARY KEY,
+                appointment_id BIGINT NOT NULL
+                    REFERENCES appointments(id) ON DELETE CASCADE,
+                service_code TEXT NOT NULL,
+                service_name TEXT NOT NULL,
+                hair_length INTEGER,
+                hair_thickness INTEGER,
+                price_min NUMERIC(10,2),
+                price_max NUMERIC(10,2),
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS bonus_transactions (
+                id BIGSERIAL PRIMARY KEY,
+                telegram_id BIGINT NOT NULL,
+                appointment_id BIGINT REFERENCES appointments(id),
+                amount INTEGER NOT NULL,
+                operation TEXT NOT NULL
+                    CHECK (operation IN ('earned', 'spent', 'adjustment', 'expired')),
+                description TEXT,
+                expires_at TIMESTAMPTZ,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS marketing_consents (
+                telegram_id BIGINT PRIMARY KEY,
+                consented_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                revoked_at TIMESTAMPTZ
+            )
+        """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_appointments_client
+            ON appointments(telegram_id, created_at DESC)
+        """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_appointments_slot
+            ON appointments(slot_id, status)
+        """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_bonus_client
+            ON bonus_transactions(telegram_id, created_at DESC)
+        """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_bonus_expiry
+            ON bonus_transactions(expires_at)
+        """)
