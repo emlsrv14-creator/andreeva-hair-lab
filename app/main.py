@@ -1,4 +1,3 @@
-
 import os
 import asyncio
 import json
@@ -22,11 +21,13 @@ from aiogram.types import (
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
+
 from app.booking import (
     init_booking_db,
     get_available_slots,
     create_appointment,
 )
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -52,50 +53,69 @@ dp.include_router(router)
 
 
 def subscription_keyboard():
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(
-            text="Подписаться на канал",
-            url="https://t.me/andreevahairlab"
-        )],
-        [InlineKeyboardButton(
-            text="Я подписалась",
-            callback_data="check_subscription"
-        )]
-    ])
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="Подписаться на канал",
+                    url="https://t.me/andreevahairlab",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="Я подписалась",
+                    callback_data="check_subscription",
+                )
+            ],
+        ]
+    )
 
 
 def consent_keyboard():
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(
-            text="Согласна, участвовать 💛",
-            callback_data="accept_consent"
-        )],
-        [InlineKeyboardButton(
-            text="Не согласна",
-            callback_data="decline_consent"
-        )]
-    ])
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="Согласна, участвовать 💛",
+                    callback_data="accept_consent",
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="Не согласна",
+                    callback_data="decline_consent",
+                )
+            ],
+        ]
+    )
 
 
 def webapp_keyboard():
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(
-            text="Открыть колесо удачи",
-            web_app=WebAppInfo(url=WEBAPP_URL)
-        )]
-    ])
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="Открыть колесо удачи",
+                    web_app=WebAppInfo(url=WEBAPP_URL),
+                )
+            ]
+        ]
+    )
 
 
 def save_participant(user):
     with psycopg.connect(DATABASE_URL) as conn:
-        conn.execute("""
+        conn.execute(
+            """
             INSERT INTO participants (telegram_id, name, username)
             VALUES (%s, %s, %s)
             ON CONFLICT (telegram_id)
             DO UPDATE SET
                 name = EXCLUDED.name,
                 username = EXCLUDED.username
-        """, (user.id, user.full_name, user.username))
+            """,
+            (user.id, user.full_name, user.username),
+        )
 
 
 @router.message(CommandStart())
@@ -118,7 +138,7 @@ async def start(message: Message):
         "Подпишись на наш канал, чтобы продолжить:\n\n"
         "@andreevahairlab\n\n"
         "Пусть сегодня удача будет на твоей стороне! 💛",
-        reply_markup=subscription_keyboard()
+        reply_markup=subscription_keyboard(),
     )
 
 
@@ -141,7 +161,7 @@ async def check_subscription(callback: CallbackQuery):
     try:
         member = await bot.get_chat_member(
             chat_id=CHANNEL_ID,
-            user_id=callback.from_user.id
+            user_id=callback.from_user.id,
         )
 
         subscribed = (
@@ -155,7 +175,7 @@ async def check_subscription(callback: CallbackQuery):
         if not subscribed:
             await callback.answer(
                 "Пока не вижу подписку. Подпишись и попробуй ещё раз.",
-                show_alert=True
+                show_alert=True,
             )
             return
 
@@ -165,29 +185,32 @@ async def check_subscription(callback: CallbackQuery):
             "Перед участием ознакомься с информацией об обработке "
             "данных командой /privacy.\n\n"
             "Если согласна, нажми кнопку ниже.",
-            reply_markup=consent_keyboard()
+            reply_markup=consent_keyboard(),
         )
 
     except Exception:
         await callback.answer(
             "Не удалось проверить подписку. Попробуй позже.",
-            show_alert=True
+            show_alert=True,
         )
 
 
 @router.callback_query(F.data == "accept_consent")
 async def accept_consent(callback: CallbackQuery):
     with psycopg.connect(DATABASE_URL) as conn:
-        conn.execute("""
+        conn.execute(
+            """
             UPDATE participants
             SET consent_at = NOW()
             WHERE telegram_id = %s
-        """, (callback.from_user.id,))
+            """,
+            (callback.from_user.id,),
+        )
 
     await callback.answer("Согласие сохранено! 💛")
     await callback.message.answer(
         "Теперь можно открыть колесо удачи!",
-        reply_markup=webapp_keyboard()
+        reply_markup=webapp_keyboard(),
     )
 
 
@@ -203,7 +226,7 @@ def verify_telegram_data(init_data):
     if not BOT_TOKEN or not init_data:
         raise HTTPException(
             status_code=401,
-            detail="Telegram authentication required"
+            detail="Telegram authentication required",
         )
 
     try:
@@ -221,13 +244,13 @@ def verify_telegram_data(init_data):
         secret_key = hmac.new(
             b"WebAppData",
             BOT_TOKEN.encode(),
-            hashlib.sha256
+            hashlib.sha256,
         ).digest()
 
         calculated_hash = hmac.new(
             secret_key,
             data_check_string.encode(),
-            hashlib.sha256
+            hashlib.sha256,
         ).hexdigest()
 
         if not hmac.compare_digest(calculated_hash, received_hash):
@@ -246,7 +269,7 @@ def verify_telegram_data(init_data):
     except Exception:
         raise HTTPException(
             status_code=401,
-            detail="Invalid Telegram authentication"
+            detail="Invalid Telegram authentication",
         )
 
 
@@ -263,11 +286,18 @@ class RedeemRequest(BaseModel):
     participant_telegram_id: int
 
 
+class BookingRequest(BaseModel):
+    init_data: str
+    slot_id: int
+    services: list[dict]
+
+
 @asynccontextmanager
 async def lifespan(app):
     if DATABASE_URL:
         with psycopg.connect(DATABASE_URL) as conn:
-            conn.execute("""
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS participants (
                     id BIGSERIAL PRIMARY KEY,
                     telegram_id BIGINT UNIQUE,
@@ -280,19 +310,25 @@ async def lifespan(app):
                     coupon_used BOOLEAN DEFAULT FALSE,
                     consent_at TIMESTAMPTZ
                 )
-            """)
+                """
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ
-            """)
+                """
+            )
 
-            conn.execute("""
+            conn.execute(
+                """
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS coupon_used BOOLEAN DEFAULT FALSE
-            """)
-    if DATABASE_URL:
+                """
+            )
+
         init_booking_db()
+
     task = None
 
     if bot:
@@ -311,8 +347,9 @@ async def lifespan(app):
 
 app = FastAPI(
     title="ANDREEVA HAIR LAB Prize Wheel",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
+
 
 @app.get("/api/booking/slots/{booking_date}")
 def booking_slots(booking_date: str):
@@ -327,12 +364,10 @@ def booking_slots(booking_date: str):
     except Exception:
         raise HTTPException(
             status_code=500,
-            detail="Не удалось загрузить свободное время"
+            detail="Не удалось загрузить свободное время",
         )
-class BookingRequest(BaseModel):
-    init_data: str
-    slot_id: int
-    services: list[dict]
+
+
 @app.post("/api/booking/create")
 async def booking_create(request: BookingRequest):
     user = verify_telegram_data(request.init_data)
@@ -343,7 +378,7 @@ async def booking_create(request: BookingRequest):
             client_name=user.get("first_name", ""),
             username=user.get("username"),
             slot_id=request.slot_id,
-            services=request.services
+            services=request.services,
         )
         return result
 
@@ -353,8 +388,10 @@ async def booking_create(request: BookingRequest):
     except Exception:
         raise HTTPException(
             status_code=500,
-            detail="Не удалось создать заявку"
+            detail="Не удалось создать заявку",
         )
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -365,7 +402,7 @@ def db_health():
     if not DATABASE_URL:
         return JSONResponse(
             status_code=503,
-            content={"status": "database_url_missing"}
+            content={"status": "database_url_missing"},
         )
 
     try:
@@ -377,7 +414,7 @@ def db_health():
     except Exception:
         return JSONResponse(
             status_code=503,
-            content={"status": "database_connection_error"}
+            content={"status": "database_connection_error"},
         )
 
 
@@ -387,17 +424,20 @@ async def spin(request: SpinRequest):
     telegram_id = int(user["id"])
 
     with psycopg.connect(DATABASE_URL) as conn:
-        participant = conn.execute("""
+        participant = conn.execute(
+            """
             SELECT name, username, prize, code, consent_at
             FROM participants
             WHERE telegram_id = %s
             FOR UPDATE
-        """, (telegram_id,)).fetchone()
+            """,
+            (telegram_id,),
+        ).fetchone()
 
         if not participant:
             raise HTTPException(
                 status_code=403,
-                detail="Start the bot first"
+                detail="Start the bot first",
             )
 
         name, username, old_prize, old_code, consent_at = participant
@@ -405,27 +445,30 @@ async def spin(request: SpinRequest):
         if not consent_at:
             raise HTTPException(
                 status_code=403,
-                detail="Consent required"
+                detail="Consent required",
             )
 
         if old_prize:
             return {
                 "prize": old_prize,
                 "code": old_code,
-                "already_played": True
+                "already_played": True,
             }
 
         selected = random.choices(
             PRIZES,
             weights=[item["weight"] for item in PRIZES],
-            k=1
+            k=1,
         )[0]
 
-        conn.execute("""
+        conn.execute(
+            """
             UPDATE participants
             SET prize = %s, code = %s
             WHERE telegram_id = %s
-        """, (selected["name"], selected["code"], telegram_id))
+            """,
+            (selected["name"], selected["code"], telegram_id),
+        )
 
     if bot and ADMIN_TELEGRAM_ID:
         try:
@@ -435,7 +478,7 @@ async def spin(request: SpinRequest):
                 f"Имя: {name or 'Не указано'}\n"
                 f"Telegram: @{username or 'не указан'}\n"
                 f"Приз: {selected['name']}\n"
-                f"Код: {selected['code']}"
+                f"Код: {selected['code']}",
             )
         except Exception:
             pass
@@ -443,7 +486,7 @@ async def spin(request: SpinRequest):
     return {
         "prize": selected["name"],
         "code": selected["code"],
-        "already_played": False
+        "already_played": False,
     }
 
 
@@ -476,13 +519,15 @@ async def admin_participants(request: AdminRequest):
         raise HTTPException(status_code=403, detail="Access denied")
 
     with psycopg.connect(DATABASE_URL) as conn:
-        rows = conn.execute("""
+        rows = conn.execute(
+            """
             SELECT telegram_id, name, username, prize, code,
                    created_at, coupon_used
             FROM participants
             WHERE prize IS NOT NULL
             ORDER BY created_at DESC
-        """).fetchall()
+            """
+        ).fetchall()
 
     return {
         "participants": [
@@ -493,7 +538,7 @@ async def admin_participants(request: AdminRequest):
                 "prize": row[3],
                 "code": row[4],
                 "created_at": row[5].isoformat() if row[5] else None,
-                "coupon_used": row[6]
+                "coupon_used": row[6],
             }
             for row in rows
         ]
@@ -508,32 +553,40 @@ async def admin_stats(request: AdminRequest):
         raise HTTPException(status_code=403, detail="Access denied")
 
     with psycopg.connect(DATABASE_URL) as conn:
-        total = conn.execute("""
-            SELECT COUNT(*) FROM participants
-        """).fetchone()[0]
+        total = conn.execute(
+            "SELECT COUNT(*) FROM participants"
+        ).fetchone()[0]
 
-        winners = conn.execute("""
+        winners = conn.execute(
+            """
             SELECT COUNT(*) FROM participants
             WHERE prize IS NOT NULL
-        """).fetchone()[0]
+            """
+        ).fetchone()[0]
 
-        unused = conn.execute("""
+        unused = conn.execute(
+            """
             SELECT COUNT(*) FROM participants
             WHERE prize IS NOT NULL AND coupon_used = FALSE
-        """).fetchone()[0]
+            """
+        ).fetchone()[0]
 
-        used = conn.execute("""
+        used = conn.execute(
+            """
             SELECT COUNT(*) FROM participants
             WHERE prize IS NOT NULL AND coupon_used = TRUE
-        """).fetchone()[0]
+            """
+        ).fetchone()[0]
 
-        prizes = conn.execute("""
+        prizes = conn.execute(
+            """
             SELECT prize, COUNT(*)
             FROM participants
             WHERE prize IS NOT NULL
             GROUP BY prize
             ORDER BY prize
-        """).fetchall()
+            """
+        ).fetchall()
 
     return {
         "total_participants": total,
@@ -543,7 +596,7 @@ async def admin_stats(request: AdminRequest):
         "prizes": [
             {"name": row[0], "count": row[1]}
             for row in prizes
-        ]
+        ],
     }
 
 
@@ -555,19 +608,22 @@ async def redeem_coupon(request: RedeemRequest):
         raise HTTPException(status_code=403, detail="Access denied")
 
     with psycopg.connect(DATABASE_URL) as conn:
-        result = conn.execute("""
+        result = conn.execute(
+            """
             UPDATE participants
             SET coupon_used = TRUE
             WHERE telegram_id = %s
               AND prize IS NOT NULL
               AND coupon_used = FALSE
             RETURNING telegram_id
-        """, (request.participant_telegram_id,)).fetchone()
+            """,
+            (request.participant_telegram_id,),
+        ).fetchone()
 
     if not result:
         raise HTTPException(
             status_code=400,
-            detail="Купон уже использован или участница не найдена"
+            detail="Купон уже использован или участница не найдена",
         )
 
     return {"status": "redeemed"}
@@ -579,16 +635,20 @@ async def admin_command(message: Message):
         await message.answer("Доступ запрещён.")
         return
 
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(
-            text="Открыть админ-панель 🔐",
-            web_app=WebAppInfo(url=WEBAPP_URL + "admin")
-        )]
-    ])
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="Открыть админ-панель 🔐",
+                    web_app=WebAppInfo(url=WEBAPP_URL + "admin"),
+                )
+            ]
+        ]
+    )
 
     await message.answer(
         "Панель управления ANDREEVA HAIR LAB 💛",
-        reply_markup=keyboard
+        reply_markup=keyboard,
     )
 
 
