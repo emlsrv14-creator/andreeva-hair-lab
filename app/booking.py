@@ -178,9 +178,12 @@ def calculate_service_price(
         raise ValueError("Неизвестная услуга")
 
     if service_code in ("keratin", "cold"):
-        if hair_length is None:
-            raise ValueError("Укажите длину волос")
-
+        if hair_length is None or hair_length == 0:
+    return {
+        "min": None,
+        "max": None,
+        "needs_consultation": True
+    }
         price_range = None
 
         for limit, min_price, max_price in service["prices"]:
