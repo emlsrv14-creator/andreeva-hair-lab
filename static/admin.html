@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -29,6 +30,7 @@ h3{font-size:14px;margin:0 0 12px}
 .stat span{font-size:11px;color:var(--muted)}
 label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
 input,select,textarea{width:100%;background:#0e0a15;border:1px solid var(--line);color:var(--text);padding:11px;border-radius:10px;font:inherit;min-width:0}
+textarea{resize:vertical;line-height:1.5}
 input[type=color]{height:42px;padding:4px;cursor:pointer}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--purple);vertical-align:middle}
 button{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:white;font-weight:650;font-size:13px;cursor:pointer}
@@ -39,7 +41,7 @@ button:disabled{opacity:.5;cursor:default}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .muted{color:var(--muted)}
 .smalltext{font-size:11px;color:var(--muted)}
-.notice{padding:10px 12px;border-radius:10px;background:#21172d;color:#d9c3f5;margin:10px 0;font-size:12px}
+.notice{padding:10px 12px;border-radius:10px;background:#21172d;color:#d9c3f5;margin:10px 0;font-size:12px;line-height:1.5}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -65,8 +67,9 @@ th{color:var(--muted);font-weight:600}
 .monthbar strong{font-size:15px}
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .dayname{text-align:center;color:var(--muted);font-size:10px;padding:5px 0}
-.day{min-height:54px;background:#100c17;border:1px solid var(--line);border-radius:9px;padding:6px 4px;font-size:11px}
+.day{min-height:54px;background:#100c17;border:1px solid var(--line);border-radius:9px;padding:6px 4px;font-size:11px;cursor:pointer}
 .day.today{border-color:var(--purple)}
+.day.selected{background:#302044;border-color:var(--purple)}
 .day .count{display:block;margin-top:5px;font-size:10px;color:#d1b3f5}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .legend span{font-size:10px;color:var(--muted)}
@@ -80,11 +83,16 @@ th{color:var(--muted);font-weight:600}
 .navbtn.active{background:#281b39;color:#d8b8ff}
 .hidden{display:none!important}
 #toast{position:fixed;z-index:30;top:12px;left:50%;transform:translateX(-50%);background:#241832;border:1px solid #62418a;color:white;padding:11px 16px;border-radius:12px;display:none;max-width:90%;text-align:center}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.slotlist{grid-template-columns:repeat(3,minmax(0,1fr))}.sector{grid-template-columns:35px minmax(0,1fr) 100px 75px}}
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .slotlist{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sector{grid-template-columns:35px minmax(0,1fr) 100px 75px}
+}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+
 <header>
   <div class="brand">ANDREEVA HAIR LAB</div>
   <h1>Панель управления</h1>
@@ -126,13 +134,12 @@ th{color:var(--muted);font-weight:600}
     <input id="appBackground" type="color" value="#100D16">
     <label>Цвет фона колеса</label>
     <input id="wheelBackground" type="color" value="#171020">
-
     <label>Цвет текста внутри секторов</label>
     <input id="wheelTextColor" type="color" value="#17131B">
     <div class="smalltext">Этот цвет применяется ко всем надписям на колесе.</div>
-
     <div class="actions"><button onclick="saveSettings()">Сохранить настройки</button></div>
   </div>
+
   <div class="card">
     <h3>Сектора колеса</h3>
     <div class="notice">Отметь галочками только те сектора, которые нужно сохранить. Остальные настройки останутся без изменений. Цвет каждого сектора можно менять отдельно.</div>
@@ -150,16 +157,13 @@ th{color:var(--muted);font-weight:600}
   <h2>Выигрыши</h2>
   <div class="card">
     <h3>Список участников</h3>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Участник</th><th>Приз</th><th>Код</th><th>Статус</th><th>Действие</th></tr></thead>
-      <tbody id="participantsTable"><tr><td colspan="5" class="empty">Загрузка…</td></tr></tbody>
-    </table></div>
-  </div>
-  <div class="card">
-    <h3>Погасить промокод</h3>
-    <label>Код выигрыша</label>
-    <input id="redeemCode" placeholder="Введите код">
-    <div class="actions"><button onclick="redeemPrize()">Отметить использованным</button></div>
+    <div class="notice">Погашение выполняется по Telegram ID участника. Это позволяет отметить нужный выигрыш, даже если у разных участников похожие промокоды.</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Участник</th><th>Приз</th><th>Код</th><th>Статус</th><th>Действие</th></tr></thead>
+        <tbody id="participantsTable"><tr><td colspan="5" class="empty">Загрузка…</td></tr></tbody>
+      </table>
+    </div>
   </div>
 </section>
 
@@ -177,10 +181,12 @@ th{color:var(--muted);font-weight:600}
       <span>🟣 Пришёл</span><span>🔴 Неявка</span><span>⚪ Отменено</span>
     </div>
   </div>
+
   <div class="card">
     <h3>Выбранная дата: <span id="selectedDateLabel" class="muted">—</span></h3>
     <div id="dayEvents" class="empty">Выбери дату в календаре.</div>
   </div>
+
   <div class="card">
     <h3>Добавить свободное время</h3>
     <label>Дата</label><input id="slotDate" type="date">
@@ -188,7 +194,7 @@ th{color:var(--muted);font-weight:600}
     <label>Длительность</label>
     <select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select>
     <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
-    <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Слоты не должны пересекаться.</div>
+    <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Слоты не должны пересекаться. Время вводится по Москве.</div>
   </div>
 </section>
 
@@ -198,13 +204,38 @@ th{color:var(--muted);font-weight:600}
     <h3>Список услуг</h3>
     <div id="servicesList" class="empty">Загрузка…</div>
   </div>
+
   <div class="card">
     <h3>Добавить или изменить услугу</h3>
-    <input type="hidden" id="serviceCode">
-    <label>Название услуги</label><input id="serviceName" placeholder="Название">
-    <label>Минимальная цена, ₽</label><input id="serviceMin" type="number" min="0" placeholder="1500">
-    <label>Максимальная цена, ₽</label><input id="serviceMax" type="number" min="0" placeholder="3000">
-    <label>Описание</label><textarea id="serviceDescription" rows="2" placeholder="Описание услуги"></textarea>
+    <input type="hidden" id="serviceOriginalCode">
+    <label>Код услуги (латиница, цифры и _)</label>
+    <input id="serviceCode" placeholder="например, keratin">
+    <div class="smalltext">Для существующей услуги код менять не нужно. Для новой услуги придумай уникальный код на латинице.</div>
+
+    <label>Название услуги</label>
+    <input id="serviceName" placeholder="Название">
+
+    <label>Тип расчёта цены</label>
+    <select id="servicePricingType" onchange="updatePricingHint()">
+      <option value="fixed">Фиксированная цена / диапазон</option>
+      <option value="hair">По длине и густоте волос</option>
+    </select>
+
+    <label>Настройки цены (JSON)</label>
+    <textarea id="servicePricing" rows="12" spellcheck="false"></textarea>
+    <div id="pricingHint" class="notice">Для фиксированной услуги укажи min_price и max_price.</div>
+
+    <label>Порядок отображения</label>
+    <input id="serviceSortOrder" type="number" step="1" value="0">
+
+    <label>Описание</label>
+    <textarea id="serviceDescription" rows="2" placeholder="Описание услуги"></textarea>
+
+    <label style="display:flex;align-items:center;gap:8px">
+      <input id="serviceActive" type="checkbox" checked>
+      Услуга активна
+    </label>
+
     <div class="actions">
       <button onclick="saveService()">Сохранить услугу</button>
       <button class="secondary" onclick="clearServiceForm()">Очистить</button>
@@ -233,6 +264,7 @@ const api = async (url, method="POST", body={}) => {
     headers:{"Content-Type":"application/json"},
     body:method==="GET"?undefined:JSON.stringify({...body,init_data:initData})
   });
+
   let data={};
   try{data=await response.json()}catch(e){}
   if(!response.ok) throw new Error(data.detail || data.error || "Ошибка запроса");
@@ -241,7 +273,8 @@ const api = async (url, method="POST", body={}) => {
 
 function toast(message){
   const el=document.getElementById("toast");
-  el.textContent=message;el.style.display="block";
+  el.textContent=message;
+  el.style.display="block";
   clearTimeout(window.toastTimer);
   window.toastTimer=setTimeout(()=>el.style.display="none",3000);
 }
@@ -250,75 +283,120 @@ function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById("page-"+name)?.classList.add("active");
   document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+
   if(name==="bookings")loadCalendar();
   if(name==="winners")loadParticipants();
   if(name==="services")loadServices();
 }
 
-function fmt(value){return value===null||value===undefined||value===""?"—":value}
-function rub(value){const n=Number(value);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
+function fmt(value){
+  return value===null||value===undefined||value===""?"—":value;
+}
+
+function rub(value){
+  const n=Number(value);
+  return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—";
+}
+
 function arr(data,...keys){
   if(Array.isArray(data))return data;
   for(const key of keys)if(Array.isArray(data?.[key]))return data[key];
   return [];
 }
+
 function escapeHtml(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
+
+function localDateKey(value){
+  if(!value)return "";
+  return String(value).slice(0,10);
+}
+
+function localTime(value){
+  if(!value)return "";
+  return String(value).slice(11,16);
+}
+
+// -------------------- ГЛАВНАЯ И СТАТИСТИКА --------------------
 
 async function loadStats(){
   try{
     const d=await api("/api/admin/stats");
-    document.getElementById("statParticipants").textContent=fmt(d.total_participants??d.participants??d.total??"—");
-    document.getElementById("statWinners").textContent=fmt(d.total_winners??d.winners??d.prizes_given??"—");
-    document.getElementById("statBookings").textContent=fmt(d.total_bookings??d.bookings??"—");
-    document.getElementById("statRevenue").textContent=d.revenue!==undefined?rub(d.revenue):fmt(d.revenue_total??"—");
-  }catch(e){console.warn("stats",e)}
+    document.getElementById("statParticipants").textContent=fmt(d.total_participants??"—");
+    document.getElementById("statWinners").textContent=fmt(d.winners??d.total_winners??"—");
+    document.getElementById("statBookings").textContent=fmt(d.total_bookings??"—");
+    document.getElementById("statRevenue").textContent=d.revenue!==undefined?rub(d.revenue):"—";
+  }catch(e){
+    console.warn("stats",e);
+  }
 }
+
+// -------------------- ПОБЕДИТЕЛИ И ПРОМОКОДЫ --------------------
 
 async function loadParticipants(){
   const target=document.getElementById("participantsTable");
   const recent=document.getElementById("recentParticipants");
+
   try{
     const d=await api("/api/admin/participants");
     const rows=arr(d,"participants","items","winners","data");
+
     if(!rows.length){
       target.innerHTML='<tr><td colspan="5" class="empty">Пока нет участников</td></tr>';
-      recent.textContent="Пока нет участников";return;
+      recent.textContent="Пока нет участников";
+      return;
     }
+
     target.innerHTML=rows.map(p=>{
-      const id=p.telegram_id??p.user_id??p.id??"";
-      const name=p.first_name||p.name||p.username||("ID "+id);
+      const telegramId=p.telegram_id;
+      const name=p.first_name||p.name||p.username||("ID "+fmt(telegramId));
       const prize=p.prize_name??p.prize??"—";
       const code=p.prize_code??p.code??"—";
-      const used=p.is_redeemed||p.redeemed||p.used;
-      return `<tr><td>${escapeHtml(name)}<div class="smalltext">${escapeHtml(p.username?"@"+p.username:id)}</div></td>
-      <td>${escapeHtml(prize)}</td><td>${escapeHtml(code)}</td>
-      <td><span class="pill ${used?"green":"yellow"}">${used?"Использован":"Не использован"}</span></td>
-      <td>${code!=="—"&&!used?`<button class="small" onclick="redeemInline('${escapeHtml(code)}')">Погасить</button>`:"—"}</td></tr>`;
+      const used=p.coupon_used===true||p.is_redeemed===true||p.redeemed===true||p.used===true;
+
+      return `<tr>
+        <td>${escapeHtml(name)}<div class="smalltext">${escapeHtml(p.username?"@"+p.username:telegramId)}</div></td>
+        <td>${escapeHtml(prize)}</td>
+        <td>${escapeHtml(code)}</td>
+        <td><span class="pill ${used?"green":"yellow"}">${used?"Использован":"Не использован"}</span></td>
+        <td>${telegramId&&!used?`<button class="small" onclick="redeemPrize('${escapeHtml(telegramId)}')">Погасить</button>`:"—"}</td>
+      </tr>`;
     }).join("");
-    recent.innerHTML=rows.slice(0,5).map(p=>`<div class="setting-row"><span>${escapeHtml(p.first_name||p.name||p.username||"Участник")}</span><span class="muted">${escapeHtml(p.prize_name||p.prize||"—")}</span></div>`).join("");
+
+    recent.innerHTML=rows.slice(0,5).map(p=>`
+      <div class="setting-row">
+        <span>${escapeHtml(p.first_name||p.name||p.username||"Участник")}</span>
+        <span class="muted">${escapeHtml(p.prize_name||p.prize||"—")}</span>
+      </div>
+    `).join("");
+
   }catch(e){
     target.innerHTML=`<tr><td colspan="5" class="empty">${escapeHtml(e.message)}</td></tr>`;
     recent.textContent="Не удалось загрузить список";
   }
 }
 
-async function redeemInline(code){
-  document.getElementById("redeemCode").value=code;
-  await redeemPrize();
+async function redeemPrize(telegramId){
+  if(!telegramId)return toast("Не найден Telegram ID участника");
+
+  if(!confirm("Отметить выигрыш этого участника как использованный?"))return;
+
+  try{
+    await api("/api/admin/redeem","POST",{
+      participant_telegram_id:Number(telegramId)
+    });
+    toast("Промокод отмечен использованным");
+    await loadParticipants();
+    await loadStats();
+  }catch(e){
+    toast(e.message);
+  }
 }
 
-async function redeemPrize(){
-  const code=document.getElementById("redeemCode").value.trim();
-  if(!code)return toast("Введи код выигрыша");
-  try{
-    await api("/api/admin/redeem","POST",{code});
-    toast("Промокод отмечен использованным");
-    document.getElementById("redeemCode").value="";
-    loadParticipants();loadStats();
-  }catch(e){toast(e.message)}
-}
+// -------------------- КОЛЕСО --------------------
 
 let sectors=[];
 
@@ -334,7 +412,11 @@ async function loadWheel(){
 
 function renderSectors(){
   const el=document.getElementById("sectors");
-  if(!sectors.length){el.innerHTML='<div class="empty">Сектора не найдены</div>';return}
+  if(!sectors.length){
+    el.innerHTML='<div class="empty">Сектора не найдены</div>';
+    return;
+  }
+
   el.innerHTML=sectors.map((s,i)=>{
     const index=Number(s.sector_index??i+1);
     return `<div class="card" style="margin:0 0 9px;padding:12px">
@@ -346,9 +428,12 @@ function renderSectors(){
       </div>
       <div class="sector-fields">
         <div><label>Код приза</label><input id="secCode${index}" value="${escapeHtml(s.code??"")}" placeholder="CODE"></div>
-        <div><label>Вес / вероятность</label><input id="secWeight${index}" type="number" min="0" step="0.01" value="${escapeHtml(s.weight??1)}"></div>
-        <div><label>Лимит выигрышей</label><input id="secMax${index}" type="number" min="0" value="${escapeHtml(s.max_wins??0)}"></div>
-        <div><label>Активен</label><select id="secActive${index}"><option value="true" ${s.is_active!==false?"selected":""}>Да</option><option value="false" ${s.is_active===false?"selected":""}>Нет</option></select></div>
+        <div><label>Вес / вероятность</label><input id="secWeight${index}" type="number" min="0" step="1" value="${escapeHtml(s.weight??1)}"></div>
+        <div><label>Лимит выигрышей (0 — без лимита)</label><input id="secMax${index}" type="number" min="0" step="1" value="${escapeHtml(s.max_wins??0)}"></div>
+        <div><label>Активен</label><select id="secActive${index}">
+          <option value="true" ${s.is_active!==false?"selected":""}>Да</option>
+          <option value="false" ${s.is_active===false?"selected":""}>Нет</option>
+        </select></div>
       </div>
       <div class="smalltext" style="margin-top:7px">Текущая вероятность: ${escapeHtml(s.probability??"—")}</div>
     </div>`;
@@ -368,31 +453,41 @@ async function saveSelectedSectors(){
     const idx=Number(s.sector_index??i+1);
     return document.getElementById("secSelected"+idx)?.checked;
   });
+
   if(!selected.length)return toast("Сначала выбери хотя бы один сектор");
 
   const prizes=selected.map(s=>{
     const idx=Number(s.sector_index??1);
+    const maxWins=Number(document.getElementById("secMax"+idx).value);
     return {
       sector_index:idx,
       name:document.getElementById("secName"+idx).value.trim(),
       code:document.getElementById("secCode"+idx).value.trim(),
       color:document.getElementById("secColor"+idx).value,
       weight:Number(document.getElementById("secWeight"+idx).value),
-      max_wins:Number(document.getElementById("secMax"+idx).value),
+      max_wins:maxWins===0?null:maxWins,
       is_active:document.getElementById("secActive"+idx).value==="true"
     };
   });
 
-  if(prizes.some(p=>!p.name||!p.code||!Number.isFinite(p.weight)||p.weight<0||!Number.isFinite(p.max_wins)||p.max_wins<0)){
-    return toast("Проверь названия, коды, вес и лимиты");
+  if(prizes.some(p=>
+    !p.name||!p.code||
+    !Number.isInteger(p.weight)||p.weight<0||
+    (p.max_wins!==null&&(!Number.isInteger(p.max_wins)||p.max_wins<0))
+  )){
+    return toast("Проверь названия, коды, целый вес и лимиты");
   }
 
   try{
     const d=await api("/api/admin/wheel/save","POST",{prizes});
     toast(`Сохранено секторов: ${d.saved_sectors??prizes.length}`);
     await loadWheel();
-  }catch(e){toast(e.message)}
+  }catch(e){
+    toast(e.message);
+  }
 }
+
+// -------------------- НАСТРОЙКИ ПРИЛОЖЕНИЯ --------------------
 
 async function loadSettings(){
   try{
@@ -410,7 +505,9 @@ async function loadSettings(){
     if(/^#[0-9a-f]{6}$/i.test(s.wheel_text_color||""))
       document.getElementById("wheelTextColor").value=s.wheel_text_color;
 
-  }catch(e){console.warn("settings",e)}
+  }catch(e){
+    console.warn("settings",e);
+  }
 }
 
 async function saveSettings(){
@@ -424,14 +521,21 @@ async function saveSettings(){
   try{
     await api("/api/admin/settings/save","POST",payload);
     toast("Настройки сохранены");
-  }catch(e){toast(e.message)}
+  }catch(e){
+    toast(e.message);
+  }
 }
+
+// -------------------- КАЛЕНДАРЬ И СЛОТЫ --------------------
 
 let calendarDate=new Date();
 let calendarEvents=[];
 let selectedDate="";
 
-const monthNames=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const monthNames=[
+  "Январь","Февраль","Март","Апрель","Май","Июнь",
+  "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+];
 
 function dateKey(y,m,d){
   return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
@@ -443,23 +547,40 @@ function changeMonth(delta){
 }
 
 async function loadCalendar(){
-  const y=calendarDate.getFullYear(),m=calendarDate.getMonth()+1;
+  const y=calendarDate.getFullYear();
+  const m=calendarDate.getMonth()+1;
+
   document.getElementById("monthLabel").textContent=monthNames[m-1]+" "+y;
 
   try{
     const d=await api("/api/admin/calendar","POST",{year:y,month:m});
     calendarEvents=arr(d,"events","items","appointments","data");
     renderCalendar();
+
     if(selectedDate)renderDay(selectedDate);
+    else{
+      const today=dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+      if(y===new Date().getFullYear()&&m===new Date().getMonth()+1){
+        selectedDate=today;
+        renderDay(today);
+      }
+    }
   }catch(e){
     document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;
   }
 }
 
-function statusOf(e){return String(e.status||"").toLowerCase()}
+function statusOf(e){
+  return String(e.status||"").toLowerCase();
+}
+
+function eventDate(e){
+  return localDateKey(e.starts_at||e.start_at||e.date||e.appointment_date);
+}
 
 function renderCalendar(){
-  const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
+  const y=calendarDate.getFullYear();
+  const m=calendarDate.getMonth();
   const first=new Date(y,m,1).getDay();
   const offset=(first+6)%7;
   const days=new Date(y,m+1,0).getDate();
@@ -470,10 +591,12 @@ function renderCalendar(){
 
   for(let day=1;day<=days;day++){
     const key=dateKey(y,m,day);
-    const events=calendarEvents.filter(e=>String(e.date||e.appointment_date||e.start_at||"").slice(0,10)===key);
+    const events=calendarEvents.filter(e=>eventDate(e)===key);
     const today=new Date().toDateString()===new Date(y,m,day).toDateString();
-    const counts=events.length?`<span class="count">${events.length} запис.</span>`:"";
-    html+=`<div class="day ${today?"today":""}" onclick="selectDay('${key}')"><b>${day}</b>${counts}</div>`;
+    const count=events.length?`<span class="count">${events.length} окон</span>`:"";
+    html+=`<div class="day ${today?"today":""} ${selectedDate===key?"selected":""}" onclick="selectDay('${key}')">
+      <b>${day}</b>${count}
+    </div>`;
   }
 
   document.getElementById("calendar").innerHTML=html;
@@ -481,63 +604,136 @@ function renderCalendar(){
 
 function selectDay(key){
   selectedDate=key;
+  renderCalendar();
   renderDay(key);
 }
 
 function renderDay(key){
   document.getElementById("selectedDateLabel").textContent=key;
-  const events=calendarEvents.filter(e=>String(e.date||e.appointment_date||e.start_at||"").slice(0,10)===key);
+
+  const events=calendarEvents
+    .filter(e=>eventDate(e)===key)
+    .sort((a,b)=>String(a.starts_at||"").localeCompare(String(b.starts_at||"")));
+
   const target=document.getElementById("dayEvents");
 
   if(!events.length){
-    target.innerHTML='<div class="empty">На эту дату записей нет. Можно создать свободный слот ниже.</div>';
+    target.innerHTML='<div class="empty">На эту дату окон нет. Можно создать свободный слот ниже.</div>';
     return;
   }
 
   target.innerHTML=events.map(e=>{
-    const id=e.id??e.appointment_id??"";
+    const appointmentId=e.appointment_id;
+    const slotId=e.slot_id;
     const status=statusOf(e);
-    const cls={pending:"yellow",confirmed:"blue",attended:"purple",no_show:"red",cancelled:"gray",rejected:"gray"}[status]||"gray";
-    const label={pending:"Ожидает",confirmed:"Подтверждена",attended:"Пришёл",no_show:"Неявка",cancelled:"Отменена",rejected:"Отклонена"}[status]||status;
-    const time=e.time||e.start_time||e.start_at||"";
-    const name=e.client_name||e.name||e.first_name||e.username||"Клиент";
-    const service=e.service_name||e.services||e.service||"";
+    const cls={
+      available:"green",pending:"yellow",confirmed:"blue",
+      attended:"purple",no_show:"red",cancelled:"gray",
+      rejected:"gray",expired:"gray"
+    }[status]||"gray";
+
+    const label={
+      available:"Свободно",pending:"Ожидает",confirmed:"Подтверждена",
+      attended:"Пришёл",no_show:"Неявка",cancelled:"Отменена",
+      rejected:"Отклонена",expired:"Истекла"
+    }[status]||status;
+
+    const time=localTime(e.starts_at)||String(e.time||e.start_time||"").slice(0,5);
+    const name=e.client_name||e.name||e.username||"Свободное окно";
+    const service=e.services||e.service_name||"";
+    const estimate=e.estimated_min!==null&&e.estimated_min!==undefined
+      ?`${rub(e.estimated_min)} – ${rub(e.estimated_max)}`
+      :(e.needs_consultation?"Цена после консультации":"");
+
+    let buttons="";
+
+    if(status==="pending"&&appointmentId){
+      buttons=`
+        <button class="small" onclick="setBookingStatus('${appointmentId}','confirmed')">Подтвердить</button>
+        <button class="small danger" onclick="setBookingStatus('${appointmentId}','rejected')">Отклонить</button>
+      `;
+    }
+
+    if(status==="confirmed"&&appointmentId){
+      buttons=`
+        <button class="small" onclick="setBookingStatus('${appointmentId}','attended')">Пришёл</button>
+        <button class="small danger" onclick="setBookingStatus('${appointmentId}','no_show')">Неявка</button>
+        <button class="small secondary" onclick="setBookingStatus('${appointmentId}','cancelled')">Отменить</button>
+      `;
+    }
+
+    if(status==="available"&&slotId){
+      buttons=`<button class="small danger" onclick="cancelSlot('${slotId}')">Удалить окно</button>`;
+    }
 
     return `<div class="card" style="margin:8px 0;padding:12px">
-      <div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(String(time).slice(0,5))} · ${escapeHtml(name)}</b><span class="pill ${cls}">${label}</span></div>
-      <div class="smalltext" style="margin-top:5px">${escapeHtml(service)} ${e.price?("· "+rub(e.price)):""}</div>
-      ${e.telegram_username?`<div class="smalltext">@${escapeHtml(e.telegram_username)}</div>`:""}
-      <div class="actions">
-        ${status==="pending"?`<button class="small" onclick="setBookingStatus('${id}','confirmed')">Подтвердить</button><button class="small danger" onclick="setBookingStatus('${id}','rejected')">Отклонить</button>`:""}
-        ${status==="confirmed"?`<button class="small" onclick="setBookingStatus('${id}','attended')">Пришёл</button><button class="small danger" onclick="setBookingStatus('${id}','no_show')">Неявка</button><button class="small secondary" onclick="setBookingStatus('${id}','cancelled')">Отменить</button>`:""}
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <b>${escapeHtml(time)} · ${escapeHtml(name)}</b>
+        <span class="pill ${cls}">${label}</span>
       </div>
+      ${service?`<div class="smalltext" style="margin-top:5px">${escapeHtml(service)}</div>`:""}
+      ${estimate?`<div class="smalltext">${escapeHtml(estimate)}</div>`:""}
+      ${e.telegram_id?`<div class="smalltext">Telegram ID: ${escapeHtml(e.telegram_id)}</div>`:""}
+      ${e.actual_amount?`<div class="smalltext">Оплачено: ${rub(e.actual_amount)} · Скидка: ${rub(e.discount_amount||0)}</div>`:""}
+      ${e.notes?`<div class="smalltext">${escapeHtml(e.notes)}</div>`:""}
+      ${buttons?`<div class="actions">${buttons}</div>`:""}
     </div>`;
   }).join("");
 }
 
 async function setBookingStatus(id,status){
   if(!id)return toast("Не найден ID записи");
+
   try{
-    await api("/api/admin/appointments/status","POST",{appointment_id:id,id,status});
+    await api("/api/admin/appointments/status","POST",{
+      appointment_id:Number(id),
+      status
+    });
     toast("Статус записи обновлён");
     await loadCalendar();
-    if(selectedDate)renderDay(selectedDate);
-  }catch(e){toast(e.message)}
+    await loadStats();
+  }catch(e){
+    toast(e.message);
+  }
 }
 
 async function createSlot(){
   const date=document.getElementById("slotDate").value;
   const time=document.getElementById("slotTime").value;
   const duration=Number(document.getElementById("slotDuration").value);
+
   if(!date||!time)return toast("Укажи дату и время");
 
+  // Backend использует Europe/Moscow. Передаём явное смещение +03:00.
+  const startsAt=`${date}T${time}:00+03:00`;
+
   try{
-    await api("/api/admin/slots","POST",{date,time,duration_hours:duration,duration});
+    await api("/api/admin/slots","POST",{
+      starts_at:startsAt,
+      duration_hours:duration
+    });
     toast("Свободный слот создан");
     selectedDate=date;
+    calendarDate=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);
     await loadCalendar();
-  }catch(e){toast(e.message)}
+  }catch(e){
+    toast(e.message);
+  }
 }
+
+async function cancelSlot(slotId){
+  if(!confirm("Удалить это свободное окно?"))return;
+
+  try{
+    await api("/api/admin/slots/cancel","POST",{slot_id:Number(slotId)});
+    toast("Окно удалено");
+    await loadCalendar();
+  }catch(e){
+    toast(e.message);
+  }
+}
+
+// -------------------- КАТАЛОГ УСЛУГ --------------------
 
 let services=[];
 
@@ -545,7 +741,7 @@ async function loadServices(){
   const el=document.getElementById("servicesList");
 
   try{
-    const d=await api("/api/admin/services");
+    const d=await api("/api/admin/services/list");
     services=arr(d,"services","items","data");
 
     if(!services.length){
@@ -553,20 +749,39 @@ async function loadServices(){
       return;
     }
 
-    el.innerHTML=services.map(s=>`
-      <div class="setting-row">
+    el.innerHTML=services.map(s=>{
+      const priceText=s.pricing_type==="hair"
+        ?"Цена зависит от длины и густоты"
+        :`${rub(s.pricing?.min_price)} – ${rub(s.pricing?.max_price)}`;
+
+      return `<div class="setting-row">
         <div style="min-width:0;flex:1">
-          <b>${escapeHtml(s.name||s.title||s.code)}</b>
-          <div class="smalltext">${rub(s.min_price??s.price_min)} – ${rub(s.max_price??s.price_max)} · ${s.is_active===false?"Выключена":"Активна"}</div>
+          <b>${escapeHtml(s.name||s.code)}</b>
+          <div class="smalltext">${escapeHtml(priceText)} · ${s.is_active===false?"Выключена":"Активна"}</div>
+          <div class="smalltext">${escapeHtml(s.code||"")}</div>
         </div>
         <div class="actions" style="margin:0;flex-wrap:nowrap">
           <button class="secondary small" onclick="editService('${escapeHtml(s.code)}')">Изменить</button>
-          <button class="small ${s.is_active===false?"":"danger"}" onclick="toggleService('${escapeHtml(s.code)}',${s.is_active===false})">${s.is_active===false?"Включить":"Выключить"}</button>
+          <button class="small ${s.is_active===false?"":"danger"}" onclick="toggleService('${escapeHtml(s.code)}',${s.is_active===false})">
+            ${s.is_active===false?"Включить":"Выключить"}
+          </button>
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
 
   }catch(e){
     el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function updatePricingHint(){
+  const type=document.getElementById("servicePricingType").value;
+  const hint=document.getElementById("pricingHint");
+
+  if(type==="hair"){
+    hint.textContent="Для услуг по волосам нужны length_tiers (диапазоны длины с min_price/max_price) и thickness_surcharges (доплаты за густоту). Если длина или густота неизвестна, клиенту будет показана консультация.";
+  }else{
+    hint.textContent="Для фиксированной услуги укажи min_price и max_price. Если цена точная, можно указать одинаковые значения.";
   }
 }
 
@@ -574,57 +789,162 @@ function editService(code){
   const s=services.find(x=>x.code===code);
   if(!s)return;
 
+  document.getElementById("serviceOriginalCode").value=s.code||"";
   document.getElementById("serviceCode").value=s.code||"";
+  document.getElementById("serviceCode").disabled=true;
   document.getElementById("serviceName").value=s.name||"";
-  document.getElementById("serviceMin").value=s.min_price??s.price_min??"";
-  document.getElementById("serviceMax").value=s.max_price??s.price_max??"";
+  document.getElementById("servicePricingType").value=s.pricing_type||"fixed";
+  document.getElementById("servicePricing").value=JSON.stringify(s.pricing||{},null,2);
+  document.getElementById("serviceSortOrder").value=s.sort_order??0;
   document.getElementById("serviceDescription").value=s.description||"";
+  document.getElementById("serviceActive").checked=s.is_active!==false;
 
-  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+  updatePricingHint();
+  document.getElementById("serviceName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 function clearServiceForm(){
-  ["serviceCode","serviceName","serviceMin","serviceMax","serviceDescription"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("serviceOriginalCode").value="";
+  document.getElementById("serviceCode").value="";
+  document.getElementById("serviceCode").disabled=false;
+  document.getElementById("serviceName").value="";
+  document.getElementById("servicePricingType").value="fixed";
+  document.getElementById("servicePricing").value=JSON.stringify({
+    min_price:1500,
+    max_price:3000
+  },null,2);
+  document.getElementById("serviceSortOrder").value="0";
+  document.getElementById("serviceDescription").value="";
+  document.getElementById("serviceActive").checked=true;
+  updatePricingHint();
 }
 
 async function saveService(){
-  const payload={
-    code:document.getElementById("serviceCode").value.trim(),
-    name:document.getElementById("serviceName").value.trim(),
-    min_price:Number(document.getElementById("serviceMin").value),
-    max_price:Number(document.getElementById("serviceMax").value),
-    description:document.getElementById("serviceDescription").value.trim()
-  };
+  const code=document.getElementById("serviceCode").value.trim();
+  const name=document.getElementById("serviceName").value.trim();
+  const pricingType=document.getElementById("servicePricingType").value;
+  const description=document.getElementById("serviceDescription").value.trim();
+  const sortOrder=Number(document.getElementById("serviceSortOrder").value||0);
+  const isActive=document.getElementById("serviceActive").checked;
 
-  if(!payload.name||!Number.isFinite(payload.min_price)||!Number.isFinite(payload.max_price)||payload.min_price<0||payload.max_price<payload.min_price)
-    return toast("Проверь название и цены");
+  if(!/^[a-z0-9_]{2,60}$/.test(code)){
+    return toast("Код: только латинские буквы, цифры и _ (от 2 до 60 символов)");
+  }
+
+  if(!name)return toast("Укажи название услуги");
+
+  let pricing;
+  try{
+    pricing=JSON.parse(document.getElementById("servicePricing").value);
+  }catch(e){
+    return toast("Проверь JSON в настройках цены");
+  }
+
+  if(!pricing||typeof pricing!=="object"||Array.isArray(pricing)){
+    return toast("Настройки цены должны быть JSON-объектом");
+  }
+
+  if(pricingType==="fixed"){
+    const min=Number(pricing.min_price);
+    const max=Number(pricing.max_price);
+
+    if(!Number.isFinite(min)||!Number.isFinite(max)||min<0||max<min){
+      return toast("Проверь min_price и max_price");
+    }
+
+    pricing={min_price:min,max_price:max};
+  }
+
+  if(pricingType==="hair"){
+    if(!Array.isArray(pricing.length_tiers)||!pricing.length_tiers.length){
+      return toast("Добавь хотя бы один диапазон длины");
+    }
+
+    if(!Array.isArray(pricing.thickness_surcharges)){
+      return toast("thickness_surcharges должен быть массивом");
+    }
+
+    const validTiers=pricing.length_tiers.every(t=>
+      Number.isFinite(Number(t.max))&&
+      Number.isFinite(Number(t.min_price))&&
+      Number.isFinite(Number(t.max_price))&&
+      Number(t.max)>0&&
+      Number(t.min_price)>=0&&
+      Number(t.max_price)>=Number(t.min_price)
+    );
+
+    const validSurcharges=pricing.thickness_surcharges.every(t=>
+      Number.isFinite(Number(t.max))&&
+      Number.isFinite(Number(t.amount))&&
+      Number(t.max)>0&&
+      Number(t.amount)>=0
+    );
+
+    if(!validTiers||!validSurcharges){
+      return toast("Проверь диапазоны длины и доплаты за густоту");
+    }
+  }
+
+  if(!Number.isInteger(sortOrder)){
+    return toast("Порядок отображения должен быть целым числом");
+  }
+
+  const payload={
+    code,
+    name,
+    description,
+    pricing_type:pricingType,
+    pricing,
+    sort_order:sortOrder,
+    is_active:isActive
+  };
 
   try{
     await api("/api/admin/services/save","POST",payload);
     toast("Услуга сохранена");
     clearServiceForm();
-    loadServices();
-  }catch(e){toast(e.message)}
+    await loadServices();
+  }catch(e){
+    toast(e.message);
+  }
 }
 
 async function toggleService(code,active){
   try{
-    await api("/api/admin/services/toggle","POST",{code,is_active:active,active});
+    await api("/api/admin/services/toggle","POST",{
+      code,
+      is_active:active
+    });
     toast("Статус услуги изменён");
-    loadServices();
-  }catch(e){toast(e.message)}
+    await loadServices();
+  }catch(e){
+    toast(e.message);
+  }
 }
 
+// -------------------- ЗАПУСК --------------------
+
 async function loadAll(){
-  if(!initData)toast("Открой админку через Telegram");
+  if(!initData){
+    toast("Открой админку через Telegram");
+  }
+
   await Promise.allSettled([
-    loadStats(),loadParticipants(),loadWheel(),loadSettings(),loadCalendar(),loadServices()
+    loadStats(),
+    loadParticipants(),
+    loadWheel(),
+    loadSettings(),
+    loadCalendar(),
+    loadServices()
   ]);
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
-  const today=new Date().toISOString().slice(0,10);
+  // Используем локальную календарную дату, а не UTC.
+  const now=new Date();
+  const today=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
   document.getElementById("slotDate").value=today;
+  clearServiceForm();
   loadAll();
 });
 </script>
