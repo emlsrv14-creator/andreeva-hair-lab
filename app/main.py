@@ -1437,14 +1437,6 @@ async def admin_create_slot(request: AdminSlotRequest):
             status_code=500,
             detail="Не удалось создать окно",
         )
-        return {"success": True, "slot": slot}
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Не удалось создать окно",
-        )
 
 
 @app.post("/api/admin/slots/cancel")
