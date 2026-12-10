@@ -27,7 +27,10 @@ body:before{
  background-size:250px 210px;opacity:.45;
  animation:snowfall 14s linear infinite;
 }
-@keyframes snowfall{from{background-position:0 -210px}to{background-position:80px 420px}}
+@keyframes snowfall{
+ from{background-position:0 -210px}
+ to{background-position:80px 420px}
+}
 .page{
  position:relative;z-index:1;width:100%;max-width:520px;
  height:100%;height:100dvh;max-height:100%;margin:0 auto;
@@ -63,7 +66,10 @@ h1{
 .d4{top:62%;right:8px;font-size:22px;animation-delay:.6s}
 .d5{top:78%;left:10px;font-size:24px;animation-delay:1.5s}
 .d6{top:86%;right:10px;font-size:23px;animation-delay:2.2s}
-@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(7deg)}}
+@keyframes float{
+ 0%,100%{transform:translateY(0) rotate(-5deg)}
+ 50%{transform:translateY(-7px) rotate(7deg)}
+}
 .ornaments{
  display:flex;justify-content:center;gap:10px;margin:2px auto;
  font-size:clamp(15px,4vw,21px);
@@ -71,37 +77,50 @@ h1{
 }
 .wheel-wrap{
  position:relative;width:min(76vw,37dvh,340px);max-width:340px;
- margin:2px auto;flex-shrink:1;filter:drop-shadow(0 0 15px #d7a5ff88);
+ margin:8px auto 2px;flex-shrink:1;
+ filter:drop-shadow(0 0 15px #d7a5ff88);
 }
 .wheel-frame{
  border:4px solid #e8c5ff;border-radius:50%;padding:4px;
  background:linear-gradient(135deg,#f3d9ff,#8c5bb7,#e9caff,#70418f);
- box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88,0 0 45px #e45bff55;
+ box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88;
 }
 svg{width:100%;display:block;overflow:visible}
 #wheel{
  transform-origin:200px 200px;
- transition:transform 10s cubic-bezier(.12,.75,.12,1);
+ transition:transform 10.5s cubic-bezier(.12,.78,.15,1);
 }
 .sector{stroke:#e6c8ff;stroke-width:2}
 .prize-label{
- fill:#fff !important;
+ fill:#fff;
  text-anchor:middle;
  font-family:Arial,sans-serif;
  font-weight:900;
  letter-spacing:0;
  paint-order:stroke;
- stroke:#210d35;
- stroke-width:3px;
+ stroke:#321746;
+ stroke-width:2.5px;
  stroke-linejoin:round;
- filter:url(#neonGlow);
+ filter:none;
 }
 .center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
+
+/* Стрелочка-указатель */
 .pointer{
- position:absolute;z-index:3;top:-8px;left:50%;transform:translateX(-50%);
- width:0;height:0;border-left:14px solid transparent;
- border-right:14px solid transparent;border-top:27px solid #fff0ff;
- filter:drop-shadow(0 2px 5px #000) drop-shadow(0 0 8px #ff70f5);
+ position:absolute;z-index:4;top:-13px;left:50%;
+ transform:translateX(-50%);
+ width:0;height:0;
+ border-left:17px solid transparent;
+ border-right:17px solid transparent;
+ border-top:34px solid #fff0ff;
+ filter:drop-shadow(0 2px 3px #16091f) drop-shadow(0 0 5px #d9a8ff);
+}
+.pointer:before{
+ content:"";position:absolute;
+ width:12px;height:12px;border-radius:50%;
+ background:#fff3ff;border:2px solid #9a65bd;
+ top:-39px;left:-8px;
+ box-shadow:0 0 8px #e8c5ff;
 }
 button{
  border:1px solid #f0d5ff;border-radius:30px;color:#29113b;
@@ -163,6 +182,8 @@ button:disabled{opacity:.55;cursor:default}
  border:1px solid #c99be8!important;box-shadow:none!important;font-size:15px;
 }
 a{color:#f2d69e}
+
+/* Запись */
 #bookingSection{
  display:none;position:fixed;inset:0;z-index:8;width:100%;height:100dvh;
  max-height:100dvh;overflow:hidden;overscroll-behavior:contain;margin:0 auto;
@@ -283,21 +304,6 @@ a{color:#f2d69e}
   <div class="pointer"></div>
   <div class="wheel-frame">
    <svg viewBox="0 0 400 400">
-    <defs>
-     <filter id="neonGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur1"/>
-      <feFlood flood-color="#ff70f5" result="pink"/>
-      <feComposite in="pink" in2="blur1" operator="in" result="pinkGlow"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur2"/>
-      <feFlood flood-color="#a65cff" result="purple"/>
-      <feComposite in="purple" in2="blur2" operator="in" result="purpleGlow"/>
-      <feMerge>
-       <feMergeNode in="purpleGlow"/>
-       <feMergeNode in="pinkGlow"/>
-       <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-     </filter>
-    </defs>
     <g id="wheel"></g>
     <circle class="center" cx="200" cy="200" r="32"/>
     <text x="200" y="205" fill="#f3d8ff" font-size="15" text-anchor="middle">★</text>
@@ -392,12 +398,14 @@ let appSettings={};
 
 function safeText(value){return String(value??"");}
 function setStatus(message){document.getElementById("status").textContent=message;}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 function sectorColor(color,index){
  if(/^#[0-9a-f]{6}$/i.test(color||""))return color;
  return index%2===0?"#754a9c":"#39234f";
 }
 
+/* Переносим длинные названия на несколько строк */
 function wrapPrizeName(name,maxChars){
  const words=safeText(name||"Подарок").trim().split(/\s+/).filter(Boolean);
  const lines=[];
@@ -419,6 +427,7 @@ function wrapPrizeName(name,maxChars){
    line=candidate;
   }
  });
+
  if(line)lines.push(line);
 
  if(lines.length>3){
@@ -455,6 +464,8 @@ function renderWheel(sectors){
 
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
+
+  /* Текст располагается ближе к внешней части сектора */
   const radius=count>9?116:130;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
@@ -467,6 +478,8 @@ function renderWheel(sectors){
   label.setAttribute("class","prize-label");
   label.setAttribute("x",tx);
   label.setAttribute("y",ty);
+
+  /* Поворачиваем слова вдоль сектора */
   label.setAttribute("transform",`rotate(${middle+90},${tx},${ty})`);
   label.setAttribute("text-anchor","middle");
 
@@ -486,7 +499,6 @@ function renderWheel(sectors){
 
   group.appendChild(label);
 
-  /* Уменьшаем шрифт только при необходимости, сохраняя читаемость */
   const measuredWidth=label.getComputedTextLength();
   if(measuredWidth>maxTextWidth){
    const adjustedSize=Math.max(10,fontSize*maxTextWidth/measuredWidth);
@@ -600,6 +612,7 @@ function findPrizeSector(data){
 
 async function spin(){
  if(spinning)return;
+
  if(!tg||!tg.initData){
   setStatus("Открой колесо через Telegram-бота @andreevawheelbot.");
   return;
@@ -616,7 +629,8 @@ async function spin(){
  spinning=true;
  const button=document.getElementById("spinButton");
  button.disabled=true;
- setStatus("Узнаём, какой подарок тебя ждёт… ✨");
+ button.textContent="Готовим твой подарок…";
+ setStatus("✨ Сейчас узнаем, какой подарок тебя ждёт…");
 
  try{
   const response=await fetch("/api/spin",{
@@ -624,6 +638,7 @@ async function spin(){
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
+
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось получить результат");
 
@@ -631,34 +646,57 @@ async function spin(){
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
 
   currentCode=data.code||"";
+
+  /* Небольшая пауза для предвкушения перед стартом */
+  setStatus("💜 Твой подарок уже выбран… Колесо запускается!");
+  await wait(900);
+
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
+
+  /* Совмещаем выигрышный сектор со стрелочкой сверху */
   const target=(360-(index+0.5)*step+360)%360;
   const current=((rotation%360)+360)%360;
   const extra=(target-current+360)%360;
+
+  /* Несколько полных оборотов с плавным замедлением */
   rotation+=360*8+extra;
+
+  button.textContent="Колесо вращается…";
+  setStatus("✨ Удача уже рядом…");
 
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
 
-  setTimeout(()=>{
-   document.getElementById("prize").textContent=data.prize||sector.name;
-   document.getElementById("code").textContent=currentCode;
-   document.getElementById("overlay").style.display="flex";
-   celebrate();
-   setStatus(data.already_played?"Это твой ранее сохранённый подарок 💛":"Твой подарок сохранён! 💛");
-   spinning=false;
-   button.disabled=false;
-  },10200);
+  /* Ждём окончания CSS-анимации */
+  await wait(10700);
+
+  document.getElementById("prize").textContent=data.prize||sector.name;
+  document.getElementById("code").textContent=currentCode;
+  document.getElementById("overlay").style.display="flex";
+
+  celebrate();
+
+  setStatus(data.already_played?
+   "Это твой ранее сохранённый подарок 💛":
+   "Твой подарок сохранён! 💛"
+  );
 
  }catch(error){
   setStatus(error.message||"Не удалось связаться с сервером. Попробуй позже.");
+ }finally{
   spinning=false;
   button.disabled=false;
+  button.textContent="Крутить колесо!";
  }
 }
 
-function closePrize(){document.getElementById("overlay").style.display="none";}
-function returnToBooking(){closePrize();openBooking();}
+function closePrize(){
+ document.getElementById("overlay").style.display="none";
+}
+function returnToBooking(){
+ closePrize();
+ openBooking();
+}
 
 async function copyCode(){
  try{
@@ -683,52 +721,77 @@ function openBooking(){
  document.getElementById("bookingSection").style.display="block";
  document.getElementById("bookingBackButton").textContent=wheelEnabled?"← Назад к колесу":"← Назад";
 }
-function closeBooking(){document.getElementById("bookingSection").style.display="none";}
+function closeBooking(){
+ document.getElementById("bookingSection").style.display="none";
+}
 
 async function loadBookingSlots(){
  const date=document.getElementById("bookingDate").value;
  const area=document.getElementById("bookingSlots");
  const status=document.getElementById("bookingStatus");
- selectedBookingSlot=null;area.innerHTML="";status.textContent="";
+
+ selectedBookingSlot=null;
+ area.innerHTML="";
+ status.textContent="";
  if(!date)return;
+
  area.textContent="Загружаем свободное время…";
 
  try{
   const response=await fetch("/api/booking/slots/"+encodeURIComponent(date));
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Ошибка загрузки");
+
   area.innerHTML="";
+
   if(!data.slots||!data.slots.length){
    area.textContent="На эту дату свободных окон пока нет. Попробуй выбрать другой день 💜";
    return;
   }
+
   data.slots.forEach(slot=>{
    const button=document.createElement("button");
    const time=new Date(slot.starts_at).toLocaleTimeString("ru-RU",{
     timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"
    });
+
    button.textContent=time+" · "+slot.duration_hours+" ч.";
+
    button.onclick=()=>{
     selectedBookingSlot=slot.id;
     area.querySelectorAll("button").forEach(item=>{
-     item.style.opacity=".55";item.style.boxShadow="none";
+     item.style.opacity=".55";
+     item.style.boxShadow="none";
     });
     button.style.opacity="1";
     button.style.boxShadow="0 0 16px #f0d5ff";
     status.textContent="Выбрано время: "+time+" 💜";
    };
+
    area.appendChild(button);
   });
- }catch(error){area.textContent=error.message||"Не удалось загрузить свободное время.";}
+ }catch(error){
+  area.textContent=error.message||"Не удалось загрузить свободное время.";
+ }
 }
 
 async function sendBooking(){
  const status=document.getElementById("bookingStatus");
- if(!tg||!tg.initData){status.textContent="Открой приложение через Telegram.";return;}
- if(!selectedBookingSlot){status.textContent="Сначала выбери свободное время.";return;}
+
+ if(!tg||!tg.initData){
+  status.textContent="Открой приложение через Telegram.";
+  return;
+ }
+ if(!selectedBookingSlot){
+  status.textContent="Сначала выбери свободное время.";
+  return;
+ }
 
  const selected=Array.from(document.querySelectorAll('#bookingServices input[type="checkbox"]:checked'));
- if(!selected.length){status.textContent="Выбери хотя бы одну услугу.";return;}
+ if(!selected.length){
+  status.textContent="Выбери хотя бы одну услугу.";
+  return;
+ }
 
  const lengthValue=document.getElementById("hairLength").value;
  const thicknessValue=document.getElementById("hairThickness").value;
@@ -756,6 +819,7 @@ async function sendBooking(){
     services:services
    })
   });
+
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку");
 
@@ -763,6 +827,7 @@ async function sendBooking(){
   selectedBookingSlot=null;
   document.getElementById("bookingSlots").innerHTML="";
   document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>item.checked=false);
+
  }catch(error){
   status.textContent=error.message;
  }finally{
