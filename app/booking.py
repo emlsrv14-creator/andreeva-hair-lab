@@ -590,6 +590,11 @@ def get_bonus_balance(telegram_id):
         with conn.cursor() as cur:
             return _get_bonus_balance_cursor(cur, telegram_id)
 
+
+def get_bonus_history(telegram_id, limit=50):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
                 SELECT
                     id,
                     amount,
@@ -608,7 +613,6 @@ def get_bonus_balance(telegram_id):
             ))
 
             return [dict(row) for row in cur.fetchall()]
-
 
 def redeem_bonuses(appointment_id, bonus_amount):
     """
