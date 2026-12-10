@@ -69,151 +69,193 @@ th{color:var(--muted);font-weight:600}
 .day .count{display:block;margin-top:5px;font-size:10px;color:#d1b3f5}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .legend span{font-size:10px;color:var(--muted)}
-.slotlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.slot{background:#100c17;border:1px solid var(--line);padding:10px;border-radius:10px}
-.slot strong{display:block;margin-bottom:5px}
 .empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
 .bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(15,11,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
 .navbtn{background:transparent;color:var(--muted);padding:7px 2px;font-size:10px;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .navbtn .ico{font-size:18px}
 .navbtn.active{background:#281b39;color:#d8b8ff}
 .hidden{display:none!important}
-#toast{position:fixed;z-index:30;top:12px;left:50%;transform:translateX(-50%);background:#241832;border:1px solid #62418a;color:white;padding:11px 16px;border-radius:12px;display:none;max-width:90%;text-align:center}
+#toast{position:fixed;z-index:100;top:12px;left:50%;transform:translateX(-50%);background:#241832;border:1px solid #62418a;color:white;padding:11px 16px;border-radius:12px;display:none;max-width:90%;text-align:center}
 .price-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;align-items:end;margin:8px 0;padding:10px;background:#100c17;border:1px solid var(--line);border-radius:10px}
 .price-row.fixed-row{grid-template-columns:1fr 1fr}
 .price-row label{margin:0}
 .price-row input{margin-top:5px}
 .price-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .price-section h3{margin-bottom:5px}
-@media(max-width:480px){.price-row{grid-template-columns:1fr 1fr}.price-row button{grid-column:span 2}.sector{grid-template-columns:25px minmax(0,1fr) 65px 55px}}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.slotlist{grid-template-columns:repeat(3,minmax(0,1fr))}.sector{grid-template-columns:35px minmax(0,1fr) 100px 75px}}
+
+/* Карточка записи */
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);display:none;overflow-y:auto;padding:16px}
+.modal-backdrop.open{display:block}
+.modal{max-width:560px;margin:20px auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 20px 70px #0009}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.modal-head h2{margin:0}
+.modal-close{background:#30243c;padding:8px 12px}
+.detail-line{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.detail-line span:first-child{color:var(--muted)}
+.detail-line span:last-child{text-align:right;overflow-wrap:anywhere}
+.modal-section{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}
+.modal-section h3{margin-bottom:8px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:480px){
+ .price-row{grid-template-columns:1fr 1fr}
+ .price-row button{grid-column:span 2}
+ .sector{grid-template-columns:25px minmax(0,1fr) 65px 55px}
+ .modal-backdrop{padding:8px}
+ .modal{margin:8px auto;padding:13px}
+}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+
+<div id="appointmentModal" class="modal-backdrop" onclick="if(event.target===this)closeAppointment()">
+ <div class="modal">
+  <div class="modal-head">
+   <h2>Карточка записи</h2>
+   <button class="modal-close" onclick="closeAppointment()">Закрыть</button>
+  </div>
+  <div id="appointmentDetails"><div class="empty">Загрузка записи…</div></div>
+  <div class="modal-section">
+   <h3>Оплата и скидка</h3>
+   <label>Фактически оплачено, ₽</label>
+   <input id="paymentAmount" type="number" min="0" step="1" placeholder="Например, 5000">
+   <label>Скидка, ₽</label>
+   <input id="paymentDiscount" type="number" min="0" step="1" placeholder="Например, 500">
+   <label>Заметка администратора</label>
+   <textarea id="paymentNotes" rows="3" placeholder="Комментарий к визиту или оплате"></textarea>
+   <div class="notice">Укажи фактически полученную сумму. Скидка записывается отдельно.</div>
+   <div class="modal-actions">
+    <button id="savePaymentButton" onclick="saveAppointmentPayment()">Сохранить оплату</button>
+    <button class="secondary" onclick="closeAppointment()">Закрыть</button>
+   </div>
+  </div>
+ </div>
+</div>
+
 <header>
-  <div class="brand">ANDREEVA HAIR LAB</div>
-  <h1>Панель управления</h1>
-  <div class="sub">Администрирование студии</div>
+ <div class="brand">ANDREEVA HAIR LAB</div>
+ <h1>Панель управления</h1>
+ <div class="sub">Администрирование студии</div>
 </header>
+
 <main>
 <section class="page active" id="page-home">
-  <h2>Главная</h2>
-  <div class="grid">
-    <div class="stat"><b id="statParticipants">—</b><span>Участники колеса</span></div>
-    <div class="stat"><b id="statWinners">—</b><span>Выигрыши</span></div>
-    <div class="stat"><b id="statBookings">—</b><span>Записи</span></div>
-    <div class="stat"><b id="statRevenue">—</b><span>Выручка</span></div>
+ <h2>Главная</h2>
+ <div class="grid">
+  <div class="stat"><b id="statParticipants">—</b><span>Участники колеса</span></div>
+  <div class="stat"><b id="statWinners">—</b><span>Выигрыши</span></div>
+  <div class="stat"><b id="statBookings">—</b><span>Записи</span></div>
+  <div class="stat"><b id="statRevenue">—</b><span>Выручка</span></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h3>Быстрые действия</h3>
+  <div class="actions">
+   <button onclick="showPage('bookings')">Открыть записи</button>
+   <button class="secondary" onclick="showPage('wheel')">Настроить колесо</button>
+   <button class="secondary" onclick="showPage('services')">Управление услугами</button>
   </div>
-  <div class="card" style="margin-top:14px">
-    <h3>Быстрые действия</h3>
-    <div class="actions">
-      <button onclick="showPage('bookings')">Открыть записи</button>
-      <button class="secondary" onclick="showPage('wheel')">Настроить колесо</button>
-      <button class="secondary" onclick="showPage('services')">Управление услугами</button>
-    </div>
-  </div>
-  <div class="card"><h3>Последние участники</h3><div id="recentParticipants" class="empty">Загрузка…</div></div>
+ </div>
+ <div class="card"><h3>Последние участники</h3><div id="recentParticipants" class="empty">Загрузка…</div></div>
 </section>
 
 <section class="page" id="page-wheel">
-  <h2>Колесо и настройки</h2>
-  <div class="card">
-    <h3>Режим приложения</h3>
-    <div class="setting-row">
-      <div><b>Колесо включено</b><div class="smalltext">Если выключить, клиенты не смогут запускать новые вращения. Записи останутся доступны.</div></div>
-      <input id="wheelEnabled" type="checkbox">
-    </div>
-    <label>Цвет фона приложения</label><input id="appBackground" type="color" value="#100D16">
-    <label>Цвет фона колеса</label><input id="wheelBackground" type="color" value="#171020">
-    <label>Цвет текста внутри секторов</label><input id="wheelTextColor" type="color" value="#17131B">
-    <div class="smalltext">Этот цвет применяется ко всем надписям на колесе.</div>
-    <div class="actions"><button onclick="saveSettings()">Сохранить настройки</button></div>
+ <h2>Колесо и настройки</h2>
+ <div class="card">
+  <h3>Режим приложения</h3>
+  <div class="setting-row">
+   <div><b>Колесо включено</b><div class="smalltext">Если выключить, клиенты не смогут запускать новые вращения. Записи останутся доступны.</div></div>
+   <input id="wheelEnabled" type="checkbox">
   </div>
-  <div class="card">
-    <h3>Сектора колеса</h3>
-    <div class="notice">Отметь галочками только те сектора, которые нужно сохранить. Остальные настройки останутся без изменений.</div>
-    <div class="actions" style="margin:0 0 12px">
-      <button class="secondary small" onclick="selectAllSectors(true)">Выбрать все</button>
-      <button class="secondary small" onclick="selectAllSectors(false)">Снять выбор</button>
-      <button class="small" onclick="saveSelectedSectors()">Сохранить выбранные</button>
-    </div>
-    <div id="sectors"><div class="empty">Загрузка секторов…</div></div>
-    <div class="actions"><button onclick="saveSelectedSectors()">Сохранить выбранные сектора</button></div>
+  <label>Цвет фона приложения</label><input id="appBackground" type="color" value="#100D16">
+  <label>Цвет фона колеса</label><input id="wheelBackground" type="color" value="#171020">
+  <label>Цвет текста внутри секторов</label><input id="wheelTextColor" type="color" value="#17131B">
+  <div class="actions"><button onclick="saveSettings()">Сохранить настройки</button></div>
+ </div>
+ <div class="card">
+  <h3>Сектора колеса</h3>
+  <div class="notice">Отметь галочками только те сектора, которые нужно сохранить. Остальные настройки останутся без изменений.</div>
+  <div class="actions" style="margin:0 0 12px">
+   <button class="secondary small" onclick="selectAllSectors(true)">Выбрать все</button>
+   <button class="secondary small" onclick="selectAllSectors(false)">Снять выбор</button>
+   <button class="small" onclick="saveSelectedSectors()">Сохранить выбранные</button>
   </div>
+  <div id="sectors"><div class="empty">Загрузка секторов…</div></div>
+  <div class="actions"><button onclick="saveSelectedSectors()">Сохранить выбранные сектора</button></div>
+ </div>
 </section>
 
 <section class="page" id="page-winners">
-  <h2>Выигрыши</h2>
-  <div class="card">
-    <h3>Список участников</h3>
-    <div class="notice">Погашение выполняется по Telegram ID участника.</div>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Участник</th><th>Приз</th><th>Код</th><th>Статус</th><th>Действие</th></tr></thead>
-      <tbody id="participantsTable"><tr><td colspan="5" class="empty">Загрузка…</td></tr></tbody>
-    </table></div>
-  </div>
+ <h2>Выигрыши</h2>
+ <div class="card">
+  <h3>Список участников</h3>
+  <div class="notice">Погашение выполняется по Telegram ID участника.</div>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Участник</th><th>Приз</th><th>Код</th><th>Статус</th><th>Действие</th></tr></thead>
+   <tbody id="participantsTable"><tr><td colspan="5" class="empty">Загрузка…</td></tr></tbody>
+  </table></div>
+ </div>
 </section>
 
 <section class="page" id="page-bookings">
-  <h2>Записи и календарь</h2>
-  <div class="card">
-    <div class="monthbar">
-      <button class="secondary small" onclick="changeMonth(-1)">‹</button>
-      <strong id="monthLabel">—</strong>
-      <button class="secondary small" onclick="changeMonth(1)">›</button>
-    </div>
-    <div class="calendar" id="calendar"></div>
-    <div class="legend"><span>🟢 Свободно</span><span>🟡 Ожидает</span><span>🔵 Подтверждено</span><span>🟣 Пришёл</span><span>🔴 Неявка</span><span>⚪ Отменено</span></div>
+ <h2>Записи и календарь</h2>
+ <div class="card">
+  <div class="monthbar">
+   <button class="secondary small" onclick="changeMonth(-1)">‹</button>
+   <strong id="monthLabel">—</strong>
+   <button class="secondary small" onclick="changeMonth(1)">›</button>
   </div>
-  <div class="card">
-    <h3>Выбранная дата: <span id="selectedDateLabel" class="muted">—</span></h3>
-    <div id="dayEvents" class="empty">Выбери дату в календаре.</div>
-  </div>
-  <div class="card">
-    <h3>Добавить свободное время</h3>
-    <label>Дата</label><input id="slotDate" type="date">
-    <label>Время начала</label><input id="slotTime" type="time" value="08:00">
-    <label>Длительность</label><select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select>
-    <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
-    <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Время вводится по Москве.</div>
-  </div>
+  <div class="calendar" id="calendar"></div>
+  <div class="legend"><span>🟢 Свободно</span><span>🟡 Ожидает</span><span>🔵 Подтверждено</span><span>🟣 Пришёл</span><span>🔴 Неявка</span><span>⚪ Отменено</span></div>
+ </div>
+ <div class="card">
+  <h3>Выбранная дата: <span id="selectedDateLabel" class="muted">—</span></h3>
+  <div id="dayEvents" class="empty">Выбери дату в календаре.</div>
+ </div>
+ <div class="card">
+  <h3>Добавить свободное время</h3>
+  <label>Дата</label><input id="slotDate" type="date">
+  <label>Время начала</label><input id="slotTime" type="time" value="08:00">
+  <label>Длительность</label><select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select>
+  <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
+  <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Время вводится по Москве.</div>
+ </div>
 </section>
 
 <section class="page" id="page-services">
-  <h2>Услуги</h2>
-  <div class="card"><h3>Список услуг</h3><div id="servicesList" class="empty">Загрузка…</div></div>
-  <div class="card">
-    <h3>Добавить или изменить услугу</h3>
-    <input type="hidden" id="serviceOriginalCode">
-    <label>Код услуги (латиница, цифры и _)</label>
-    <input id="serviceCode" placeholder="например, keratin">
-    <div class="smalltext">Для существующей услуги код менять не нужно.</div>
-    <label>Название услуги</label><input id="serviceName" placeholder="Название">
-    <label>Тип расчёта цены</label>
-    <select id="servicePricingType" onchange="renderPricingEditor()">
-      <option value="fixed">Фиксированная цена / диапазон</option>
-      <option value="hair">По длине и густоте волос</option>
-    </select>
-    <div id="pricingEditor"></div>
-    <div class="notice" id="pricingHint">Для фиксированной услуги укажи минимальную и максимальную цену.</div>
-    <label>Порядок отображения</label><input id="serviceSortOrder" type="number" step="1" value="0">
-    <label>Описание</label><textarea id="serviceDescription" rows="2" placeholder="Описание услуги"></textarea>
-    <label style="display:flex;align-items:center;gap:8px"><input id="serviceActive" type="checkbox" checked>Услуга активна</label>
-    <div class="actions">
-      <button onclick="saveService()">Сохранить услугу</button>
-      <button class="secondary" onclick="clearServiceForm()">Очистить</button>
-    </div>
+ <h2>Услуги</h2>
+ <div class="card"><h3>Список услуг</h3><div id="servicesList" class="empty">Загрузка…</div></div>
+ <div class="card">
+  <h3>Добавить или изменить услугу</h3>
+  <input type="hidden" id="serviceOriginalCode">
+  <label>Код услуги (латиница, цифры и _)</label>
+  <input id="serviceCode" placeholder="например, keratin">
+  <div class="smalltext">Для существующей услуги код менять не нужно.</div>
+  <label>Название услуги</label><input id="serviceName" placeholder="Название">
+  <label>Тип расчёта цены</label>
+  <select id="servicePricingType" onchange="renderPricingEditor()">
+   <option value="fixed">Фиксированная цена / диапазон</option>
+   <option value="hair">По длине и густоте волос</option>
+  </select>
+  <div id="pricingEditor"></div>
+  <div class="notice" id="pricingHint">Для фиксированной услуги укажи минимальную и максимальную цену.</div>
+  <label>Порядок отображения</label><input id="serviceSortOrder" type="number" step="1" value="0">
+  <label>Описание</label><textarea id="serviceDescription" rows="2" placeholder="Описание услуги"></textarea>
+  <label style="display:flex;align-items:center;gap:8px"><input id="serviceActive" type="checkbox" checked>Услуга активна</label>
+  <div class="actions">
+   <button onclick="saveService()">Сохранить услугу</button>
+   <button class="secondary" onclick="clearServiceForm()">Очистить</button>
   </div>
+ </div>
 </section>
 </main>
 
 <nav class="bottomnav">
-  <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Главная</button>
-  <button class="navbtn" data-page="wheel" onclick="showPage('wheel')"><span class="ico">◉</span>Колесо</button>
-  <button class="navbtn" data-page="winners" onclick="showPage('winners')"><span class="ico">★</span>Выигрыши</button>
-  <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico">▦</span>Записи</button>
-  <button class="navbtn" data-page="services" onclick="showPage('services')"><span class="ico">✂</span>Услуги</button>
+ <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Главная</button>
+ <button class="navbtn" data-page="wheel" onclick="showPage('wheel')"><span class="ico">◉</span>Колесо</button>
+ <button class="navbtn" data-page="winners" onclick="showPage('winners')"><span class="ico">★</span>Выигрыши</button>
+ <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico">▦</span>Записи</button>
+ <button class="navbtn" data-page="services" onclick="showPage('services')"><span class="ico">✂</span>Услуги</button>
 </nav>
 
 <script>
@@ -222,30 +264,30 @@ tg?.ready();tg?.expand();
 const initData=tg?.initData||"";
 
 const api=async(url,method="POST",body={})=>{
-  const response=await fetch(url,{
-    method,
-    headers:{"Content-Type":"application/json"},
-    body:method==="GET"?undefined:JSON.stringify({...body,init_data:initData})
-  });
-  let data={};
-  try{data=await response.json()}catch(e){}
-  if(!response.ok)throw new Error(data.detail||data.error||"Ошибка запроса");
-  return data;
+ const response=await fetch(url,{
+  method,
+  headers:{"Content-Type":"application/json"},
+  body:method==="GET"?undefined:JSON.stringify({...body,init_data:initData})
+ });
+ let data={};
+ try{data=await response.json()}catch(e){}
+ if(!response.ok)throw new Error(data.detail||data.error||"Ошибка запроса");
+ return data;
 };
 
 function toast(message){
-  const el=document.getElementById("toast");
-  el.textContent=message;el.style.display="block";
-  clearTimeout(window.toastTimer);
-  window.toastTimer=setTimeout(()=>el.style.display="none",3000);
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",3000);
 }
 function showPage(name){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById("page-"+name)?.classList.add("active");
-  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-  if(name==="bookings")loadCalendar();
-  if(name==="winners")loadParticipants();
-  if(name==="services")loadServices();
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById("page-"+name)?.classList.add("active");
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ if(name==="bookings")loadCalendar();
+ if(name==="winners")loadParticipants();
+ if(name==="services")loadServices();
 }
 function fmt(v){return v===null||v===undefined||v===""?"—":v}
 function rub(v){const n=Number(v);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
@@ -256,391 +298,493 @@ function localTime(v){return v?String(v).slice(11,16):""}
 
 // ГЛАВНАЯ
 async function loadStats(){
-  try{
-    const d=await api("/api/admin/stats");
-    document.getElementById("statParticipants").textContent=fmt(d.total_participants);
-    document.getElementById("statWinners").textContent=fmt(d.winners??d.total_winners);
-    document.getElementById("statBookings").textContent=fmt(d.total_bookings);
-    document.getElementById("statRevenue").textContent=d.revenue!==undefined?rub(d.revenue):"—";
-  }catch(e){console.warn("stats",e)}
+ try{
+  const d=await api("/api/admin/stats");
+  document.getElementById("statParticipants").textContent=fmt(d.total_participants);
+  document.getElementById("statWinners").textContent=fmt(d.winners??d.total_winners);
+  document.getElementById("statBookings").textContent=fmt(d.total_bookings);
+  document.getElementById("statRevenue").textContent=d.revenue!==undefined?rub(d.revenue):"—";
+ }catch(e){console.warn("stats",e)}
 }
 
-// УЧАСТНИКИ И ПОГAШЕНИЕ ПРИЗОВ
+// УЧАСТНИКИ И ПОГАШЕНИЕ ПРИЗОВ
 async function loadParticipants(){
-  const target=document.getElementById("participantsTable");
-  const recent=document.getElementById("recentParticipants");
-  try{
-    const d=await api("/api/admin/participants");
-    const rows=arr(d,"participants","items","winners","data");
-    if(!rows.length){
-      target.innerHTML='<tr><td colspan="5" class="empty">Пока нет участников</td></tr>';
-      recent.textContent="Пока нет участников";return;
-    }
-    target.innerHTML=rows.map(p=>{
-      const id=p.telegram_id;
-      const name=p.first_name||p.name||p.username||("ID "+fmt(id));
-      const prize=p.prize_name??p.prize??"—";
-      const code=p.prize_code??p.code??"—";
-      const used=p.coupon_used===true||p.is_redeemed===true||p.redeemed===true||p.used===true;
-      return `<tr>
-        <td>${escapeHtml(name)}<div class="smalltext">${escapeHtml(p.username?"@"+p.username:id)}</div></td>
-        <td>${escapeHtml(prize)}</td><td>${escapeHtml(code)}</td>
-        <td><span class="pill ${used?"green":"yellow"}">${used?"Использован":"Не использован"}</span></td>
-        <td>${id&&!used?`<button class="small" onclick="redeemPrize('${escapeHtml(id)}')">Погасить</button>`:"—"}</td>
-      </tr>`;
-    }).join("");
-    recent.innerHTML=rows.slice(0,5).map(p=>`<div class="setting-row"><span>${escapeHtml(p.first_name||p.name||p.username||"Участник")}</span><span class="muted">${escapeHtml(p.prize_name||p.prize||"—")}</span></div>`).join("");
-  }catch(e){
-    target.innerHTML=`<tr><td colspan="5" class="empty">${escapeHtml(e.message)}</td></tr>`;
-    recent.textContent="Не удалось загрузить список";
+ const target=document.getElementById("participantsTable");
+ const recent=document.getElementById("recentParticipants");
+ try{
+  const d=await api("/api/admin/participants");
+  const rows=arr(d,"participants","items","winners","data");
+  if(!rows.length){
+   target.innerHTML='<tr><td colspan="5" class="empty">Пока нет участников</td></tr>';
+   recent.textContent="Пока нет участников";return;
   }
+  target.innerHTML=rows.map(p=>{
+   const id=p.telegram_id;
+   const name=p.first_name||p.name||p.username||("ID "+fmt(id));
+   const prize=p.prize_name??p.prize??"—";
+   const code=p.prize_code??p.code??"—";
+   const used=p.coupon_used===true||p.is_redeemed===true||p.redeemed===true||p.used===true;
+   return `<tr>
+    <td>${escapeHtml(name)}<div class="smalltext">${escapeHtml(p.username?"@"+p.username:id)}</div></td>
+    <td>${escapeHtml(prize)}</td><td>${escapeHtml(code)}</td>
+    <td><span class="pill ${used?"green":"yellow"}">${used?"Использован":"Не использован"}</span></td>
+    <td>${id&&!used?`<button class="small" onclick="redeemPrize('${escapeHtml(id)}')">Погасить</button>`:"—"}</td>
+   </tr>`;
+  }).join("");
+  recent.innerHTML=rows.slice(0,5).map(p=>`<div class="setting-row"><span>${escapeHtml(p.first_name||p.name||p.username||"Участник")}</span><span class="muted">${escapeHtml(p.prize_name||p.prize||"—")}</span></div>`).join("");
+ }catch(e){
+  target.innerHTML=`<tr><td colspan="5" class="empty">${escapeHtml(e.message)}</td></tr>`;
+  recent.textContent="Не удалось загрузить список";
+ }
 }
 async function redeemPrize(id){
-  if(!id)return toast("Не найден Telegram ID");
-  if(!confirm("Отметить выигрыш этого участника как использованный?"))return;
-  try{
-    await api("/api/admin/redeem","POST",{participant_telegram_id:Number(id)});
-    toast("Промокод отмечен использованным");await loadParticipants();await loadStats();
-  }catch(e){toast(e.message)}
+ if(!id)return toast("Не найден Telegram ID");
+ if(!confirm("Отметить выигрыш этого участника как использованный?"))return;
+ try{
+  await api("/api/admin/redeem","POST",{participant_telegram_id:Number(id)});
+  toast("Промокод отмечен использованным");await loadParticipants();await loadStats();
+ }catch(e){toast(e.message)}
 }
 
 // КОЛЕСО
 let sectors=[];
 async function loadWheel(){
-  try{const d=await api("/api/admin/wheel/list");sectors=arr(d,"prizes","sectors","items","data");renderSectors()}
-  catch(e){document.getElementById("sectors").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+ try{const d=await api("/api/admin/wheel/list");sectors=arr(d,"prizes","sectors","items","data");renderSectors()}
+ catch(e){document.getElementById("sectors").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
 function renderSectors(){
-  const el=document.getElementById("sectors");
-  if(!sectors.length){el.innerHTML='<div class="empty">Сектора не найдены</div>';return}
-  el.innerHTML=sectors.map((s,i)=>{
-    const n=Number(s.sector_index??i+1);
-    return `<div class="card" style="margin:0 0 9px;padding:12px">
-      <div class="sector">
-        <span class="number">№${n}</span>
-        <input aria-label="Название сектора" id="secName${n}" value="${escapeHtml(s.name??s.prize_name??"")}" placeholder="Название приза">
-        <input aria-label="Цвет сектора" id="secColor${n}" type="color" value="${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"#8b55ca"}">
-        <label style="margin:0;text-align:center"><input id="secSelected${n}" type="checkbox" checked> Сохранить</label>
-      </div>
-      <div class="sector-fields">
-        <div><label>Код приза</label><input id="secCode${n}" value="${escapeHtml(s.code??"")}" placeholder="CODE"></div>
-        <div><label>Вес / вероятность</label><input id="secWeight${n}" type="number" min="0" step="1" value="${escapeHtml(s.weight??1)}"></div>
-        <div><label>Лимит выигрышей (0 — без лимита)</label><input id="secMax${n}" type="number" min="0" step="1" value="${escapeHtml(s.max_wins??0)}"></div>
-        <div><label>Активен</label><select id="secActive${n}"><option value="true" ${s.is_active!==false?"selected":""}>Да</option><option value="false" ${s.is_active===false?"selected":""}>Нет</option></select></div>
-      </div>
-      <div class="smalltext" style="margin-top:7px">Текущая вероятность: ${escapeHtml(s.probability??"—")}</div>
-    </div>`;
-  }).join("");
+ const el=document.getElementById("sectors");
+ if(!sectors.length){el.innerHTML='<div class="empty">Сектора не найдены</div>';return}
+ el.innerHTML=sectors.map((s,i)=>{
+  const n=Number(s.sector_index??i+1);
+  return `<div class="card" style="margin:0 0 9px;padding:12px">
+   <div class="sector">
+    <span class="number">№${n}</span>
+    <input aria-label="Название сектора" id="secName${n}" value="${escapeHtml(s.name??s.prize_name??"")}" placeholder="Название приза">
+    <input aria-label="Цвет сектора" id="secColor${n}" type="color" value="${/^#[0-9a-f]{6}$/i.test(s.color||"")?s.color:"#8b55ca"}">
+    <label style="margin:0;text-align:center"><input id="secSelected${n}" type="checkbox" checked> Сохранить</label>
+   </div>
+   <div class="sector-fields">
+    <div><label>Код приза</label><input id="secCode${n}" value="${escapeHtml(s.code??"")}" placeholder="CODE"></div>
+    <div><label>Вес / вероятность</label><input id="secWeight${n}" type="number" min="0" step="1" value="${escapeHtml(s.weight??1)}"></div>
+    <div><label>Лимит выигрышей (0 — без лимита)</label><input id="secMax${n}" type="number" min="0" step="1" value="${escapeHtml(s.max_wins??0)}"></div>
+    <div><label>Активен</label><select id="secActive${n}"><option value="true" ${s.is_active!==false?"selected":""}>Да</option><option value="false" ${s.is_active===false?"selected":""}>Нет</option></select></div>
+   </div>
+   <div class="smalltext" style="margin-top:7px">Текущая вероятность: ${escapeHtml(s.probability??"—")}</div>
+  </div>`;
+ }).join("");
 }
 function selectAllSectors(value){
-  sectors.forEach((s,i)=>{const n=Number(s.sector_index??i+1);const el=document.getElementById("secSelected"+n);if(el)el.checked=value});
+ sectors.forEach((s,i)=>{const n=Number(s.sector_index??i+1);const el=document.getElementById("secSelected"+n);if(el)el.checked=value});
 }
 async function saveSelectedSectors(){
-  const selected=sectors.filter((s,i)=>document.getElementById("secSelected"+Number(s.sector_index??i+1))?.checked);
-  if(!selected.length)return toast("Сначала выбери хотя бы один сектор");
-  const prizes=selected.map(s=>{
-    const n=Number(s.sector_index??1),max=Number(document.getElementById("secMax"+n).value);
-    return {sector_index:n,name:document.getElementById("secName"+n).value.trim(),code:document.getElementById("secCode"+n).value.trim(),color:document.getElementById("secColor"+n).value,weight:Number(document.getElementById("secWeight"+n).value),max_wins:max===0?null:max,is_active:document.getElementById("secActive"+n).value==="true"};
-  });
-  if(prizes.some(p=>!p.name||!p.code||!Number.isInteger(p.weight)||p.weight<0||(p.max_wins!==null&&(!Number.isInteger(p.max_wins)||p.max_wins<0))))return toast("Проверь названия, коды, целый вес и лимиты");
-  try{const d=await api("/api/admin/wheel/save","POST",{prizes});toast(`Сохранено секторов: ${d.saved_sectors??prizes.length}`);await loadWheel()}
-  catch(e){toast(e.message)}
+ const selected=sectors.filter((s,i)=>document.getElementById("secSelected"+Number(s.sector_index??i+1))?.checked);
+ if(!selected.length)return toast("Сначала выбери хотя бы один сектор");
+ const prizes=selected.map(s=>{
+  const n=Number(s.sector_index??1),max=Number(document.getElementById("secMax"+n).value);
+  return {sector_index:n,name:document.getElementById("secName"+n).value.trim(),code:document.getElementById("secCode"+n).value.trim(),color:document.getElementById("secColor"+n).value,weight:Number(document.getElementById("secWeight"+n).value),max_wins:max===0?null:max,is_active:document.getElementById("secActive"+n).value==="true"};
+ });
+ if(prizes.some(p=>!p.name||!p.code||!Number.isInteger(p.weight)||p.weight<0||(p.max_wins!==null&&(!Number.isInteger(p.max_wins)||p.max_wins<0))))return toast("Проверь названия, коды, целый вес и лимиты");
+ try{const d=await api("/api/admin/wheel/save","POST",{prizes});toast(`Сохранено секторов: ${Array.isArray(d.saved_sectors)?d.saved_sectors.length:prizes.length}`);await loadWheel()}
+ catch(e){toast(e.message)}
 }
 
 // НАСТРОЙКИ
 async function loadSettings(){
-  try{
-    const d=await api("/api/admin/settings");const s=d.settings||d;
-    document.getElementById("wheelEnabled").checked=s.wheel_enabled!==false;
-    if(/^#[0-9a-f]{6}$/i.test(s.app_background||""))document.getElementById("appBackground").value=s.app_background;
-    if(/^#[0-9a-f]{6}$/i.test(s.wheel_background||""))document.getElementById("wheelBackground").value=s.wheel_background;
-    if(/^#[0-9a-f]{6}$/i.test(s.wheel_text_color||""))document.getElementById("wheelTextColor").value=s.wheel_text_color;
-  }catch(e){console.warn("settings",e)}
+ try{
+  const d=await api("/api/admin/settings");const s=d.settings||d;
+  document.getElementById("wheelEnabled").checked=s.wheel_enabled!==false;
+  if(/^#[0-9a-f]{6}$/i.test(s.app_background||""))document.getElementById("appBackground").value=s.app_background;
+  if(/^#[0-9a-f]{6}$/i.test(s.wheel_background||""))document.getElementById("wheelBackground").value=s.wheel_background;
+  if(/^#[0-9a-f]{6}$/i.test(s.wheel_text_color||""))document.getElementById("wheelTextColor").value=s.wheel_text_color;
+ }catch(e){console.warn("settings",e)}
 }
 async function saveSettings(){
-  const payload={wheel_enabled:document.getElementById("wheelEnabled").checked,app_background:document.getElementById("appBackground").value,wheel_background:document.getElementById("wheelBackground").value,wheel_text_color:document.getElementById("wheelTextColor").value};
-  try{await api("/api/admin/settings/save","POST",payload);toast("Настройки сохранены")}
-  catch(e){toast(e.message)}
+ const payload={wheel_enabled:document.getElementById("wheelEnabled").checked,app_background:document.getElementById("appBackground").value,wheel_background:document.getElementById("wheelBackground").value,wheel_text_color:document.getElementById("wheelTextColor").value};
+ try{await api("/api/admin/settings/save","POST",payload);toast("Настройки сохранены")}
+ catch(e){toast(e.message)}
 }
 
-// КАЛЕНДАРЬ И СЛОТЫ
+// КАЛЕНДАРЬ
 let calendarDate=new Date(),calendarEvents=[],selectedDate="";
 const monthNames=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
 function changeMonth(delta){calendarDate.setMonth(calendarDate.getMonth()+delta);loadCalendar()}
 async function loadCalendar(){
-  const y=calendarDate.getFullYear(),m=calendarDate.getMonth()+1;
-  document.getElementById("monthLabel").textContent=monthNames[m-1]+" "+y;
-  try{
-    const d=await api("/api/admin/calendar","POST",{year:y,month:m});
-    calendarEvents=arr(d,"events","items","appointments","data");renderCalendar();
-    if(selectedDate)renderDay(selectedDate);
-    else if(y===new Date().getFullYear()&&m===new Date().getMonth()+1){
-      selectedDate=dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());renderDay(selectedDate);
-    }
-  }catch(e){document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+ const y=calendarDate.getFullYear(),m=calendarDate.getMonth()+1;
+ document.getElementById("monthLabel").textContent=monthNames[m-1]+" "+y;
+ try{
+  const d=await api("/api/admin/calendar","POST",{year:y,month:m});
+  calendarEvents=arr(d,"events","items","appointments","data");renderCalendar();
+  if(selectedDate)renderDay(selectedDate);
+  else if(y===new Date().getFullYear()&&m===new Date().getMonth()+1){
+   selectedDate=dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());renderDay(selectedDate);
+  }
+ }catch(e){document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
 function statusOf(e){return String(e.status||"").toLowerCase()}
 function eventDate(e){return localDateKey(e.starts_at||e.start_at||e.date||e.appointment_date)}
 function renderCalendar(){
-  const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
-  const offset=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
-  const names=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
-  let html=names.map(n=>`<div class="dayname">${n}</div>`).join("");
-  for(let i=0;i<offset;i++)html+="<div></div>";
-  for(let day=1;day<=days;day++){
-    const key=dateKey(y,m,day),events=calendarEvents.filter(e=>eventDate(e)===key);
-    const today=new Date().toDateString()===new Date(y,m,day).toDateString();
-    html+=`<div class="day ${today?"today":""} ${selectedDate===key?"selected":""}" onclick="selectDay('${key}')"><b>${day}</b>${events.length?`<span class="count">${events.length} окон</span>`:""}</div>`;
-  }
-  document.getElementById("calendar").innerHTML=html;
+ const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
+ const offset=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ const names=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+ let html=names.map(n=>`<div class="dayname">${n}</div>`).join("");
+ for(let i=0;i<offset;i++)html+="<div></div>";
+ for(let day=1;day<=days;day++){
+  const key=dateKey(y,m,day),events=calendarEvents.filter(e=>eventDate(e)===key);
+  const today=new Date().toDateString()===new Date(y,m,day).toDateString();
+  html+=`<div class="day ${today?"today":""} ${selectedDate===key?"selected":""}" onclick="selectDay('${key}')"><b>${day}</b>${events.length?`<span class="count">${events.length} окон</span>`:""}</div>`;
+ }
+ document.getElementById("calendar").innerHTML=html;
 }
 function selectDay(key){selectedDate=key;renderCalendar();renderDay(key)}
 function renderDay(key){
-  document.getElementById("selectedDateLabel").textContent=key;
-  const events=calendarEvents.filter(e=>eventDate(e)===key).sort((a,b)=>String(a.starts_at||"").localeCompare(String(b.starts_at||"")));
-  const target=document.getElementById("dayEvents");
-  if(!events.length){target.innerHTML='<div class="empty">На эту дату окон нет. Можно создать свободный слот ниже.</div>';return}
-  target.innerHTML=events.map(e=>{
-    const aid=e.appointment_id,sid=e.slot_id,status=statusOf(e);
-    const cls={available:"green",pending:"yellow",confirmed:"blue",attended:"purple",no_show:"red",cancelled:"gray",rejected:"gray",expired:"gray"}[status]||"gray";
-    const label={available:"Свободно",pending:"Ожидает",confirmed:"Подтверждена",attended:"Пришёл",no_show:"Неявка",cancelled:"Отменена",rejected:"Отклонена",expired:"Истекла"}[status]||status;
-    const time=localTime(e.starts_at)||String(e.time||e.start_time||"").slice(0,5);
-    const name=e.client_name||e.name||e.username||"Свободное окно";
-    const service=e.services||e.service_name||"";
-    const estimate=e.estimated_min!==null&&e.estimated_min!==undefined?`${rub(e.estimated_min)} – ${rub(e.estimated_max)}`:(e.needs_consultation?"Цена после консультации":"");
-    let buttons="";
-    if(status==="pending"&&aid)buttons=`<button class="small" onclick="setBookingStatus('${aid}','confirmed')">Подтвердить</button><button class="small danger" onclick="setBookingStatus('${aid}','rejected')">Отклонить</button>`;
-    if(status==="confirmed"&&aid)buttons=`<button class="small" onclick="setBookingStatus('${aid}','attended')">Пришёл</button><button class="small danger" onclick="setBookingStatus('${aid}','no_show')">Неявка</button><button class="small secondary" onclick="setBookingStatus('${aid}','cancelled')">Отменить</button>`;
-    if(status==="available"&&sid)buttons=`<button class="small danger" onclick="cancelSlot('${sid}')">Удалить окно</button>`;
-    return `<div class="card" style="margin:8px 0;padding:12px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${escapeHtml(time)} · ${escapeHtml(name)}</b><span class="pill ${cls}">${label}</span></div>
-      ${service?`<div class="smalltext" style="margin-top:5px">${escapeHtml(service)}</div>`:""}
-      ${estimate?`<div class="smalltext">${escapeHtml(estimate)}</div>`:""}
-      ${e.telegram_id?`<div class="smalltext">Telegram ID: ${escapeHtml(e.telegram_id)}</div>`:""}
-      ${e.actual_amount?`<div class="smalltext">Оплачено: ${rub(e.actual_amount)} · Скидка: ${rub(e.discount_amount||0)}</div>`:""}
-      ${e.notes?`<div class="smalltext">${escapeHtml(e.notes)}</div>`:""}
-      ${buttons?`<div class="actions">${buttons}</div>`:""}
-    </div>`;
-  }).join("");
+ document.getElementById("selectedDateLabel").textContent=key;
+ const events=calendarEvents.filter(e=>eventDate(e)===key).sort((a,b)=>String(a.starts_at||"").localeCompare(String(b.starts_at||"")));
+ const target=document.getElementById("dayEvents");
+ if(!events.length){target.innerHTML='<div class="empty">На эту дату окон нет. Можно создать свободный слот ниже.</div>';return}
+ target.innerHTML=events.map(e=>{
+  const aid=e.appointment_id,sid=e.slot_id,status=statusOf(e);
+  const cls={available:"green",pending:"yellow",confirmed:"blue",attended:"purple",no_show:"red",cancelled:"gray",rejected:"gray",expired:"gray"}[status]||"gray";
+  const label={available:"Свободно",pending:"Ожидает",confirmed:"Подтверждена",attended:"Пришёл",no_show:"Неявка",cancelled:"Отменена",rejected:"Отклонена",expired:"Истекла"}[status]||status;
+  const time=localTime(e.starts_at)||String(e.time||e.start_time||"").slice(0,5);
+  const name=e.client_name||e.name||e.username||"Свободное окно";
+  const service=e.services||e.service_name||"";
+  const estimate=e.estimated_min!==null&&e.estimated_min!==undefined?`${rub(e.estimated_min)} – ${rub(e.estimated_max)}`:(e.needs_consultation?"Цена после консультации":"");
+  let buttons="";
+  if(aid)buttons+=`<button class="small" onclick="openAppointment(${Number(aid)})">Подробнее</button>`;
+  if(status==="pending"&&aid)buttons+=`<button class="small" onclick="setBookingStatus('${aid}','confirmed')">Подтвердить</button><button class="small danger" onclick="setBookingStatus('${aid}','rejected')">Отклонить</button>`;
+  if(status==="confirmed"&&aid)buttons+=`<button class="small" onclick="setBookingStatus('${aid}','attended')">Пришёл</button><button class="small danger" onclick="setBookingStatus('${aid}','no_show')">Неявка</button><button class="small secondary" onclick="setBookingStatus('${aid}','cancelled')">Отменить</button>`;
+  if(status==="available"&&sid)buttons+=`<button class="small danger" onclick="cancelSlot('${sid}')">Удалить окно</button>`;
+  return `<div class="card" style="margin:8px 0;padding:12px">
+   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${escapeHtml(time)} · ${escapeHtml(name)}</b><span class="pill ${cls}">${label}</span></div>
+   ${service?`<div class="smalltext" style="margin-top:5px">${escapeHtml(service)}</div>`:""}
+   ${estimate?`<div class="smalltext">${escapeHtml(estimate)}</div>`:""}
+   ${e.telegram_id?`<div class="smalltext">Telegram ID: ${escapeHtml(e.telegram_id)}</div>`:""}
+   ${e.actual_amount!==null&&e.actual_amount!==undefined?`<div class="smalltext">Оплачено: ${rub(e.actual_amount)} · Скидка: ${rub(e.discount_amount||0)}</div>`:""}
+   ${e.notes?`<div class="smalltext">${escapeHtml(e.notes)}</div>`:""}
+   ${buttons?`<div class="actions">${buttons}</div>`:""}
+  </div>`;
+ }).join("");
 }
 async function setBookingStatus(id,status){
-  if(!id)return toast("Не найден ID записи");
-  try{await api("/api/admin/appointments/status","POST",{appointment_id:Number(id),status});toast("Статус записи обновлён");await loadCalendar();await loadStats()}
-  catch(e){toast(e.message)}
+ if(!id)return toast("Не найден ID записи");
+ try{await api("/api/admin/appointments/status","POST",{appointment_id:Number(id),status});toast("Статус записи обновлён");await loadCalendar();await loadStats()}
+ catch(e){toast(e.message)}
 }
 async function createSlot(){
-  const date=document.getElementById("slotDate").value,time=document.getElementById("slotTime").value,duration=Number(document.getElementById("slotDuration").value);
-  if(!date||!time)return toast("Укажи дату и время");
-  const startsAt=`${date}T${time}:00+03:00`;
-  try{
-    await api("/api/admin/slots","POST",{starts_at:startsAt,duration_hours:duration});
-    toast("Свободный слот создан");selectedDate=date;
-    calendarDate=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);await loadCalendar();
-  }catch(e){toast(e.message)}
+ const date=document.getElementById("slotDate").value,time=document.getElementById("slotTime").value,duration=Number(document.getElementById("slotDuration").value);
+ if(!date||!time)return toast("Укажи дату и время");
+ const startsAt=`${date}T${time}:00+03:00`;
+ try{
+  await api("/api/admin/slots","POST",{starts_at:startsAt,duration_hours:duration});
+  toast("Свободный слот создан");selectedDate=date;
+  calendarDate=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);await loadCalendar();
+ }catch(e){toast(e.message)}
 }
 async function cancelSlot(slotId){
-  if(!confirm("Удалить это свободное окно?"))return;
-  try{await api("/api/admin/slots/cancel","POST",{slot_id:Number(slotId)});toast("Окно удалено");await loadCalendar()}
-  catch(e){toast(e.message)}
+ if(!confirm("Удалить это свободное окно?"))return;
+ try{await api("/api/admin/slots/cancel","POST",{slot_id:Number(slotId)});toast("Окно удалено");await loadCalendar()}
+ catch(e){toast(e.message)}
+}
+
+// КАРТОЧКА ЗАПИСИ И ОПЛАТА
+let currentAppointmentId=null;
+let currentAppointment=null;
+
+function closeAppointment(){
+ document.getElementById("appointmentModal").classList.remove("open");
+ currentAppointmentId=null;
+ currentAppointment=null;
+}
+function fieldValue(obj,keys,fallback="—"){
+ for(const key of keys){
+  const value=obj?.[key];
+  if(value!==undefined&&value!==null&&value!=="")return value;
+ }
+ return fallback;
+}
+function displayServices(value){
+ if(Array.isArray(value)){
+  return value.map(s=>{
+   if(typeof s==="string")return s;
+   return fieldValue(s,["name","service_name","title","code"],"Услуга");
+  }).join(", ");
+ }
+ return value||"—";
+}
+async function openAppointment(id){
+ currentAppointmentId=Number(id);
+ currentAppointment=null;
+ document.getElementById("appointmentModal").classList.add("open");
+ document.getElementById("appointmentDetails").innerHTML='<div class="empty">Загружаем данные записи…</div>';
+ document.getElementById("paymentAmount").value="";
+ document.getElementById("paymentDiscount").value="";
+ document.getElementById("paymentNotes").value="";
+ try{
+  const response=await api("/api/admin/appointments/get","POST",{appointment_id:currentAppointmentId});
+  const a=response.appointment||response;
+  currentAppointment=a;
+  renderAppointmentDetails(a);
+  const amount=fieldValue(a,["actual_amount"],"");
+  const discount=fieldValue(a,["discount_amount"],"");
+  const notes=fieldValue(a,["notes"],"");
+  document.getElementById("paymentAmount").value=amount;
+  document.getElementById("paymentDiscount").value=discount;
+  document.getElementById("paymentNotes").value=notes;
+ }catch(e){
+  document.getElementById("appointmentDetails").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;
+ }
+}
+function renderAppointmentDetails(a){
+ const status=String(a.status||"—").toLowerCase();
+ const labels={pending:"Ожидает подтверждения",confirmed:"Подтверждена",attended:"Клиент пришёл",no_show:"Неявка",cancelled:"Отменена",rejected:"Отклонена",expired:"Истекла"};
+ const starts=fieldValue(a,["starts_at","start_at","appointment_date","date"],"");
+ const time=starts?`${String(starts).slice(0,10)} ${String(starts).slice(11,16)}`:"—";
+ const services=displayServices(a.services||a.service_name||a.service);
+ const min=fieldValue(a,["estimated_min"],null);
+ const max=fieldValue(a,["estimated_max"],null);
+ const estimate=min!==null?`${rub(min)} – ${rub(max)}`:(a.needs_consultation?"После консультации":"—");
+ const html=`
+  <div class="detail-line"><span>Номер записи</span><span>${escapeHtml(fieldValue(a,["appointment_id","id"],currentAppointmentId))}</span></div>
+  <div class="detail-line"><span>Клиент</span><span>${escapeHtml(fieldValue(a,["client_name","name"],"—"))}</span></div>
+  <div class="detail-line"><span>Telegram</span><span>${escapeHtml(a.username?"@"+String(a.username).replace(/^@/,""):"—")}</span></div>
+  <div class="detail-line"><span>Telegram ID</span><span>${escapeHtml(fieldValue(a,["telegram_id"]))}</span></div>
+  <div class="detail-line"><span>Дата и время</span><span>${escapeHtml(time)}</span></div>
+  <div class="detail-line"><span>Статус</span><span>${escapeHtml(labels[status]||status)}</span></div>
+  <div class="detail-line"><span>Услуги</span><span>${escapeHtml(services)}</span></div>
+  <div class="detail-line"><span>Предварительная цена</span><span>${escapeHtml(estimate)}</span></div>
+  <div class="detail-line"><span>Длительность</span><span>${escapeHtml(fieldValue(a,["duration_hours"],"—"))}${a.duration_hours?" ч.":""}</span></div>
+  <div class="detail-line"><span>Оплачено ранее</span><span>${a.actual_amount!==null&&a.actual_amount!==undefined?rub(a.actual_amount):"—"}</span></div>
+  <div class="detail-line"><span>Скидка</span><span>${a.discount_amount!==null&&a.discount_amount!==undefined?rub(a.discount_amount):"—"}</span></div>
+  ${a.needs_consultation?'<div class="notice">Стоимость необходимо уточнить после консультации.</div>':""}
+  ${a.notes?`<div class="notice">Заметка: ${escapeHtml(a.notes)}</div>`:""}
+ `;
+ document.getElementById("appointmentDetails").innerHTML=html;
+}
+async function saveAppointmentPayment(){
+ if(!currentAppointmentId)return toast("Не выбрана запись");
+ const amountRaw=document.getElementById("paymentAmount").value;
+ const discountRaw=document.getElementById("paymentDiscount").value;
+ const amount=Number(amountRaw);
+ const discount=discountRaw===""?0:Number(discountRaw);
+ const notes=document.getElementById("paymentNotes").value.trim();
+ if(amountRaw==="")return toast("Укажи фактическую сумму оплаты");
+ if(!Number.isInteger(amount)||amount<0)return toast("Сумма оплаты должна быть целым числом от 0");
+ if(!Number.isInteger(discount)||discount<0)return toast("Скидка должна быть целым числом от 0");
+ if(discount>amount)return toast("Скидка не может быть больше суммы оплаты");
+ const button=document.getElementById("savePaymentButton");
+ button.disabled=true;button.textContent="Сохраняем…";
+ try{
+  await api("/api/admin/appointments/payment","POST",{
+   appointment_id:currentAppointmentId,
+   actual_amount:amount,
+   discount_amount:discount,
+   notes:notes||null
+  });
+  toast("Оплата и заметка сохранены");
+  await openAppointment(currentAppointmentId);
+  await loadCalendar();
+  await loadStats();
+ }catch(e){toast(e.message)}
+ finally{button.disabled=false;button.textContent="Сохранить оплату"}
 }
 
 // РЕДАКТОР УСЛУГ И ЦЕН
 let services=[];
 let editingPricing=null;
-
 function defaultFixedPricing(){return {min_price:1500,max_price:3000}}
 function defaultHairPricing(){
-  return {
-    length_tiers:[
-      {max:35,min_price:2500,max_price:3000},
-      {max:45,min_price:3000,max_price:3500},
-      {max:55,min_price:3500,max_price:4500},
-      {max:65,min_price:4500,max_price:5500},
-      {max:75,min_price:5500,max_price:6500}
-    ],
-    thickness_surcharges:[
-      {max:8,amount:500},
-      {max:10,amount:1000},
-      {max:11,amount:1500},
-      {max:12,amount:2000}
-    ]
-  };
+ return {
+  length_tiers:[
+   {max:35,min_price:2500,max_price:3000},
+   {max:45,min_price:3000,max_price:3500},
+   {max:55,min_price:3500,max_price:4500},
+   {max:65,min_price:4500,max_price:5500},
+   {max:75,min_price:5500,max_price:6500}
+  ],
+  thickness_surcharges:[
+   {max:8,amount:500},
+   {max:10,amount:1000},
+   {max:11,amount:1500},
+   {max:12,amount:2000}
+  ]
+ };
 }
 function clone(obj){return JSON.parse(JSON.stringify(obj))}
 function renderPricingEditor(){
-  const type=document.getElementById("servicePricingType").value;
-  const root=document.getElementById("pricingEditor");
-  const pricing=editingPricing|| (type==="hair"?defaultHairPricing():defaultFixedPricing());
-  if(type==="fixed"){
-    const p=pricing.min_price!==undefined?pricing:defaultFixedPricing();
-    root.innerHTML=`
-      <div class="price-section">
-        <h3>Стоимость услуги</h3>
-        <div class="price-row fixed-row">
-          <div><label>Минимальная цена, ₽</label><input id="fixedMin" type="number" min="0" step="1" value="${Number(p.min_price??0)}"></div>
-          <div><label>Максимальная цена, ₽</label><input id="fixedMax" type="number" min="0" step="1" value="${Number(p.max_price??0)}"></div>
-        </div>
-      </div>`;
-    document.getElementById("pricingHint").textContent="Если стоимость фиксированная, укажи одинаковую минимальную и максимальную цену.";
-  }else{
-    const tiers=Array.isArray(pricing.length_tiers)?pricing.length_tiers:defaultHairPricing().length_tiers;
-    const surcharges=Array.isArray(pricing.thickness_surcharges)?pricing.thickness_surcharges:defaultHairPricing().thickness_surcharges;
-    root.innerHTML=`
-      <div class="price-section">
-        <h3>Цены по длине волос</h3>
-        <div class="smalltext">Для каждого диапазона укажи максимальную длину в сантиметрах и диапазон стоимости.</div>
-        <div id="lengthRows">${tiers.map((t,i)=>lengthRow(t,i)).join("")}</div>
-        <div class="actions"><button type="button" class="secondary small" onclick="addLengthRow()">+ Добавить длину</button></div>
-      </div>
-      <div class="price-section">
-        <h3>Доплата за густоту</h3>
-        <div class="smalltext">Максимальная густота в сантиметрах и доплата в рублях. Значения должны идти по возрастанию.</div>
-        <div id="thicknessRows">${surcharges.map((t,i)=>thicknessRow(t,i)).join("")}</div>
-        <div class="actions"><button type="button" class="secondary small" onclick="addThicknessRow()">+ Добавить густоту</button></div>
-      </div>`;
-    document.getElementById("pricingHint").textContent="Если длина или густота волос не указана либо выходит за пределы таблицы, клиенту будет предложена консультация.";
-  }
-  editingPricing=null;
+ const type=document.getElementById("servicePricingType").value;
+ const root=document.getElementById("pricingEditor");
+ const pricing=editingPricing|| (type==="hair"?defaultHairPricing():defaultFixedPricing());
+ if(type==="fixed"){
+  const p=pricing.min_price!==undefined?pricing:defaultFixedPricing();
+  root.innerHTML=`
+   <div class="price-section">
+    <h3>Стоимость услуги</h3>
+    <div class="price-row fixed-row">
+     <div><label>Минимальная цена, ₽</label><input id="fixedMin" type="number" min="0" step="1" value="${Number(p.min_price??0)}"></div>
+     <div><label>Максимальная цена, ₽</label><input id="fixedMax" type="number" min="0" step="1" value="${Number(p.max_price??0)}"></div>
+    </div>
+   </div>`;
+  document.getElementById("pricingHint").textContent="Для фиксированной услуги укажи одинаковую минимальную и максимальную цену.";
+ }else{
+  const tiers=Array.isArray(pricing.length_tiers)?pricing.length_tiers:defaultHairPricing().length_tiers;
+  const surcharges=Array.isArray(pricing.thickness_surcharges)?pricing.thickness_surcharges:defaultHairPricing().thickness_surcharges;
+  root.innerHTML=`
+   <div class="price-section">
+    <h3>Цены по длине волос</h3>
+    <div class="smalltext">Для каждого диапазона укажи максимальную длину в сантиметрах и диапазон стоимости.</div>
+    <div id="lengthRows">${tiers.map((t,i)=>lengthRow(t,i)).join("")}</div>
+    <div class="actions"><button type="button" class="secondary small" onclick="addLengthRow()">+ Добавить длину</button></div>
+   </div>
+   <div class="price-section">
+    <h3>Доплата за густоту</h3>
+    <div class="smalltext">Максимальная густота в сантиметрах и доплата в рублях. Значения должны идти по возрастанию.</div>
+    <div id="thicknessRows">${surcharges.map((t,i)=>thicknessRow(t,i)).join("")}</div>
+    <div class="actions"><button type="button" class="secondary small" onclick="addThicknessRow()">+ Добавить густоту</button></div>
+   </div>`;
+  document.getElementById("pricingHint").textContent="Если длина или густота волос не указана либо выходит за пределы таблицы, клиенту будет предложена консультация.";
+ }
+ editingPricing=null;
 }
 function lengthRow(t,i){
-  return `<div class="price-row" data-length-row>
-    <div><label>До, см</label><input class="tier-max" type="number" min="1" step="1" value="${Number(t.max)}"></div>
-    <div><label>Цена от, ₽</label><input class="tier-min" type="number" min="0" step="1" value="${Number(t.min_price)}"></div>
-    <div><label>Цена до, ₽</label><input class="tier-price-max" type="number" min="0" step="1" value="${Number(t.max_price)}"></div>
-    <button type="button" class="danger small" onclick="this.closest('[data-length-row]').remove()">Удалить</button>
-  </div>`;
+ return `<div class="price-row" data-length-row>
+  <div><label>До, см</label><input class="tier-max" type="number" min="1" step="1" value="${Number(t.max)}"></div>
+  <div><label>Цена от, ₽</label><input class="tier-min" type="number" min="0" step="1" value="${Number(t.min_price)}"></div>
+  <div><label>Цена до, ₽</label><input class="tier-price-max" type="number" min="0" step="1" value="${Number(t.max_price)}"></div>
+  <button type="button" class="danger small" onclick="this.closest('[data-length-row]').remove()">Удалить</button>
+ </div>`;
 }
 function thicknessRow(t,i){
-  return `<div class="price-row fixed-row" data-thickness-row>
-    <div><label>Густота до, см</label><input class="thick-max" type="number" min="1" step="1" value="${Number(t.max)}"></div>
-    <div><label>Доплата, ₽</label><input class="thick-amount" type="number" min="0" step="1" value="${Number(t.amount)}"></div>
-    <button type="button" class="danger small" onclick="this.closest('[data-thickness-row]').remove()">Удалить</button>
-  </div>`;
+ return `<div class="price-row fixed-row" data-thickness-row>
+  <div><label>Густота до, см</label><input class="thick-max" type="number" min="1" step="1" value="${Number(t.max)}"></div>
+  <div><label>Доплата, ₽</label><input class="thick-amount" type="number" min="0" step="1" value="${Number(t.amount)}"></div>
+  <button type="button" class="danger small" onclick="this.closest('[data-thickness-row]').remove()">Удалить</button>
+ </div>`;
 }
 function addLengthRow(){
-  const root=document.getElementById("lengthRows");
-  const rows=[...root.querySelectorAll("[data-length-row]")];
-  const last=rows.length?Number(rows[rows.length-1].querySelector(".tier-max").value):0;
-  root.insertAdjacentHTML("beforeend",lengthRow({max:last+10,min_price:0,max_price:0},rows.length));
+ const root=document.getElementById("lengthRows");
+ const rows=[...root.querySelectorAll("[data-length-row]")];
+ const last=rows.length?Number(rows[rows.length-1].querySelector(".tier-max").value):0;
+ root.insertAdjacentHTML("beforeend",lengthRow({max:last+10,min_price:0,max_price:0},rows.length));
 }
 function addThicknessRow(){
-  const root=document.getElementById("thicknessRows");
-  const rows=[...root.querySelectorAll("[data-thickness-row]")];
-  const last=rows.length?Number(rows[rows.length-1].querySelector(".thick-max").value):0;
-  root.insertAdjacentHTML("beforeend",thicknessRow({max:last+1,amount:0},rows.length));
+ const root=document.getElementById("thicknessRows");
+ const rows=[...root.querySelectorAll("[data-thickness-row]")];
+ const last=rows.length?Number(rows[rows.length-1].querySelector(".thick-max").value):0;
+ root.insertAdjacentHTML("beforeend",thicknessRow({max:last+1,amount:0},rows.length));
 }
 function collectPricing(){
-  const type=document.getElementById("servicePricingType").value;
-  if(type==="fixed"){
-    const min=Number(document.getElementById("fixedMin").value);
-    const max=Number(document.getElementById("fixedMax").value);
-    if(!Number.isInteger(min)||!Number.isInteger(max)||min<0||max<min)throw new Error("Проверь минимальную и максимальную цену");
-    return {min_price:min,max_price:max};
-  }
-  const tiers=[...document.querySelectorAll("[data-length-row]")].map(row=>({
-    max:Number(row.querySelector(".tier-max").value),
-    min_price:Number(row.querySelector(".tier-min").value),
-    max_price:Number(row.querySelector(".tier-price-max").value)
-  }));
-  const surcharges=[...document.querySelectorAll("[data-thickness-row]")].map(row=>({
-    max:Number(row.querySelector(".thick-max").value),
-    amount:Number(row.querySelector(".thick-amount").value)
-  }));
-  if(!tiers.length)throw new Error("Добавь хотя бы один диапазон длины");
-  if(!surcharges.length)throw new Error("Добавь хотя бы один диапазон густоты");
-  for(const t of tiers){
-    if(!Number.isInteger(t.max)||t.max<=0||!Number.isInteger(t.min_price)||!Number.isInteger(t.max_price)||t.min_price<0||t.max_price<t.min_price)throw new Error("Проверь диапазоны длины и цены");
-  }
-  for(const t of surcharges){
-    if(!Number.isInteger(t.max)||t.max<=0||!Number.isInteger(t.amount)||t.amount<0)throw new Error("Проверь диапазоны густоты и доплаты");
-  }
-  tiers.sort((a,b)=>a.max-b.max);
-  surcharges.sort((a,b)=>a.max-b.max);
-  if(new Set(tiers.map(x=>x.max)).size!==tiers.length)throw new Error("Максимальная длина не должна повторяться");
-  if(new Set(surcharges.map(x=>x.max)).size!==surcharges.length)throw new Error("Максимальная густота не должна повторяться");
-  return {length_tiers:tiers,thickness_surcharges:surcharges};
+ const type=document.getElementById("servicePricingType").value;
+ if(type==="fixed"){
+  const min=Number(document.getElementById("fixedMin").value);
+  const max=Number(document.getElementById("fixedMax").value);
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min<0||max<min)throw new Error("Проверь минимальную и максимальную цену");
+  return {min_price:min,max_price:max};
+ }
+ const tiers=[...document.querySelectorAll("[data-length-row]")].map(row=>({
+  max:Number(row.querySelector(".tier-max").value),
+  min_price:Number(row.querySelector(".tier-min").value),
+  max_price:Number(row.querySelector(".tier-price-max").value)
+ }));
+ const surcharges=[...document.querySelectorAll("[data-thickness-row]")].map(row=>({
+  max:Number(row.querySelector(".thick-max").value),
+  amount:Number(row.querySelector(".thick-amount").value)
+ }));
+ if(!tiers.length)throw new Error("Добавь хотя бы один диапазон длины");
+ if(!surcharges.length)throw new Error("Добавь хотя бы один диапазон густоты");
+ for(const t of tiers){
+  if(!Number.isInteger(t.max)||t.max<=0||!Number.isInteger(t.min_price)||!Number.isInteger(t.max_price)||t.min_price<0||t.max_price<t.min_price)throw new Error("Проверь диапазоны длины и цены");
+ }
+ for(const t of surcharges){
+  if(!Number.isInteger(t.max)||t.max<=0||!Number.isInteger(t.amount)||t.amount<0)throw new Error("Проверь диапазоны густоты и доплаты");
+ }
+ tiers.sort((a,b)=>a.max-b.max);
+ surcharges.sort((a,b)=>a.max-b.max);
+ if(new Set(tiers.map(x=>x.max)).size!==tiers.length)throw new Error("Максимальная длина не должна повторяться");
+ if(new Set(surcharges.map(x=>x.max)).size!==surcharges.length)throw new Error("Максимальная густота не должна повторяться");
+ return {length_tiers:tiers,thickness_surcharges:surcharges};
 }
 async function loadServices(){
-  const el=document.getElementById("servicesList");
-  try{
-    const d=await api("/api/admin/services/list");
-    services=arr(d,"services","items","data");
-    if(!services.length){el.innerHTML='<div class="empty">Услуги не найдены</div>';return}
-    el.innerHTML=services.map(s=>{
-      const priceText=s.pricing_type==="hair"?"Цена зависит от длины и густоты":`${rub(s.pricing?.min_price)} – ${rub(s.pricing?.max_price)}`;
-      return `<div class="setting-row">
-        <div style="min-width:0;flex:1">
-          <b>${escapeHtml(s.name||s.code)}</b>
-          <div class="smalltext">${escapeHtml(priceText)} · ${s.is_active===false?"Выключена":"Активна"}</div>
-          <div class="smalltext">${escapeHtml(s.code||"")}</div>
-        </div>
-        <div class="actions" style="margin:0;flex-wrap:nowrap">
-          <button class="secondary small" onclick="editService('${escapeHtml(s.code)}')">Изменить</button>
-          <button class="small ${s.is_active===false?"":"danger"}" onclick="toggleService('${escapeHtml(s.code)}',${s.is_active===false})">${s.is_active===false?"Включить":"Выключить"}</button>
-        </div>
-      </div>`;
-    }).join("");
-  }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+ const el=document.getElementById("servicesList");
+ try{
+  const d=await api("/api/admin/services/list");
+  services=arr(d,"services","items","data");
+  if(!services.length){el.innerHTML='<div class="empty">Услуги не найдены</div>';return}
+  el.innerHTML=services.map(s=>{
+   const priceText=s.pricing_type==="hair"?"Цена зависит от длины и густоты":`${rub(s.pricing?.min_price)} – ${rub(s.pricing?.max_price)}`;
+   return `<div class="setting-row">
+    <div style="min-width:0;flex:1">
+     <b>${escapeHtml(s.name||s.code)}</b>
+     <div class="smalltext">${escapeHtml(priceText)} · ${s.is_active===false?"Выключена":"Активна"}</div>
+     <div class="smalltext">${escapeHtml(s.code||"")}</div>
+    </div>
+    <div class="actions" style="margin:0;flex-wrap:nowrap">
+     <button class="secondary small" onclick="editService('${escapeHtml(s.code)}')">Изменить</button>
+     <button class="small ${s.is_active===false?"":"danger"}" onclick="toggleService('${escapeHtml(s.code)}',${s.is_active===false})">${s.is_active===false?"Включить":"Выключить"}</button>
+    </div>
+   </div>`;
+  }).join("");
+ }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
 function editService(code){
-  const s=services.find(x=>x.code===code);if(!s)return;
-  document.getElementById("serviceOriginalCode").value=s.code||"";
-  document.getElementById("serviceCode").value=s.code||"";
-  document.getElementById("serviceCode").disabled=true;
-  document.getElementById("serviceName").value=s.name||"";
-  document.getElementById("servicePricingType").value=s.pricing_type||"fixed";
-  document.getElementById("serviceSortOrder").value=s.sort_order??0;
-  document.getElementById("serviceDescription").value=s.description||"";
-  document.getElementById("serviceActive").checked=s.is_active!==false;
-  editingPricing=clone(s.pricing|| (s.pricing_type==="hair"?defaultHairPricing():defaultFixedPricing()));
-  renderPricingEditor();
-  document.getElementById("serviceName").scrollIntoView({behavior:"smooth",block:"center"});
+ const s=services.find(x=>x.code===code);if(!s)return;
+ document.getElementById("serviceOriginalCode").value=s.code||"";
+ document.getElementById("serviceCode").value=s.code||"";
+ document.getElementById("serviceCode").disabled=true;
+ document.getElementById("serviceName").value=s.name||"";
+ document.getElementById("servicePricingType").value=s.pricing_type||"fixed";
+ document.getElementById("serviceSortOrder").value=s.sort_order??0;
+ document.getElementById("serviceDescription").value=s.description||"";
+ document.getElementById("serviceActive").checked=s.is_active!==false;
+ editingPricing=clone(s.pricing|| (s.pricing_type==="hair"?defaultHairPricing():defaultFixedPricing()));
+ renderPricingEditor();
+ document.getElementById("serviceName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function clearServiceForm(){
-  document.getElementById("serviceOriginalCode").value="";
-  document.getElementById("serviceCode").value="";
-  document.getElementById("serviceCode").disabled=false;
-  document.getElementById("serviceName").value="";
-  document.getElementById("servicePricingType").value="fixed";
-  document.getElementById("serviceSortOrder").value="0";
-  document.getElementById("serviceDescription").value="";
-  document.getElementById("serviceActive").checked=true;
-  editingPricing=defaultFixedPricing();
-  renderPricingEditor();
+ document.getElementById("serviceOriginalCode").value="";
+ document.getElementById("serviceCode").value="";
+ document.getElementById("serviceCode").disabled=false;
+ document.getElementById("serviceName").value="";
+ document.getElementById("servicePricingType").value="fixed";
+ document.getElementById("serviceSortOrder").value="0";
+ document.getElementById("serviceDescription").value="";
+ document.getElementById("serviceActive").checked=true;
+ editingPricing=defaultFixedPricing();
+ renderPricingEditor();
 }
 async function saveService(){
-  const code=document.getElementById("serviceCode").value.trim();
-  const name=document.getElementById("serviceName").value.trim();
-  const pricingType=document.getElementById("servicePricingType").value;
-  const description=document.getElementById("serviceDescription").value.trim();
-  const sortOrder=Number(document.getElementById("serviceSortOrder").value||0);
-  const isActive=document.getElementById("serviceActive").checked;
-  if(!/^[a-z0-9_]{2,60}$/.test(code))return toast("Код: латиница, цифры и _ (от 2 до 60 символов)");
-  if(!name)return toast("Укажи название услуги");
-  if(!Number.isInteger(sortOrder))return toast("Порядок отображения должен быть целым числом");
-  let pricing;
-  try{pricing=collectPricing()}catch(e){return toast(e.message)}
-  const payload={code,name,description,pricing_type:pricingType,pricing,sort_order:sortOrder,is_active:isActive};
-  try{
-    await api("/api/admin/services/save","POST",payload);
-    toast("Услуга сохранена");clearServiceForm();await loadServices();
-  }catch(e){toast(e.message)}
+ const code=document.getElementById("serviceCode").value.trim();
+ const name=document.getElementById("serviceName").value.trim();
+ const pricingType=document.getElementById("servicePricingType").value;
+ const description=document.getElementById("serviceDescription").value.trim();
+ const sortOrder=Number(document.getElementById("serviceSortOrder").value||0);
+ const isActive=document.getElementById("serviceActive").checked;
+ if(!/^[a-z0-9_]{2,60}$/.test(code))return toast("Код: латиница, цифры и _ (от 2 до 60 символов)");
+ if(!name)return toast("Укажи название услуги");
+ if(!Number.isInteger(sortOrder))return toast("Порядок отображения должен быть целым числом");
+ let pricing;
+ try{pricing=collectPricing()}catch(e){return toast(e.message)}
+ const payload={code,name,description,pricing_type:pricingType,pricing,sort_order:sortOrder,is_active:isActive};
+ try{
+  await api("/api/admin/services/save","POST",payload);
+  toast("Услуга сохранена");clearServiceForm();await loadServices();
+ }catch(e){toast(e.message)}
 }
 async function toggleService(code,active){
-  try{await api("/api/admin/services/toggle","POST",{code,is_active:active});toast("Статус услуги изменён");await loadServices()}
-  catch(e){toast(e.message)}
+ try{await api("/api/admin/services/toggle","POST",{code,is_active:active});toast("Статус услуги изменён");await loadServices()}
+ catch(e){toast(e.message)}
 }
 
 // ЗАПУСК
 async function loadAll(){
-  if(!initData)toast("Открой админку через Telegram");
-  await Promise.allSettled([loadStats(),loadParticipants(),loadWheel(),loadSettings(),loadCalendar(),loadServices()]);
+ if(!initData)toast("Открой админку через Telegram");
+ await Promise.allSettled([loadStats(),loadParticipants(),loadWheel(),loadSettings(),loadCalendar(),loadServices()]);
 }
 document.addEventListener("DOMContentLoaded",()=>{
-  const now=new Date();
-  document.getElementById("slotDate").value=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
-  clearServiceForm();loadAll();
+ const now=new Date();
+ document.getElementById("slotDate").value=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
+ clearServiceForm();loadAll();
 });
 </script>
 </body>
