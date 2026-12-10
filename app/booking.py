@@ -166,3 +166,66 @@ def init_booking_db():
             CREATE INDEX IF NOT EXISTS idx_bonus_expiry
             ON bonus_transactions(expires_at)
         """)
+
+def calculate_service_price(
+    service_code,
+    hair_length=None,
+    hair_thickness=None
+):
+    service = SERVICES.get(service_code)
+
+    if not service:
+        raise ValueError("Неизвестная услуга")
+
+    if service_code in ("keratin", "cold"):
+        if hair_length is None:
+            raise ValueError("Укажите длину волос")
+
+        price_range = None
+
+        for limit, min_price, max_price in service["prices"]:
+            if hair_length <= limit:
+                price_range = (min_price, max_price)
+                break
+
+        if price_range is None:
+            return {
+                "min": None,
+                "max": None,
+                "needs_consultation": True
+            }
+
+        min_price, max_price = price_range
+
+        if hair_thickness is not None:
+            for limit, surcharge in THICKNESS_SURCHARGES:
+                if hair_thickness <= limit:
+                    min_price += surcharge
+                    max_price += surcharge
+                    break
+            else:
+                return {
+                    "min": None,
+                    "max": None,
+                    "needs_consultation": True
+                }
+
+        return {
+            "min": min_price,
+            "max": max_price,
+            "needs_consultation": False
+        }
+
+    return {
+        "min": service["min_price"],
+        "max": service["max_price"],
+        "needs_consultation": False
+    }
+
+
+def calculate_earned_bonuses(paid_amount):
+    return int(paid_amount // 100) * BONUSES_PER_100_RUB
+
+
+def calculate_bonus_discount(bonus_balance):
+    return round(bonus_balance * BONUS_RUB_VALUE, 2)
