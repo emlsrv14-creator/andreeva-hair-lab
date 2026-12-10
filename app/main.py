@@ -287,7 +287,8 @@ async def lifespan(app):
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS coupon_used BOOLEAN DEFAULT FALSE
             """)
-
+    if DATABASE_URL:
+    init_booking_db()
     task = None
 
     if bot:
