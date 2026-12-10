@@ -229,3 +229,49 @@ def calculate_earned_bonuses(paid_amount):
 
 def calculate_bonus_discount(bonus_balance):
     return round(bonus_balance * BONUS_RUB_VALUE, 2)
+
+
+def get_available_slots(booking_date):
+    """Возвращает свободные окна на выбранную дату."""
+
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL не настроен")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+
+        # Снимаем просроченные заявки, удерживавшие окно более 30 минут.
+        conn.execute("""
+            UPDATE appointments
+            SET status = 'rejected',
+                updated_at = NOW()
+            WHERE status = 'pending'
+              AND created_at < NOW() - INTERVAL '30 minutes'
+        """)
+
+        rows = conn.execute("""
+            SELECT
+                s.id,
+                s.starts_at,
+                s.ends_at,
+                s.duration_hours
+            FROM booking_slots s
+            WHERE s.is_active = TRUE
+              AND (s.starts_at AT TIME ZONE 'Europe/Moscow')::date = %s
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM appointments a
+                  WHERE a.slot_id = s.id
+                    AND a.status IN ('pending', 'confirmed')
+              )
+            ORDER BY s.starts_at
+        """, (booking_date,)).fetchall()
+
+        return [
+            {
+                "id": row[0],
+                "starts_at": row[1].isoformat(),
+                "ends_at": row[2].isoformat(),
+                "duration_hours": row[3]
+            }
+            for row in rows
+        ]
