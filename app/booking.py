@@ -218,6 +218,12 @@ def init_booking_db():
             """)
 
             cur.execute("""
+                ALTER TABLE appointment_services
+                ADD COLUMN IF NOT EXISTS needs_consultation
+                BOOLEAN NOT NULL DEFAULT FALSE
+            """)
+
+            cur.execute("""
                 CREATE TABLE IF NOT EXISTS marketing_consents (
                     id SERIAL PRIMARY KEY,
                     telegram_id BIGINT NOT NULL UNIQUE,
