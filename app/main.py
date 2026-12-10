@@ -329,6 +329,34 @@ def booking_slots(booking_date: str):
             status_code=500,
             detail="Не удалось загрузить свободное время"
         )
+        class BookingRequest(BaseModel):
+    init_data: str
+    slot_id: int
+    services: list[dict]
+
+
+@app.post("/api/booking/create")
+async def booking_create(request: BookingRequest):
+    user = verify_telegram_data(request.init_data)
+
+    try:
+        result = create_appointment(
+            telegram_id=int(user["id"]),
+            client_name=user.get("first_name", ""),
+            username=user.get("username"),
+            slot_id=request.slot_id,
+            services=request.services
+        )
+        return result
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось создать заявку"
+        )
 @app.get("/health")
 def health():
     return {"status": "ok"}
