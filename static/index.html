@@ -74,27 +74,34 @@ h1{
  margin:2px auto;flex-shrink:1;filter:drop-shadow(0 0 15px #d7a5ff88);
 }
 .wheel-frame{
- border:4px solid #c9a5e8;border-radius:50%;padding:4px;
+ border:4px solid #e8c5ff;border-radius:50%;padding:4px;
  background:linear-gradient(135deg,#f3d9ff,#8c5bb7,#e9caff,#70418f);
- box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88;
+ box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88,0 0 45px #e45bff55;
 }
 svg{width:100%;display:block;overflow:visible}
 #wheel{
  transform-origin:200px 200px;
  transition:transform 10s cubic-bezier(.12,.75,.12,1);
 }
-.sector{stroke:#d9b9f1;stroke-width:2}
+.sector{stroke:#e6c8ff;stroke-width:2}
 .prize-label{
- fill:#ffffff;text-anchor:middle;font-weight:900;
- letter-spacing:0;paint-order:stroke;
- stroke:#321746;stroke-width:2px;stroke-linejoin:round;
+ fill:#fff !important;
+ text-anchor:middle;
+ font-family:Arial,sans-serif;
+ font-weight:900;
+ letter-spacing:0;
+ paint-order:stroke;
+ stroke:#210d35;
+ stroke-width:3px;
+ stroke-linejoin:round;
+ filter:url(#neonGlow);
 }
 .center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
 .pointer{
  position:absolute;z-index:3;top:-8px;left:50%;transform:translateX(-50%);
  width:0;height:0;border-left:14px solid transparent;
- border-right:14px solid transparent;border-top:27px solid #f7d8ff;
- filter:drop-shadow(0 2px 5px #000) drop-shadow(0 0 8px #e5b4ff);
+ border-right:14px solid transparent;border-top:27px solid #fff0ff;
+ filter:drop-shadow(0 2px 5px #000) drop-shadow(0 0 8px #ff70f5);
 }
 button{
  border:1px solid #f0d5ff;border-radius:30px;color:#29113b;
@@ -156,8 +163,6 @@ button:disabled{opacity:.55;cursor:default}
  border:1px solid #c99be8!important;box-shadow:none!important;font-size:15px;
 }
 a{color:#f2d69e}
-
-/* Полноэкранная запись */
 #bookingSection{
  display:none;position:fixed;inset:0;z-index:8;width:100%;height:100dvh;
  max-height:100dvh;overflow:hidden;overscroll-behavior:contain;margin:0 auto;
@@ -278,6 +283,21 @@ a{color:#f2d69e}
   <div class="pointer"></div>
   <div class="wheel-frame">
    <svg viewBox="0 0 400 400">
+    <defs>
+     <filter id="neonGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur1"/>
+      <feFlood flood-color="#ff70f5" result="pink"/>
+      <feComposite in="pink" in2="blur1" operator="in" result="pinkGlow"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur2"/>
+      <feFlood flood-color="#a65cff" result="purple"/>
+      <feComposite in="purple" in2="blur2" operator="in" result="purpleGlow"/>
+      <feMerge>
+       <feMergeNode in="purpleGlow"/>
+       <feMergeNode in="pinkGlow"/>
+       <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+     </filter>
+    </defs>
     <g id="wheel"></g>
     <circle class="center" cx="200" cy="200" r="32"/>
     <text x="200" y="205" fill="#f3d8ff" font-size="15" text-anchor="middle">★</text>
@@ -378,7 +398,6 @@ function sectorColor(color,index){
  return index%2===0?"#754a9c":"#39234f";
 }
 
-/* Разбиваем названия на короткие строки */
 function wrapPrizeName(name,maxChars){
  const words=safeText(name||"Подарок").trim().split(/\s+/).filter(Boolean);
  const lines=[];
@@ -400,7 +419,6 @@ function wrapPrizeName(name,maxChars){
    line=candidate;
   }
  });
-
  if(line)lines.push(line);
 
  if(lines.length>3){
@@ -437,12 +455,12 @@ function renderWheel(sectors){
 
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
-  const radius=count>9?128:132;
+  const radius=count>9?116:130;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
 
-  const maxTextWidth=Math.max(30,2*radius*Math.sin((step/2)*Math.PI/180)-13);
-  const maxChars=count>9?8:14;
+  const maxTextWidth=Math.max(35,2*radius*Math.sin((step/2)*Math.PI/180)-9);
+  const maxChars=count>9?7:12;
   const lines=wrapPrizeName(sector.name,maxChars);
 
   const label=document.createElementNS(ns,"text");
@@ -452,10 +470,10 @@ function renderWheel(sectors){
   label.setAttribute("transform",`rotate(${middle+90},${tx},${ty})`);
   label.setAttribute("text-anchor","middle");
 
-  const fontSize=count>9?12:13;
+  const fontSize=count>9?15:16;
   label.setAttribute("font-size",fontSize);
 
-  const lineHeight=count>9?12:14;
+  const lineHeight=count>9?14:16;
   const firstDy=-((lines.length-1)*lineHeight)/2;
 
   lines.forEach((line,lineIndex)=>{
@@ -468,10 +486,10 @@ function renderWheel(sectors){
 
   group.appendChild(label);
 
-  /* Подгоняем размер текста под доступную ширину сектора */
+  /* Уменьшаем шрифт только при необходимости, сохраняя читаемость */
   const measuredWidth=label.getComputedTextLength();
   if(measuredWidth>maxTextWidth){
-   const adjustedSize=Math.max(8,fontSize*maxTextWidth/measuredWidth);
+   const adjustedSize=Math.max(10,fontSize*maxTextWidth/measuredWidth);
    label.setAttribute("font-size",adjustedSize.toFixed(1));
   }
  });
