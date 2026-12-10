@@ -237,74 +237,77 @@ a{color:#f2d69e}
  font-size:14px;flex-shrink:0;
 }
 
+
 .booking-calendar{
  width:100%;
- padding:8px;
+ max-width:100%;
+ box-sizing:border-box;
+ padding:5px;
  border:1px solid #9c70bb;
- border-radius:15px;
+ border-radius:12px;
  background:#ffffff0d;
  flex-shrink:0;
 }
 .calendar-header{
  display:grid;
- grid-template-columns:38px 1fr 38px;
+ grid-template-columns:32px 1fr 32px;
  align-items:center;
- gap:8px;
- margin-bottom:8px;
+ gap:5px;
+ margin-bottom:5px;
 }
 .calendar-header button{
- width:36px!important;
- height:34px;
+ width:30px!important;
+ height:28px;
  margin:0!important;
  padding:0!important;
- border-radius:10px;
+ border-radius:8px;
  background:#ffffff18;
  color:#f5dcff;
  border:1px solid #bd8be0;
  box-shadow:none;
- font-size:23px;
+ font-size:19px;
 }
 #calendarMonth{
  text-align:center;
- font-size:14px;
+ font-size:12px;
  font-weight:bold;
  color:#fff0ff;
 }
 .calendar-weekdays,.calendar-days{
  display:grid;
  grid-template-columns:repeat(7,minmax(0,1fr));
- gap:4px;
+ gap:3px;
  text-align:center;
 }
 .calendar-weekdays{
- margin-bottom:5px;
+ margin-bottom:4px;
  color:#cdb4e5;
- font-size:11px;
+ font-size:10px;
 }
 .calendar-day{
  width:100%!important;
  min-width:0!important;
- height:34px;
+ height:28px;
  margin:0!important;
  padding:0!important;
- border-radius:9px!important;
+ border-radius:7px!important;
  background:#ffffff0c;
  color:#d9c8e8;
  border:1px solid transparent;
  box-shadow:none;
- font-size:12px;
+ font-size:11px;
 }
 .calendar-day.available{
  background:#145c36;
  color:#baffd1;
  border:1px solid #4dff91;
- box-shadow:0 0 9px #26ff7955;
+ box-shadow:0 0 7px #26ff7955;
 }
 .calendar-day.selected{
  background:#35d879;
  color:#102b1b;
  border:2px solid #c0ffda;
- box-shadow:0 0 14px #35ff8b;
+ box-shadow:0 0 10px #35ff8b;
 }
 .calendar-day:disabled{
  opacity:.25;
@@ -312,6 +315,7 @@ a{color:#f2d69e}
 .calendar-day.empty{
  visibility:hidden;
 }
+
 
 #bookingSlots{
  margin-top:5px;display:flex;flex-wrap:wrap;justify-content:center;
