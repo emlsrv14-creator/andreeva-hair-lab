@@ -216,6 +216,16 @@ def init_booking_db():
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+                        cur.execute("""
+                ALTER TABLE bonus_transactions
+                ADD COLUMN IF NOT EXISTS source_transaction_id INTEGER
+            """)
+
+            cur.execute("""
+                CREATE INDEX IF NOT EXISTS
+                idx_bonus_transactions_source
+                ON bonus_transactions(source_transaction_id)
+            """)
 
             cur.execute("""
                 ALTER TABLE appointment_services
@@ -536,37 +546,47 @@ def calculate_bonus_discount(balance, service_price):
 
     return min(balance, service_price)
 
+def _get_bonus_balance_cursor(cur, telegram_id):
+    cur.execute("""
+        SELECT COALESCE(SUM(
+            GREATEST(
+                e.amount - COALESCE((
+                    SELECT SUM(ABS(r.amount))
+                    FROM bonus_transactions r
+                    WHERE r.transaction_type = 'redeem'
+                      AND r.source_transaction_id = e.id
+                ), 0),
+                0
+            )
+        ), 0) AS balance
+        FROM bonus_transactions e
+        WHERE e.telegram_id = %s
+          AND e.transaction_type = 'earn'
+          AND (e.expires_at IS NULL OR e.expires_at > NOW())
+    """, (telegram_id,))
+
+    earned_balance = int(cur.fetchone()["balance"] or 0)
+
+    # Совместимость со старыми списаниями,
+    # у которых ещё нет привязки к начислению.
+    cur.execute("""
+        SELECT COALESCE(SUM(ABS(amount)), 0) AS redeemed
+        FROM bonus_transactions
+        WHERE telegram_id = %s
+          AND transaction_type = 'redeem'
+          AND source_transaction_id IS NULL
+    """, (telegram_id,))
+
+    legacy_redeemed = int(cur.fetchone()["redeemed"] or 0)
+
+    return max(0, earned_balance - legacy_redeemed)
+
 
 def get_bonus_balance(telegram_id):
-    """
-    Возвращает баланс действующих коинов.
-    Просроченные начисления не учитываются.
-    """
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("""
-                SELECT
-                    COALESCE(SUM(
-                        CASE
-                            WHEN transaction_type = 'earn'
-                                 AND (expires_at IS NULL OR expires_at > NOW())
-                            THEN amount
-                            WHEN transaction_type = 'redeem'
-                            THEN -ABS(amount)
-                            ELSE 0
-                        END
-                    ), 0) AS balance
-                FROM bonus_transactions
-                WHERE telegram_id = %s
-            """, (telegram_id,))
+            return _get_bonus_balance_cursor(cur, telegram_id)
 
-            return max(0, int(cur.fetchone()["balance"] or 0))
-
-
-def get_bonus_history(telegram_id, limit=50):
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
                 SELECT
                     id,
                     amount,
@@ -590,15 +610,14 @@ def get_bonus_history(telegram_id, limit=50):
 def redeem_bonuses(appointment_id, bonus_amount):
     """
     Ручное списание коинов администратором.
-
-    Функция не изменяет actual_amount и discount_amount.
-    Списание разрешено только по посещённой записи.
-    Проверка администратора выполняется в API main.py.
+    Не меняет фактическую оплату и скидку.
+    Списывает сначала самые старые действующие коины.
     """
     try:
         bonus_amount = int(bonus_amount)
+        appointment_id = int(appointment_id)
     except (ValueError, TypeError):
-        raise ValueError("Укажи целое количество коинов")
+        raise ValueError("Укажи корректное количество коинов и номер записи")
 
     if bonus_amount <= 0:
         raise ValueError("Количество коинов должно быть больше нуля")
@@ -629,45 +648,71 @@ def redeem_bonuses(appointment_id, bonus_amount):
                 (telegram_id,)
             )
 
-            # Повторно проверяем баланс после получения блокировки.
-            cur.execute("""
-                SELECT COALESCE(SUM(
-                    CASE
-                        WHEN transaction_type = 'earn'
-                             AND (expires_at IS NULL OR expires_at > NOW())
-                        THEN amount
-                        WHEN transaction_type = 'redeem'
-                        THEN -ABS(amount)
-                        ELSE 0
-                    END
-                ), 0) AS balance
-                FROM bonus_transactions
-                WHERE telegram_id = %s
-            """, (telegram_id,))
-
-            balance = max(
-                0,
-                int(cur.fetchone()["balance"] or 0)
-            )
+            balance = _get_bonus_balance_cursor(cur, telegram_id)
 
             if bonus_amount > balance:
-                raise ValueError("Недостаточно коинов на балансе")
-
-            cur.execute("""
-                INSERT INTO bonus_transactions (
-                    telegram_id,
-                    amount,
-                    transaction_type,
-                    description,
-                    appointment_id
+                raise ValueError(
+                    f"Недостаточно коинов. Доступно: {balance}"
                 )
-                VALUES (%s, %s, 'redeem', %s, %s)
-            """, (
-                telegram_id,
-                bonus_amount,
-                f"Ручное списание {bonus_amount} коинов за запись №{appointment_id}",
-                appointment_id
-            ))
+
+            # Получаем начисления, у которых ещё остались коины.
+            # Списываем сначала самые старые.
+            cur.execute("""
+                SELECT
+                    e.id,
+                    e.amount,
+                    COALESCE((
+                        SELECT SUM(ABS(r.amount))
+                        FROM bonus_transactions r
+                        WHERE r.transaction_type = 'redeem'
+                          AND r.source_transaction_id = e.id
+                    ), 0) AS already_redeemed
+                FROM bonus_transactions e
+                WHERE e.telegram_id = %s
+                  AND e.transaction_type = 'earn'
+                  AND (e.expires_at IS NULL OR e.expires_at > NOW())
+                ORDER BY e.created_at ASC, e.id ASC
+                FOR UPDATE
+            """, (telegram_id,))
+
+            remaining_to_redeem = bonus_amount
+
+            for lot in cur.fetchall():
+                available = max(
+                    0,
+                    int(lot["amount"]) - int(lot["already_redeemed"])
+                )
+
+                if available <= 0:
+                    continue
+
+                take = min(available, remaining_to_redeem)
+
+                cur.execute("""
+                    INSERT INTO bonus_transactions (
+                        telegram_id,
+                        amount,
+                        transaction_type,
+                        description,
+                        appointment_id,
+                        source_transaction_id
+                    )
+                    VALUES (%s, %s, 'redeem', %s, %s, %s)
+                """, (
+                    telegram_id,
+                    take,
+                    f"Ручное списание {take} коинов за запись №{appointment_id}",
+                    appointment_id,
+                    lot["id"]
+                ))
+
+                remaining_to_redeem -= take
+
+                if remaining_to_redeem == 0:
+                    break
+
+            if remaining_to_redeem > 0:
+                raise ValueError("Не удалось списать указанное количество коинов")
 
             return {
                 "success": True,
@@ -1221,8 +1266,6 @@ def update_appointment_payment(
 
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(741852)")
-
             cur.execute("""
                 SELECT
                     id,
@@ -1240,9 +1283,14 @@ def update_appointment_payment(
                 raise ValueError("Запись не найдена")
 
             if appointment["status"] != "attended":
-                raise ValueError(
-                    "Сначала отметь запись как посещённую"
-                )
+                raise ValueError("Сначала отметь запись как посещённую")
+
+            telegram_id = int(appointment["telegram_id"])
+
+            cur.execute(
+                "SELECT pg_advisory_xact_lock(%s)",
+                (telegram_id,)
+            )
 
             cur.execute("""
                 UPDATE appointments
@@ -1263,9 +1311,8 @@ def update_appointment_payment(
 
             earned = 0
 
-            # 0 означает, что начисление ещё не обрабатывалось.
-            # -1 означает, что начисление уже обработано,
-            # но сумма оказалась меньше 500 рублей.
+            # 0 — начисление ещё не обрабатывалось.
+            # -1 — обработано, но сумма была меньше 500 ₽.
             if previous_awarded == 0:
                 earned = calculate_earned_bonuses(actual_amount)
 
@@ -1286,7 +1333,7 @@ def update_appointment_payment(
                         )
                         VALUES (%s, %s, 'earn', %s, %s, %s)
                     """, (
-                        appointment["telegram_id"],
+                        telegram_id,
                         earned,
                         f"Начисление {earned} коинов за посещение №{appointment_id}",
                         appointment_id,
@@ -1303,7 +1350,7 @@ def update_appointment_payment(
                 ))
 
             else:
-                # При повторном сохранении оплаты начисления не повторяем.
+                # Повторно коины за эту запись не начисляем.
                 earned = max(0, previous_awarded)
 
             return {
@@ -1312,8 +1359,8 @@ def update_appointment_payment(
                 "discount_amount": discount_amount,
                 "paid_amount": actual_amount,
                 "earned_bonuses": earned,
-                "bonus_balance": get_bonus_balance(
-                    appointment["telegram_id"]
+                "bonus_balance": _get_bonus_balance_cursor(
+                    cur, telegram_id
                 )
             }
 
