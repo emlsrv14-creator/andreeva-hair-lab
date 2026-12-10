@@ -70,7 +70,7 @@ h1{
  filter:drop-shadow(0 0 7px #d9b6ff);flex-shrink:0;
 }
 .wheel-wrap{
- position:relative;width:min(74vw,36dvh,330px);max-width:330px;
+ position:relative;width:min(76vw,37dvh,340px);max-width:340px;
  margin:2px auto;flex-shrink:1;filter:drop-shadow(0 0 15px #d7a5ff88);
 }
 .wheel-frame{
@@ -79,11 +79,15 @@ h1{
  box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88;
 }
 svg{width:100%;display:block;overflow:visible}
-#wheel{transform-origin:200px 200px;transition:transform 5s cubic-bezier(.12,.75,.12,1)}
+#wheel{
+ transform-origin:200px 200px;
+ transition:transform 10s cubic-bezier(.12,.75,.12,1);
+}
 .sector{stroke:#d9b9f1;stroke-width:2}
 .prize-label{
- fill:#fff3ff;text-anchor:middle;font-size:10px;font-weight:bold;
- letter-spacing:0;paint-order:stroke;stroke:#4a2d68;stroke-width:1px;
+ fill:#ffffff;text-anchor:middle;font-weight:900;
+ letter-spacing:0;paint-order:stroke;
+ stroke:#321746;stroke-width:2px;stroke-linejoin:round;
 }
 .center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
 .pointer{
@@ -100,9 +104,7 @@ button{
 }
 button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:default}
-#spinButton,#openBookingButton{
- width:min(88%,340px);flex-shrink:0;
-}
+#spinButton,#openBookingButton{width:min(88%,340px);flex-shrink:0}
 #spinButton{
  background:linear-gradient(135deg,#f3d5ff,#bd8ce5,#9258c2);
  color:#29113b;border-color:#f0d5ff;
@@ -114,10 +116,8 @@ button:disabled{opacity:.55;cursor:default}
 }
 #shareButton{
  background:transparent;border:1px solid #b99bcf;
- color:#ead8ff;box-shadow:none;
- font-size:12px;font-weight:normal;
- padding:7px 15px;width:auto;min-width:0;
- opacity:.82;flex-shrink:0;
+ color:#ead8ff;box-shadow:none;font-size:12px;font-weight:normal;
+ padding:7px 15px;width:auto;min-width:0;opacity:.82;flex-shrink:0;
 }
 .note{color:#d8c1ed;font-size:10px;margin:0;flex-shrink:0}
 #status{min-height:16px;color:#f0d5ff;font-size:12px;margin:0;flex-shrink:0}
@@ -180,9 +180,7 @@ a{color:#f2d69e}
  display:block;margin:5px 0 2px;color:#f3dcff;
  font-weight:bold;font-size:13px;flex-shrink:0;
 }
-#bookingServices{
- display:grid;grid-template-columns:1fr 1fr;gap:5px;flex-shrink:0;
-}
+#bookingServices{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex-shrink:0}
 #bookingSection .service-option{
  display:flex!important;align-items:center;gap:8px;min-height:39px;
  padding:6px 8px;margin:0!important;border:1px solid #9c70bb;
@@ -235,7 +233,7 @@ a{color:#f2d69e}
  .page{justify-content:space-around;gap:1px;padding-top:1px;padding-bottom:3px}
  .garland{height:12px}.ornaments{font-size:14px;margin:0}
  h1{font-size:17px}.subtitle{font-size:11px}
- .wheel-wrap{width:min(64vw,32dvh,270px)}
+ .wheel-wrap{width:min(66vw,33dvh,280px)}
  #spinButton,#openBookingButton{padding:10px 18px;font-size:14px}
  .decor{display:none}
  #bookingSection{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
@@ -268,7 +266,6 @@ a{color:#f2d69e}
   <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
   <span class="bulb"></span>
  </div>
-
  <div class="ornaments">❄️ ✨ 🎄 ✨ ❄️</div>
  <h1>ANDREEVA HAIR LAB</h1>
  <div class="subtitle">
@@ -292,7 +289,6 @@ a{color:#f2d69e}
  <button id="spinButton" onclick="spin()">Крутить колесо!</button>
  <div id="status"></div>
  <div class="note" id="wheelNote">Один Telegram-аккаунт — один подарок 💛</div>
-
  <button id="openBookingButton" onclick="openBooking()">Записаться онлайн 💜</button>
  <button id="shareButton" onclick="shareWheel()">↗ Поделиться с подругой</button>
 </div>
@@ -337,7 +333,6 @@ a{color:#f2d69e}
   <label>Дата записи</label>
   <input id="bookingDate" type="date" onchange="loadBookingSlots()">
   <div id="bookingSlots"></div>
-
   <button id="sendBookingButton" onclick="sendBooking()">Отправить заявку мастеру</button>
   <div id="bookingStatus"></div>
  </div>
@@ -361,7 +356,7 @@ a{color:#f2d69e}
 </div>
 
 <script>
-const tg = window.Telegram?.WebApp || null;
+const tg=window.Telegram?.WebApp||null;
 if(tg){tg.ready();tg.expand();}
 
 const SHARE_URL="https://t.me/andreevawheelbot";
@@ -383,7 +378,7 @@ function sectorColor(color,index){
  return index%2===0?"#754a9c":"#39234f";
 }
 
-/* Перенос названий и подгонка текста под ширину сектора */
+/* Разбиваем названия на короткие строки */
 function wrapPrizeName(name,maxChars){
  const words=safeText(name||"Подарок").trim().split(/\s+/).filter(Boolean);
  const lines=[];
@@ -397,7 +392,6 @@ function wrapPrizeName(name,maxChars){
    }
    return;
   }
-
   const candidate=line?line+" "+word:word;
   if(candidate.length>maxChars){
    if(line)lines.push(line);
@@ -414,7 +408,6 @@ function wrapPrizeName(name,maxChars){
   const last=lines[2];
   lines[2]=last.length>=maxChars?last.slice(0,maxChars-1)+"…":last+"…";
  }
-
  return lines;
 }
 
@@ -444,15 +437,12 @@ function renderWheel(sectors){
 
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
-
-  /* Текст находится внутри сектора, не у самого края */
-  const radius=count>9?126:130;
+  const radius=count>9?128:132;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
 
-  /* Рассчитываем допустимую ширину надписи */
-  const maxTextWidth=Math.max(34,2*radius*Math.sin((step/2)*Math.PI/180)-15);
-  const maxChars=count>9?10:16;
+  const maxTextWidth=Math.max(30,2*radius*Math.sin((step/2)*Math.PI/180)-13);
+  const maxChars=count>9?8:14;
   const lines=wrapPrizeName(sector.name,maxChars);
 
   const label=document.createElementNS(ns,"text");
@@ -461,9 +451,11 @@ function renderWheel(sectors){
   label.setAttribute("y",ty);
   label.setAttribute("transform",`rotate(${middle+90},${tx},${ty})`);
   label.setAttribute("text-anchor","middle");
-  label.setAttribute("font-size",count>9?"10":"11");
 
-  const lineHeight=count>9?11:13;
+  const fontSize=count>9?12:13;
+  label.setAttribute("font-size",fontSize);
+
+  const lineHeight=count>9?12:14;
   const firstDy=-((lines.length-1)*lineHeight)/2;
 
   lines.forEach((line,lineIndex)=>{
@@ -476,13 +468,11 @@ function renderWheel(sectors){
 
   group.appendChild(label);
 
-  /* Если надпись всё ещё шире сектора, уменьшаем только её шрифт */
-  let fontSize=count>9?10:11;
+  /* Подгоняем размер текста под доступную ширину сектора */
   const measuredWidth=label.getComputedTextLength();
-
   if(measuredWidth>maxTextWidth){
-   fontSize=Math.max(7,fontSize*(maxTextWidth/measuredWidth));
-   label.setAttribute("font-size",fontSize.toFixed(1));
+   const adjustedSize=Math.max(8,fontSize*maxTextWidth/measuredWidth);
+   label.setAttribute("font-size",adjustedSize.toFixed(1));
   }
  });
 }
@@ -586,7 +576,7 @@ function findPrizeSector(data){
   return wheelSectors.find(s=>Number(s.sector_index)===index)||wheelSectors[index-1]||null;
  }
  return wheelSectors.find(s=>
-  s.name===data.prize || s.code===data.prize_code || s.code===data.code
+  s.name===data.prize||s.code===data.prize_code||s.code===data.code
  )||null;
 }
 
@@ -628,7 +618,7 @@ async function spin(){
   const target=(360-(index+0.5)*step+360)%360;
   const current=((rotation%360)+360)%360;
   const extra=(target-current+360)%360;
-  rotation+=360*6+extra;
+  rotation+=360*8+extra;
 
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
 
@@ -640,7 +630,8 @@ async function spin(){
    setStatus(data.already_played?"Это твой ранее сохранённый подарок 💛":"Твой подарок сохранён! 💛");
    spinning=false;
    button.disabled=false;
-  },5200);
+  },10200);
+
  }catch(error){
   setStatus(error.message||"Не удалось связаться с сервером. Попробуй позже.");
   spinning=false;
