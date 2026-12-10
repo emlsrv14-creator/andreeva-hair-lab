@@ -9,7 +9,8 @@ import time
 import re
 from urllib.parse import parse_qsl
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import psycopg
 from aiogram import Bot, Dispatcher, Router, F
@@ -26,6 +27,7 @@ from app.booking import (
     init_booking_db,
     get_available_slots,
     create_appointment,
+    create_admin_appointment,
     create_booking_slot,
     get_admin_calendar,
     update_appointment_status,
@@ -33,6 +35,23 @@ from app.booking import (
     list_services,
     save_service,
     set_service_active,
+    delete_appointment,
+    update_appointment_payment,
+    get_appointment,
+    search_clients,
+    get_client_history,
+    get_bonus_balance,
+    get_bonus_history,
+    redeem_bonuses,
+    set_marketing_consent,
+    get_marketing_consent,
+    list_marketing_consents,
+    create_appointment_request,
+    list_appointment_requests,
+    decide_appointment_request,
+    get_due_reminders,
+    mark_reminder_sent,
+    get_booking_stats,
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +62,7 @@ ADMIN_TELEGRAM_IDS = os.getenv("ADMIN_TELEGRAM_IDS", "")
 EXTRA_ADMIN_IDS = {"1166841393"}
 CHANNEL_ID = os.getenv("CHANNEL_ID", "@andreevahairlab")
 WEBAPP_URL = "https://andreeva-hair-lab-production.up.railway.app/"
+TIMEZONE = ZoneInfo("Europe/Moscow")
 
 DEFAULT_WHEEL_PRIZES = [
     {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
@@ -73,21 +93,25 @@ DEFAULT_APP_SETTINGS = {
 
 def admin_ids():
     ids = set(EXTRA_ADMIN_IDS)
-
     if ADMIN_TELEGRAM_ID:
         ids.add(str(ADMIN_TELEGRAM_ID).strip())
-
     ids.update(
         item.strip()
         for item in ADMIN_TELEGRAM_IDS.split(",")
         if item.strip()
     )
-
     return ids
 
 
 def is_admin(telegram_id):
     return str(telegram_id) in admin_ids()
+
+
+def require_admin(init_data):
+    user = verify_telegram_data(init_data)
+    if not is_admin(user.get("id")):
+        raise HTTPException(status_code=403, detail="Access denied")
+    return user
 
 
 # ---------------------------------------------------------
@@ -147,6 +171,16 @@ def save_participant(user):
         """, (user.id, user.full_name, user.username))
 
 
+async def notify_appointment(telegram_id, message):
+    if not bot or not telegram_id:
+        return False
+    try:
+        await bot.send_message(int(telegram_id), message)
+        return True
+    except Exception:
+        return False
+
+
 @router.message(CommandStart())
 async def start(message: Message):
     if not DATABASE_URL:
@@ -154,7 +188,6 @@ async def start(message: Message):
         return
 
     save_participant(message.from_user)
-
     await message.answer(
         "Привет, красавица! 💛\n\n"
         "Добро пожаловать в ANDREEVA HAIR LAB!\n\n"
@@ -190,7 +223,6 @@ async def check_subscription(callback: CallbackQuery):
             chat_id=CHANNEL_ID,
             user_id=callback.from_user.id,
         )
-
         subscribed = (
             member.status in ("creator", "administrator", "member")
             or (
@@ -198,7 +230,6 @@ async def check_subscription(callback: CallbackQuery):
                 and getattr(member, "is_member", False)
             )
         )
-
         if not subscribed:
             await callback.answer(
                 "Пока не вижу подписку. Подпишись и попробуй ещё раз.",
@@ -214,7 +245,6 @@ async def check_subscription(callback: CallbackQuery):
             "Если согласна, нажми кнопку ниже.",
             reply_markup=consent_keyboard(),
         )
-
     except Exception:
         await callback.answer(
             "Не удалось проверить подписку. Попробуй позже.",
@@ -260,7 +290,6 @@ def verify_telegram_data(init_data):
     try:
         values = dict(parse_qsl(init_data, keep_blank_values=True))
         received_hash = values.pop("hash", None)
-
         if not received_hash:
             raise ValueError("Missing hash")
 
@@ -268,13 +297,11 @@ def verify_telegram_data(init_data):
             f"{key}={value}"
             for key, value in sorted(values.items())
         )
-
         secret_key = hmac.new(
             b"WebAppData",
             BOT_TOKEN.encode(),
             hashlib.sha256,
         ).digest()
-
         calculated_hash = hmac.new(
             secret_key,
             data_check_string.encode(),
@@ -285,12 +312,10 @@ def verify_telegram_data(init_data):
             raise ValueError("Invalid hash")
 
         auth_date = int(values["auth_date"])
-
         if auth_date > time.time() + 60 or time.time() - auth_date > 86400:
             raise ValueError("Expired or invalid auth data")
 
         return json.loads(values["user"])
-
     except HTTPException:
         raise
     except Exception:
@@ -376,16 +401,78 @@ class AdminSettingsSaveRequest(BaseModel):
     wheel_text_color: str | None = None
 
 
-def require_admin(init_data):
-    user = verify_telegram_data(init_data)
+class AdminCreateAppointmentRequest(BaseModel):
+    init_data: str
+    telegram_id: int
+    slot_id: int
+    services: list[dict]
+    client_name: str | None = None
+    username: str | None = None
+    notes: str | None = None
+    status: str = "confirmed"
 
-    if not is_admin(user.get("id")):
-        raise HTTPException(
-            status_code=403,
-            detail="Access denied",
-        )
 
-    return user
+class AdminDeleteAppointmentRequest(BaseModel):
+    init_data: str
+    appointment_id: int
+
+
+class AdminPaymentRequest(BaseModel):
+    init_data: str
+    appointment_id: int
+    actual_amount: int
+    discount_amount: int = 0
+    notes: str | None = None
+
+
+class AdminClientSearchRequest(BaseModel):
+    init_data: str
+    query: str
+
+
+class AdminClientHistoryRequest(BaseModel):
+    init_data: str
+    telegram_id: int
+
+
+class AdminRequestDecision(BaseModel):
+    init_data: str
+    request_id: int
+    approve: bool
+
+
+class AdminRequestsList(BaseModel):
+    init_data: str
+    status: str | None = "pending"
+
+
+class AdminStatsRequest(BaseModel):
+    init_data: str
+    year: int | None = None
+    month: int | None = None
+
+
+class ClientAppointmentRequest(BaseModel):
+    init_data: str
+    appointment_id: int
+    request_type: str
+    requested_starts_at: str | None = None
+
+
+class ClientBonusRequest(BaseModel):
+    init_data: str
+    appointment_id: int
+    bonus_amount: int
+
+
+class ClientMarketingConsentRequest(BaseModel):
+    init_data: str
+    consent: bool
+
+
+class AdminMarketingListRequest(BaseModel):
+    init_data: str
+    consent: bool = True
 
 
 # ---------------------------------------------------------
@@ -409,12 +496,10 @@ def init_wheel_db():
                 updated_at TIMESTAMPTZ DEFAULT NOW()
             )
         """)
-
         conn.execute("""
             ALTER TABLE participants
             ADD COLUMN IF NOT EXISTS prize_sector_id INTEGER
         """)
-
         conn.execute("""
             CREATE TABLE IF NOT EXISTS app_settings (
                 setting_key TEXT PRIMARY KEY,
@@ -432,13 +517,9 @@ def init_wheel_db():
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (sector_index) DO NOTHING
             """, (
-                prize["sector_index"],
-                prize["name"],
-                prize["code"],
-                prize["weight"],
-                prize["max_wins"],
-                prize["is_active"],
-                prize["color"],
+                prize["sector_index"], prize["name"], prize["code"],
+                prize["weight"], prize["max_wins"],
+                prize["is_active"], prize["color"],
             ))
 
         for key, value in DEFAULT_APP_SETTINGS.items():
@@ -448,7 +529,6 @@ def init_wheel_db():
                 ON CONFLICT (setting_key) DO NOTHING
             """, (key, json.dumps(value)))
 
-        # Сохраняем привязку старых выигрышей к секторам.
         conn.execute("""
             UPDATE participants p
             SET prize_sector_id = w.sector_index
@@ -460,7 +540,6 @@ def init_wheel_db():
 
 def get_app_settings():
     settings = dict(DEFAULT_APP_SETTINGS)
-
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
             SELECT setting_key, setting_value
@@ -470,7 +549,6 @@ def get_app_settings():
     for key, value in rows:
         if key in settings:
             settings[key] = value
-
     return settings
 
 
@@ -479,6 +557,54 @@ def valid_hex_color(value):
         isinstance(value, str)
         and re.fullmatch(r"#[0-9a-fA-F]{6}", value) is not None
     )
+
+
+# ---------------------------------------------------------
+# НАПОМИНАНИЯ
+# ---------------------------------------------------------
+
+async def reminder_worker():
+    while True:
+        try:
+            if bot and DATABASE_URL:
+                reminders = get_due_reminders()
+                for item in reminders:
+                    starts_at = item["starts_at"]
+                    if starts_at.tzinfo is None:
+                        starts_at = starts_at.replace(tzinfo=ZoneInfo("UTC"))
+                    local_time = starts_at.astimezone(TIMEZONE)
+                    formatted = local_time.strftime("%d.%m.%Y в %H:%M")
+
+                    if item["reminder_type"] == "24h":
+                        message = (
+                            "💛 Напоминаем о твоей записи "
+                            "в ANDREEVA HAIR LAB завтра!\n\n"
+                            f"Дата и время: {formatted}\n"
+                            f"Продолжительность: {item['duration_hours']} ч.\n\n"
+                            "Будем ждать тебя! ✨"
+                        )
+                    else:
+                        message = (
+                            "✨ Уже совсем скоро увидимся в "
+                            "ANDREEVA HAIR LAB!\n\n"
+                            f"Твоя запись сегодня: {formatted}\n\n"
+                            "До встречи! 💛"
+                        )
+
+                    sent = await notify_appointment(
+                        item["telegram_id"], message
+                    )
+                    if sent:
+                        mark_reminder_sent(
+                            item["appointment_id"],
+                            item["reminder_type"],
+                        )
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            print(f"Reminder worker error: {error}")
+
+        await asyncio.sleep(60)
 
 
 # ---------------------------------------------------------
@@ -503,12 +629,10 @@ async def lifespan(app):
                     consent_at TIMESTAMPTZ
                 )
             """)
-
             conn.execute("""
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ
             """)
-
             conn.execute("""
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS coupon_used BOOLEAN DEFAULT FALSE
@@ -517,14 +641,31 @@ async def lifespan(app):
         init_booking_db()
         init_wheel_db()
 
-    task = asyncio.create_task(dp.start_polling(bot)) if bot else None
+    polling_task = (
+        asyncio.create_task(dp.start_polling(bot))
+        if bot else None
+    )
+    reminders_task = (
+        asyncio.create_task(reminder_worker())
+        if bot and DATABASE_URL else None
+    )
 
     try:
         yield
     finally:
-        if task:
+        if reminders_task:
+            reminders_task.cancel()
+            try:
+                await reminders_task
+            except asyncio.CancelledError:
+                pass
+
+        if polling_task:
             await dp.stop_polling()
-            await task
+            try:
+                await polling_task
+            except asyncio.CancelledError:
+                pass
 
         if bot:
             await bot.session.close()
@@ -537,7 +678,7 @@ app = FastAPI(
 
 
 # ---------------------------------------------------------
-# BOOKING API
+# BOOKING API: КЛИЕНТ
 # ---------------------------------------------------------
 
 @app.get("/api/booking/slots/{booking_date}")
@@ -545,10 +686,8 @@ def booking_slots(booking_date: str):
     try:
         selected_date = date.fromisoformat(booking_date)
         return {"slots": get_available_slots(selected_date)}
-
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -570,9 +709,8 @@ def booking_services():
 @app.post("/api/booking/create")
 async def booking_create(request: BookingRequest):
     user = verify_telegram_data(request.init_data)
-
     try:
-        return create_appointment(
+        result = create_appointment(
             telegram_id=int(user["id"]),
             client_name=user.get("first_name", ""),
             username=user.get("username"),
@@ -580,13 +718,84 @@ async def booking_create(request: BookingRequest):
             services=request.services,
         )
 
+        if bot:
+            for admin_id in admin_ids():
+                try:
+                    await bot.send_message(
+                        int(admin_id),
+                        "📅 Новая заявка на запись!\n\n"
+                        f"Клиент: {user.get('first_name', 'Не указано')}\n"
+                        f"Username: @{user.get('username') or 'не указан'}\n"
+                        f"Telegram ID: {user['id']}\n"
+                        f"Номер заявки: {result['appointment_id']}\n\n"
+                        "Открой админ-панель, чтобы обработать заявку.",
+                    )
+                except Exception:
+                    pass
+
+        return result
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
             detail="Не удалось создать заявку",
+        )
+
+
+@app.post("/api/client/bonuses")
+async def client_bonuses(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    telegram_id = int(user["id"])
+    return {
+        "balance": get_bonus_balance(telegram_id),
+        "history": get_bonus_history(telegram_id),
+    }
+
+
+@app.post("/api/client/marketing-consent")
+async def client_marketing_consent(request: ClientMarketingConsentRequest):
+    user = verify_telegram_data(request.init_data)
+    return set_marketing_consent(
+        int(user["id"]),
+        request.consent,
+    )
+
+
+@app.post("/api/client/appointment-request")
+async def client_appointment_request(request: ClientAppointmentRequest):
+    user = verify_telegram_data(request.init_data)
+    try:
+        return create_appointment_request(
+            appointment_id=request.appointment_id,
+            telegram_id=int(user["id"]),
+            request_type=request.request_type,
+            requested_starts_at=request.requested_starts_at,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось отправить запрос",
+        )
+
+
+@app.post("/api/client/bonuses/redeem")
+async def client_redeem_bonuses(request: ClientBonusRequest):
+    user = verify_telegram_data(request.init_data)
+    try:
+        return redeem_bonuses(
+            telegram_id=int(user["id"]),
+            appointment_id=request.appointment_id,
+            bonus_amount=request.bonus_amount,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось списать бонусы",
         )
 
 
@@ -606,13 +815,10 @@ def db_health():
             status_code=503,
             content={"status": "database_url_missing"},
         )
-
     try:
         with psycopg.connect(DATABASE_URL) as conn:
             conn.execute("SELECT 1")
-
         return {"status": "database_connected"}
-
     except Exception:
         return JSONResponse(
             status_code=503,
@@ -631,14 +837,12 @@ def wheel_public_config():
 
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
-            SELECT
-                sector_index, name, color, is_active
+            SELECT sector_index, name, color, is_active
             FROM wheel_prizes
             ORDER BY sector_index
         """).fetchall()
 
     settings = get_app_settings()
-
     return {
         "wheel_enabled": bool(settings["wheel_enabled"]),
         "wheel_background": settings["wheel_background"],
@@ -657,24 +861,20 @@ def wheel_public_config():
 
 
 # ---------------------------------------------------------
-# WHEEL ADMIN: PROBABILITY
+# WHEEL ADMIN
 # ---------------------------------------------------------
 
 def wheel_prizes_with_probability(rows):
     active_weight = sum(
-        row[3] for row in rows
-        if row[5] and row[3] > 0
+        row[3] for row in rows if row[5] and row[3] > 0
     )
-
     result = []
-
     for row in rows:
         probability = (
             round(row[3] / active_weight * 100, 2)
             if row[5] and row[3] > 0 and active_weight > 0
             else 0
         )
-
         result.append({
             "sector_index": row[0],
             "name": row[1],
@@ -685,20 +885,17 @@ def wheel_prizes_with_probability(rows):
             "color": row[6],
             "probability": probability,
         })
-
     return result
 
 
 def fetch_wheel_prizes():
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
-            SELECT
-                sector_index, name, code, weight,
-                max_wins, is_active, color
+            SELECT sector_index, name, code, weight,
+                   max_wins, is_active, color
             FROM wheel_prizes
             ORDER BY sector_index
         """).fetchall()
-
     return wheel_prizes_with_probability(rows)
 
 
@@ -711,7 +908,6 @@ async def admin_wheel_list(request: AdminRequest):
 @app.post("/api/admin/wheel/save")
 async def admin_wheel_save(request: WheelSaveRequest):
     require_admin(request.init_data)
-
     if not request.prizes:
         raise HTTPException(
             status_code=400,
@@ -721,7 +917,6 @@ async def admin_wheel_save(request: WheelSaveRequest):
     prepared = []
     indexes = set()
 
-    # Сначала проверяем весь набор, только затем меняем базу.
     for item in request.prizes:
         try:
             index = int(item["sector_index"])
@@ -742,7 +937,6 @@ async def admin_wheel_save(request: WheelSaveRequest):
                 status_code=400,
                 detail="Номера секторов должны быть от 1 до 12 без повторов",
             )
-
         indexes.add(index)
 
         if not name or not code:
@@ -750,19 +944,16 @@ async def admin_wheel_save(request: WheelSaveRequest):
                 status_code=400,
                 detail="Название и код приза не могут быть пустыми",
             )
-
         if weight < 0 or weight > 1000000:
             raise HTTPException(
                 status_code=400,
                 detail="Вес должен быть от 0 до 1000000",
             )
-
         if not isinstance(active_value, bool):
             raise HTTPException(
                 status_code=400,
                 detail="Статус сектора должен быть true или false",
             )
-
         if active_value and weight == 0:
             raise HTTPException(
                 status_code=400,
@@ -779,7 +970,6 @@ async def admin_wheel_save(request: WheelSaveRequest):
                     status_code=400,
                     detail="Лимит должен быть целым числом",
                 )
-
             if max_wins < 1:
                 raise HTTPException(
                     status_code=400,
@@ -806,23 +996,14 @@ async def admin_wheel_save(request: WheelSaveRequest):
         for item in prepared:
             result = conn.execute("""
                 UPDATE wheel_prizes
-                SET
-                    name = %s,
-                    code = %s,
-                    weight = %s,
-                    max_wins = %s,
-                    is_active = %s,
-                    color = %s,
+                SET name = %s, code = %s, weight = %s,
+                    max_wins = %s, is_active = %s, color = %s,
                     updated_at = NOW()
                 WHERE sector_index = %s
                 RETURNING sector_index
             """, (
-                item["name"],
-                item["code"],
-                item["weight"],
-                item["max_wins"],
-                item["is_active"],
-                item["color"],
+                item["name"], item["code"], item["weight"],
+                item["max_wins"], item["is_active"], item["color"],
                 item["sector_index"],
             )).fetchone()
 
@@ -846,44 +1027,29 @@ async def admin_wheel_save(request: WheelSaveRequest):
 @app.post("/api/admin/settings")
 async def admin_settings(request: AdminRequest):
     require_admin(request.init_data)
-
-    return {
-        "settings": get_app_settings()
-    }
+    return {"settings": get_app_settings()}
 
 
 @app.post("/api/admin/settings/save")
 async def admin_settings_save(request: AdminSettingsSaveRequest):
     require_admin(request.init_data)
-
     updates = {}
 
     if request.wheel_enabled is not None:
         updates["wheel_enabled"] = request.wheel_enabled
 
-    if request.wheel_background is not None:
-        if not valid_hex_color(request.wheel_background):
-            raise HTTPException(
-                status_code=400,
-                detail="Цвет колеса должен быть в формате #RRGGBB",
-            )
-        updates["wheel_background"] = request.wheel_background
-
-    if request.app_background is not None:
-        if not valid_hex_color(request.app_background):
-            raise HTTPException(
-                status_code=400,
-                detail="Цвет фона приложения должен быть в формате #RRGGBB",
-            )
-        updates["app_background"] = request.app_background
-
-    if request.wheel_text_color is not None:
-        if not valid_hex_color(request.wheel_text_color):
-            raise HTTPException(
-                status_code=400,
-                detail="Цвет текста колеса должен быть в формате #RRGGBB",
-            )
-        updates["wheel_text_color"] = request.wheel_text_color
+    for key, value, error_text in (
+        ("wheel_background", request.wheel_background, "Цвет колеса"),
+        ("app_background", request.app_background, "Цвет фона приложения"),
+        ("wheel_text_color", request.wheel_text_color, "Цвет текста колеса"),
+    ):
+        if value is not None:
+            if not valid_hex_color(value):
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{error_text} должен быть в формате #RRGGBB",
+                )
+            updates[key] = value
 
     if not updates:
         raise HTTPException(
@@ -903,14 +1069,11 @@ async def admin_settings_save(request: AdminSettingsSaveRequest):
                     updated_at = NOW()
             """, (key, json.dumps(value)))
 
-    return {
-        "success": True,
-        "settings": get_app_settings(),
-    }
+    return {"success": True, "settings": get_app_settings()}
 
 
 # ---------------------------------------------------------
-# SPIN: SERVER-SIDE RANDOM SELECTION
+# SPIN
 # ---------------------------------------------------------
 
 @app.post("/api/spin")
@@ -920,11 +1083,9 @@ async def spin(request: SpinRequest):
 
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute("SELECT pg_advisory_xact_lock(847291)")
-
         participant = conn.execute("""
-            SELECT
-                name, username, prize, code,
-                consent_at, prize_sector_id
+            SELECT name, username, prize, code,
+                   consent_at, prize_sector_id
             FROM participants
             WHERE telegram_id = %s
             FOR UPDATE
@@ -939,12 +1100,8 @@ async def spin(request: SpinRequest):
         name, username, old_prize, old_code, consent_at, old_sector = participant
 
         if not consent_at:
-            raise HTTPException(
-                status_code=403,
-                detail="Consent required",
-            )
+            raise HTTPException(status_code=403, detail="Consent required")
 
-        # Старый результат доступен даже после отключения колеса.
         if old_prize:
             return {
                 "prize": old_prize,
@@ -961,8 +1118,7 @@ async def spin(request: SpinRequest):
             )
 
         available = conn.execute("""
-            SELECT
-                w.sector_index, w.name, w.code, w.weight
+            SELECT w.sector_index, w.name, w.code, w.weight
             FROM wheel_prizes w
             WHERE w.is_active = TRUE
               AND w.weight > 0
@@ -989,20 +1145,12 @@ async def spin(request: SpinRequest):
             k=1,
         )[0]
 
-        sector_index = selected[0]
-        prize_name = selected[1]
-        prize_code = selected[2]
-
+        sector_index, prize_name, prize_code = selected[:3]
         conn.execute("""
             UPDATE participants
             SET prize = %s, code = %s, prize_sector_id = %s
             WHERE telegram_id = %s
-        """, (
-            prize_name,
-            prize_code,
-            sector_index,
-            telegram_id,
-        ))
+        """, (prize_name, prize_code, sector_index, telegram_id))
 
     if bot:
         for admin_id in admin_ids():
@@ -1047,9 +1195,7 @@ def privacy():
 
 @app.get("/")
 def index():
-    return FileResponse(
-        os.path.join(ROOT, "static", "index.html")
-    )
+    return FileResponse(os.path.join(ROOT, "static", "index.html"))
 
 
 # ---------------------------------------------------------
@@ -1059,7 +1205,6 @@ def index():
 @app.post("/api/admin/services/list")
 async def admin_services_list(request: AdminRequest):
     require_admin(request.init_data)
-
     try:
         return {"services": list_services(active_only=False)}
     except Exception:
@@ -1072,7 +1217,6 @@ async def admin_services_list(request: AdminRequest):
 @app.post("/api/admin/services/save")
 async def admin_services_save(request: AdminServiceSaveRequest):
     require_admin(request.init_data)
-
     try:
         service = save_service(
             code=request.code,
@@ -1084,10 +1228,8 @@ async def admin_services_save(request: AdminServiceSaveRequest):
             is_active=request.is_active,
         )
         return {"success": True, "service": service}
-
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -1098,7 +1240,6 @@ async def admin_services_save(request: AdminServiceSaveRequest):
 @app.post("/api/admin/services/toggle")
 async def admin_services_toggle(request: AdminServiceToggleRequest):
     require_admin(request.init_data)
-
     try:
         return {
             "success": True,
@@ -1107,10 +1248,8 @@ async def admin_services_toggle(request: AdminServiceToggleRequest):
                 request.is_active,
             ),
         }
-
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -1119,18 +1258,16 @@ async def admin_services_toggle(request: AdminServiceToggleRequest):
 
 
 # ---------------------------------------------------------
-# ADMIN: PARTICIPANTS
+# ADMIN: PARTICIPANTS AND WHEEL STATISTICS
 # ---------------------------------------------------------
 
 @app.post("/api/admin/participants")
 async def admin_participants(request: AdminRequest):
     require_admin(request.init_data)
-
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
-            SELECT
-                telegram_id, name, username, prize,
-                code, created_at, coupon_used
+            SELECT telegram_id, name, username, prize,
+                   code, created_at, coupon_used
             FROM participants
             WHERE prize IS NOT NULL
             ORDER BY created_at DESC
@@ -1153,30 +1290,24 @@ async def admin_participants(request: AdminRequest):
 
 
 @app.post("/api/admin/stats")
-async def admin_stats(request: AdminRequest):
+async def admin_stats(request: AdminStatsRequest):
     require_admin(request.init_data)
 
     with psycopg.connect(DATABASE_URL) as conn:
         total = conn.execute(
             "SELECT COUNT(*) FROM participants"
         ).fetchone()[0]
-
         winners = conn.execute(
             "SELECT COUNT(*) FROM participants WHERE prize IS NOT NULL"
         ).fetchone()[0]
-
         unused = conn.execute("""
-            SELECT COUNT(*)
-            FROM participants
+            SELECT COUNT(*) FROM participants
             WHERE prize IS NOT NULL AND coupon_used = FALSE
         """).fetchone()[0]
-
         used = conn.execute("""
-            SELECT COUNT(*)
-            FROM participants
+            SELECT COUNT(*) FROM participants
             WHERE prize IS NOT NULL AND coupon_used = TRUE
         """).fetchone()[0]
-
         prizes = conn.execute("""
             SELECT prize, COUNT(*)
             FROM participants
@@ -1184,6 +1315,8 @@ async def admin_stats(request: AdminRequest):
             GROUP BY prize
             ORDER BY prize
         """).fetchall()
+
+    booking_stats = get_booking_stats(request.year, request.month)
 
     return {
         "total_participants": total,
@@ -1194,13 +1327,23 @@ async def admin_stats(request: AdminRequest):
             {"name": row[0], "count": row[1]}
             for row in prizes
         ],
+        "total_bookings": (
+            booking_stats["confirmed"]
+            + booking_stats["attended"]
+            + booking_stats["no_show"]
+            + booking_stats["pending"]
+        ),
+        "confirmed_bookings": booking_stats["confirmed"],
+        "attended_bookings": booking_stats["attended"],
+        "no_show_bookings": booking_stats["no_show"],
+        "pending_bookings": booking_stats["pending"],
+        "revenue": booking_stats["revenue"],
     }
 
 
 @app.post("/api/admin/redeem")
 async def redeem_coupon(request: RedeemRequest):
     require_admin(request.init_data)
-
     with psycopg.connect(DATABASE_URL) as conn:
         result = conn.execute("""
             UPDATE participants
@@ -1216,24 +1359,20 @@ async def redeem_coupon(request: RedeemRequest):
             status_code=400,
             detail="Купон уже использован или участница не найдена",
         )
-
     return {"status": "redeemed"}
 
 
 # ---------------------------------------------------------
-# ADMIN: BOOKING CALENDAR
+# ADMIN: BOOKING CALENDAR AND SLOTS
 # ---------------------------------------------------------
 
 @app.post("/api/admin/calendar")
 async def admin_calendar(request: AdminCalendarRequest):
     require_admin(request.init_data)
-
     try:
         return get_admin_calendar(request.year, request.month)
-
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -1244,17 +1383,14 @@ async def admin_calendar(request: AdminCalendarRequest):
 @app.post("/api/admin/slots")
 async def admin_create_slot(request: AdminSlotRequest):
     require_admin(request.init_data)
-
     try:
         slot = create_booking_slot(
             request.starts_at,
             request.duration_hours,
         )
         return {"success": True, "slot": slot}
-
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -1265,13 +1401,10 @@ async def admin_create_slot(request: AdminSlotRequest):
 @app.post("/api/admin/slots/cancel")
 async def admin_cancel_slot(request: AdminCancelSlotRequest):
     require_admin(request.init_data)
-
     try:
         return cancel_booking_slot(request.slot_id)
-
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -1279,55 +1412,258 @@ async def admin_cancel_slot(request: AdminCancelSlotRequest):
         )
 
 
+# ---------------------------------------------------------
+# ADMIN: APPOINTMENTS
+# ---------------------------------------------------------
+
+@app.post("/api/admin/appointments/create")
+async def admin_create_appointment(request: AdminCreateAppointmentRequest):
+    require_admin(request.init_data)
+
+    if request.status not in ("pending", "confirmed"):
+        raise HTTPException(
+            status_code=400,
+            detail="Начальный статус может быть pending или confirmed",
+        )
+
+    try:
+        client_name = request.client_name
+        username = request.username
+
+        if not client_name:
+            with psycopg.connect(DATABASE_URL) as conn:
+                participant = conn.execute("""
+                    SELECT name, username
+                    FROM participants
+                    WHERE telegram_id = %s
+                """, (request.telegram_id,)).fetchone()
+            if participant:
+                client_name = participant[0]
+                username = username or participant[1]
+
+        result = create_admin_appointment(
+            telegram_id=request.telegram_id,
+            client_name=client_name or "Клиент",
+            username=username,
+            slot_id=request.slot_id,
+            services=request.services,
+            notes=request.notes,
+            status=request.status,
+        )
+
+        await notify_appointment(
+            request.telegram_id,
+            "💛 Для тебя создана запись в ANDREEVA HAIR LAB. "
+            "Подробности можно уточнить у мастера.",
+        )
+        return result
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось создать запись",
+        )
+
+
+@app.post("/api/admin/appointments/delete")
+async def admin_delete_appointment(request: AdminDeleteAppointmentRequest):
+    require_admin(request.init_data)
+    try:
+        appointment = get_appointment(request.appointment_id)
+        if not appointment:
+            raise HTTPException(status_code=404, detail="Запись не найдена")
+
+        result = delete_appointment(request.appointment_id)
+        await notify_appointment(
+            appointment["telegram_id"],
+            "Твоя запись в ANDREEVA HAIR LAB была удалена администратором. "
+            "Если это ошибка, пожалуйста, свяжись с мастером.",
+        )
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@app.post("/api/admin/appointments/payment")
+async def admin_appointment_payment(request: AdminPaymentRequest):
+    require_admin(request.init_data)
+    try:
+        result = update_appointment_payment(
+            appointment_id=request.appointment_id,
+            actual_amount=request.actual_amount,
+            discount_amount=request.discount_amount,
+            notes=request.notes,
+        )
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось сохранить оплату",
+        )
+
+
+@app.post("/api/admin/appointments/get")
+async def admin_get_appointment(request: AdminDeleteAppointmentRequest):
+    require_admin(request.init_data)
+    appointment = get_appointment(request.appointment_id)
+    if not appointment:
+        raise HTTPException(status_code=404, detail="Запись не найдена")
+    return {"appointment": appointment}
+
+
 @app.post("/api/admin/appointments/status")
 async def admin_update_appointment(request: AdminAppointmentStatusRequest):
     require_admin(request.init_data)
-
     try:
         result = update_appointment_status(
             request.appointment_id,
             request.status,
         )
 
-        if bot and request.status in ("confirmed", "rejected", "cancelled"):
-            with psycopg.connect(DATABASE_URL) as conn:
-                row = conn.execute("""
-                    SELECT telegram_id
-                    FROM appointments
-                    WHERE id = %s
-                """, (request.appointment_id,)).fetchone()
-
-            if row:
-                messages = {
-                    "confirmed": (
-                        "💛 Твоя запись подтверждена! "
-                        "Ждём тебя в ANDREEVA HAIR LAB."
-                    ),
-                    "rejected": (
-                        "К сожалению, мастер не смог подтвердить "
-                        "это время. Пожалуйста, выбери другое."
-                    ),
-                    "cancelled": "Твоя запись отменена.",
-                }
-
-                try:
-                    await bot.send_message(
-                        row[0],
-                        messages[request.status],
-                    )
-                except Exception:
-                    pass
-
+        appointment = get_appointment(request.appointment_id)
+        if appointment and request.status in (
+            "confirmed", "rejected", "cancelled", "attended", "no_show"
+        ):
+            messages = {
+                "confirmed": (
+                    "💛 Твоя запись подтверждена! "
+                    "Ждём тебя в ANDREEVA HAIR LAB."
+                ),
+                "rejected": (
+                    "К сожалению, мастер не смог подтвердить "
+                    "это время. Пожалуйста, выбери другое."
+                ),
+                "cancelled": "Твоя запись отменена.",
+                "attended": "Спасибо за визит в ANDREEVA HAIR LAB! 💛",
+                "no_show": (
+                    "Мы не увидели тебя на записи. "
+                    "Если хочешь записаться снова, будем рады помочь."
+                ),
+            }
+            await notify_appointment(
+                appointment["telegram_id"],
+                messages[request.status],
+            )
         return result
 
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
-
     except Exception:
         raise HTTPException(
             status_code=500,
             detail="Не удалось изменить статус записи",
         )
+
+
+# ---------------------------------------------------------
+# ADMIN: CLIENTS, HISTORY, REQUESTS, BONUSES
+# ---------------------------------------------------------
+
+@app.post("/api/admin/clients/search")
+async def admin_clients_search(request: AdminClientSearchRequest):
+    require_admin(request.init_data)
+    try:
+        return {"clients": search_clients(request.query)}
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось выполнить поиск клиентов",
+        )
+
+
+@app.post("/api/admin/clients/history")
+async def admin_client_history(request: AdminClientHistoryRequest):
+    require_admin(request.init_data)
+    try:
+        return get_client_history(request.telegram_id)
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить историю клиента",
+        )
+
+
+@app.post("/api/admin/requests/list")
+async def admin_requests_list(request: AdminRequestsList):
+    require_admin(request.init_data)
+    try:
+        return {
+            "requests": list_appointment_requests(request.status)
+        }
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить запросы",
+        )
+
+
+@app.post("/api/admin/requests/decide")
+async def admin_requests_decide(request: AdminRequestDecision):
+    require_admin(request.init_data)
+    try:
+        result = decide_appointment_request(
+            request.request_id,
+            request.approve,
+        )
+
+        with psycopg.connect(DATABASE_URL) as conn:
+            row = conn.execute("""
+                SELECT telegram_id, request_type
+                FROM appointment_requests
+                WHERE id = %s
+            """, (request.request_id,)).fetchone()
+
+        if row:
+            if result["status"] == "approved":
+                message = (
+                    "💛 Твой запрос на изменение записи одобрен "
+                    "администратором."
+                )
+            else:
+                message = (
+                    "Твой запрос на изменение записи не был одобрен. "
+                    "Пожалуйста, свяжись с мастером."
+                )
+            await notify_appointment(row[0], message)
+
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось обработать запрос",
+        )
+
+
+@app.post("/api/admin/clients/marketing")
+async def admin_marketing_list(request: AdminMarketingListRequest):
+    require_admin(request.init_data)
+    try:
+        return {
+            "clients": list_marketing_consents(request.consent)
+        }
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить список согласий",
+        )
+
+
+@app.post("/api/admin/clients/marketing/update")
+async def admin_marketing_update(request: ClientMarketingConsentRequest):
+    require_admin(request.init_data)
+    try:
+        raise HTTPException(
+            status_code=400,
+            detail="Для изменения согласия используйте клиентский endpoint",
+        )
+    except HTTPException:
+        raise
 
 
 # ---------------------------------------------------------
@@ -1346,7 +1682,6 @@ async def admin_command(message: Message):
             web_app=WebAppInfo(url=WEBAPP_URL + "admin"),
         )
     ]])
-
     await message.answer(
         "Панель управления ANDREEVA HAIR LAB 💜",
         reply_markup=keyboard,
