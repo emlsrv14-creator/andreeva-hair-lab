@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -24,7 +23,6 @@ body{
  position:relative;
 }
 
-/* Снежный фон */
 body:before{
  content:"";
  position:fixed;inset:0;pointer-events:none;z-index:0;
@@ -53,7 +51,6 @@ h1{
 
 .subtitle{color:#ead8ff;font-size:15px;line-height:1.5}
 
-/* Гирлянда */
 .garland{
  display:flex;justify-content:space-around;align-items:flex-start;
  max-width:440px;margin:0 auto 15px;
@@ -72,7 +69,6 @@ h1{
 .bulb:nth-child(3n){background:#ffb9df;box-shadow:0 0 12px #ffb9df;animation-delay:.8s}
 @keyframes blink{to{opacity:.45;filter:brightness(.7)}}
 
-/* Украшения */
 .decor{
  position:fixed;z-index:2;pointer-events:none;
  font-size:30px;
@@ -97,7 +93,6 @@ h1{
  filter:drop-shadow(0 0 7px #d9b6ff);
 }
 
-/* Колесо */
 .wheel-wrap{
  position:relative;width:min(88vw,370px);
  margin:24px auto 22px;
@@ -128,7 +123,6 @@ svg{width:100%;display:block;overflow:visible}
  filter:drop-shadow(0 2px 5px #000) drop-shadow(0 0 8px #e5b4ff);
 }
 
-/* Кнопка */
 button{
  border:1px solid #f0d5ff;border-radius:30px;
  background:linear-gradient(135deg,#f3d5ff,#bd8ce5,#9258c2);
@@ -140,7 +134,6 @@ button:disabled{opacity:.55;cursor:default}
 .note{color:#d8c1ed;font-size:12px;margin-top:18px}
 #status{min-height:25px;color:#f0d5ff;font-size:14px;margin-top:10px}
 
-/* Окно выигрыша */
 .overlay{
  display:none;position:fixed;inset:0;
  background:#10091cee;z-index:10;
@@ -168,9 +161,87 @@ button:disabled{opacity:.55;cursor:default}
  border:1px solid #c99be8;
  box-shadow:none;
 }
+.close-modal{
+ position:absolute;right:12px;top:10px;
+ width:38px;height:38px;padding:0;
+ border-radius:50%;font-size:24px;
+ background:transparent;color:#fff;
+ box-shadow:none;border:1px solid #c99be8;
+}
 a{color:#f2d69e}
 
-/* Праздничные частицы */
+#bookingSection{
+ display:none;
+ margin:25px auto;
+ padding:22px;
+ max-width:440px;
+ border-radius:24px;
+ background:linear-gradient(145deg,#32164b,#54246c);
+ border:1px solid #bd8be0;
+ color:#fff;
+ position:relative;
+ z-index:3;
+ text-align:left;
+}
+
+#bookingSection h2,#bookingSection p{text-align:center}
+
+#bookingSection label{
+ display:block;
+ margin:14px 0 6px;
+ color:#f3dcff;
+ font-weight:bold;
+}
+
+#bookingSection select,
+#bookingSection input{
+ width:100%;
+ padding:13px;
+ margin:5px 0;
+ border-radius:12px;
+ border:1px solid #bd8be0;
+ background:#f8efff;
+ color:#32164b;
+ font-size:16px;
+}
+
+.service-option{
+ display:flex!important;
+ align-items:center;
+ gap:10px;
+ padding:11px;
+ margin:7px 0!important;
+ border:1px solid #9c70bb;
+ border-radius:12px;
+ background:#ffffff12;
+ font-weight:normal!important;
+}
+.service-option input{
+ width:20px!important;
+ height:20px;
+ margin:0!important;
+ accent-color:#d5a9f3;
+}
+
+#bookingSection button{
+ width:100%;
+ margin-top:12px;
+}
+
+#bookingSlots button{
+ width:auto;
+ min-width:90px;
+ padding:12px 16px;
+ margin:5px;
+ font-size:15px;
+}
+
+#bookingStatus{
+ margin-top:12px;
+ text-align:center;
+ line-height:1.5;
+}
+
 #celebration{
  position:fixed;inset:0;pointer-events:none;
  z-index:20;overflow:hidden;display:none;
@@ -265,31 +336,44 @@ a{color:#f2d69e}
 <div class="note">Один Telegram-аккаунт — один подарок 💛</div>
 
 </div>
-<div id="bookingSection" style="
-    display:none;
-    margin:25px auto;
-    padding:22px;
-    max-width:440px;
-    border-radius:24px;
-    background:linear-gradient(145deg,#32164b,#54246c);
-    border:1px solid #bd8be0;
-    color:#fff;
-">
-    <h2 style="text-align:center;">Запись на процедуру 💜</h2>
-    <p style="text-align:center;">Выбери услуги и удобное время</p>
 
-    <label>Услуги</label>
-    <select id="bookingServices" multiple size="5" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
-        <option value="keratin">Кератин / Ботокс</option>
-        <option value="cold">Холодное восстановление</option>
-        <option value="spa">SPA-уход</option>
-        <option value="consultation">Консультация</option>
-        <option value="trimming">Подравнивание кончиков</option>
-    </select>
+<div id="bookingSection">
+    <h2>Запись на процедуру 💜</h2>
+    <p>Выбери услуги и удобное время</p>
+
+    <label>Услуги — можно выбрать несколько</label>
+
+    <div id="bookingServices">
+        <label class="service-option">
+            <input type="checkbox" value="keratin">
+            Кератин / Ботокс
+        </label>
+
+        <label class="service-option">
+            <input type="checkbox" value="cold">
+            Холодное восстановление
+        </label>
+
+        <label class="service-option">
+            <input type="checkbox" value="spa">
+            SPA-уход
+        </label>
+
+        <label class="service-option">
+            <input type="checkbox" value="consultation">
+            Консультация
+        </label>
+
+        <label class="service-option">
+            <input type="checkbox" value="trimming">
+            Подравнивание кончиков
+        </label>
+    </div>
 
     <label>Длина волос</label>
-    <select id="hairLength" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
+    <select id="hairLength">
         <option value="">Выберите длину</option>
+        <option value="0">Мастер определит длину сам</option>
         <option value="35">До 35 см</option>
         <option value="45">35–45 см</option>
         <option value="55">45–55 см</option>
@@ -299,7 +383,7 @@ a{color:#f2d69e}
     </select>
 
     <label>Густота волос</label>
-    <select id="hairThickness" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
+    <select id="hairThickness">
         <option value="">Не знаю, определит мастер</option>
         <option value="8">7–8 см</option>
         <option value="10">9–10 см</option>
@@ -309,28 +393,30 @@ a{color:#f2d69e}
     </select>
 
     <label>Дата записи</label>
-    <input id="bookingDate" type="date" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
+    <input id="bookingDate" type="date">
 
-    <button onclick="loadBookingSlots()" style="width:100%;margin-top:12px;">
+    <button onclick="loadBookingSlots()">
         Показать свободное время
     </button>
 
     <div id="bookingSlots" style="margin-top:15px;"></div>
 
-    <button onclick="sendBooking()" style="width:100%;margin-top:12px;">
+    <button onclick="sendBooking()">
         Отправить заявку мастеру
     </button>
 
-    <div id="bookingStatus" style="margin-top:12px;text-align:center;"></div>
+    <div id="bookingStatus"></div>
 </div>
 
-<button onclick="document.getElementById('bookingSection').style.display='block'; this.style.display='none'; document.getElementById('bookingSection').scrollIntoView({behavior:'smooth'});" style="width:90%;max-width:400px;">
+<button id="openBookingButton" onclick="openBooking()" style="width:90%;max-width:400px;">
     Записаться онлайн 💜
 </button>
+
 <div id="celebration"></div>
 
 <div class="overlay" id="overlay">
  <div class="modal">
+  <button class="close-modal" onclick="closePrize()">×</button>
   <div class="ornaments">⭐ 🎀 ⭐</div>
   <h2>Ура! Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
@@ -363,6 +449,7 @@ const prizes = [
 let currentCode = "";
 let spinning = false;
 let rotation = 0;
+let selectedBookingSlot = null;
 
 function celebrate() {
     const area = document.getElementById("celebration");
@@ -453,6 +540,10 @@ async function spin() {
     }
 }
 
+function closePrize() {
+    document.getElementById("overlay").style.display = "none";
+}
+
 async function copyCode() {
     try {
         if (navigator.clipboard) {
@@ -484,14 +575,22 @@ function book() {
         window.location.href = url;
     }
 }
- let selectedBookingSlot = null;
+
+function openBooking() {
+    const section = document.getElementById("bookingSection");
+    section.style.display = "block";
+    document.getElementById("openBookingButton").style.display = "none";
+    section.scrollIntoView({behavior:"smooth"});
+}
 
 async function loadBookingSlots() {
     const date = document.getElementById("bookingDate").value;
     const area = document.getElementById("bookingSlots");
+    const status = document.getElementById("bookingStatus");
 
     selectedBookingSlot = null;
     area.innerHTML = "";
+    status.textContent = "";
 
     if (!date) {
         area.textContent = "Сначала выбери дату.";
@@ -508,13 +607,14 @@ async function loadBookingSlots() {
             throw new Error(data.detail || "Ошибка загрузки");
         }
 
-        if (!data.slots.length) {
+        if (!data.slots || !data.slots.length) {
             area.textContent = "На эту дату свободных окон пока нет.";
             return;
         }
 
         data.slots.forEach(slot => {
             const button = document.createElement("button");
+
             const time = new Date(slot.starts_at).toLocaleTimeString(
                 "ru-RU",
                 {
@@ -527,17 +627,15 @@ async function loadBookingSlots() {
             button.textContent = time + " · " +
                 slot.duration_hours + " часа";
 
-            button.style.margin = "5px";
-            button.style.width = "auto";
-
             button.onclick = () => {
                 selectedBookingSlot = slot.id;
+
                 area.querySelectorAll("button").forEach(item => {
                     item.style.opacity = "0.5";
                 });
+
                 button.style.opacity = "1";
-                document.getElementById("bookingStatus").textContent =
-                    "Выбрано время: " + time;
+                status.textContent = "Выбрано время: " + time;
             };
 
             area.appendChild(button);
@@ -547,7 +645,6 @@ async function loadBookingSlots() {
         area.textContent = error.message;
     }
 }
-
 
 async function sendBooking() {
     const status = document.getElementById("bookingStatus");
@@ -563,7 +660,9 @@ async function sendBooking() {
     }
 
     const selected = Array.from(
-        document.getElementById("bookingServices").selectedOptions
+        document.querySelectorAll(
+            '#bookingServices input[type="checkbox"]:checked'
+        )
     );
 
     if (!selected.length) {
@@ -579,20 +678,12 @@ async function sendBooking() {
 
         return {
             service_code: option.value,
-            hair_length: treatment && lengthValue
+            hair_length: treatment && lengthValue && Number(lengthValue) > 0
                 ? Number(lengthValue) : null,
             hair_thickness: treatment && thicknessValue
                 ? Number(thicknessValue) : null
         };
     });
-
-    if (services.some(item =>
-        ["keratin", "cold"].includes(item.service_code) &&
-        !item.hair_length
-    )) {
-        status.textContent = "Укажи длину волос для выбранной процедуры.";
-        return;
-    }
 
     status.textContent = "Отправляем заявку мастеру…";
 
@@ -619,6 +710,10 @@ async function sendBooking() {
 
         selectedBookingSlot = null;
         document.getElementById("bookingSlots").innerHTML = "";
+
+        document.querySelectorAll(
+            '#bookingServices input[type="checkbox"]'
+        ).forEach(item => item.checked = false);
 
     } catch (error) {
         status.textContent = error.message;
