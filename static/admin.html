@@ -127,6 +127,9 @@ th{color:var(--muted);font-weight:600}
    <div class="notice">Укажи фактически полученную сумму. Скидка записывается отдельно.</div>
   <div class="card" style="margin-top:14px">
   <h3>ANDREEVA COINS</h3>
+  <div class="notice" id="clientBonusBalance">
+  Баланс клиента: загружается…
+</div>
   <label>Сколько коинов списать</label>
   <input
     id="redeemCoinsAmount"
@@ -549,6 +552,8 @@ document.getElementById("redeemCoinsResult").textContent="";
   const response=await api("/api/admin/appointments/get","POST",{appointment_id:currentAppointmentId});
   const a=response.appointment||response;
   currentAppointment=a;
+  document.getElementById("clientBonusBalance").textContent =
+  "Доступно коинов: " + Number(a.bonus_balance || 0);
   renderAppointmentDetails(a);
   const amount=fieldValue(a,["actual_amount"],"");
   const discount=fieldValue(a,["discount_amount"],"");
