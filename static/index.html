@@ -472,6 +472,9 @@ let currentCode="";
 let spinning=false;
 let rotation=0;
 let selectedBookingSlot=null;
+let selectedBookingDate=null;
+let calendarMonthDate=null;
+let availableBookingDates=new Set();
 let wheelSectors=[];
 let wheelEnabled=true;
 let appSettings={};
@@ -728,46 +731,227 @@ function openBooking(){
 function closeBooking(){
  document.getElementById("bookingSection").style.display="none";
 }
-async function loadBookingSlots(){
- const date=document.getElementById("bookingDate").value;
+
+function getMoscowToday(){
+ const parts=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Europe/Moscow",
+  year:"numeric",month:"2-digit",day:"2-digit"
+ }).formatToParts(new Date());
+
+ const values={};
+ parts.forEach(part=>values[part.type]=part.value);
+ return `${values.year}-${values.month}-${values.day}`;
+}
+
+function dateKey(year,month,day){
+ return `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+
+function formatMonth(date){
+ return date.toLocaleDateString("ru-RU",{
+  month:"long",year:"numeric"
+ });
+}
+
+async function loadCalendarDates(){
+ const year=calendarMonthDate.getFullYear();
+ const month=calendarMonthDate.getMonth();
+
+ const startDate=dateKey(year,month,1);
+ const endDate=dateKey(year,month,
+  new Date(year,month+1,0).getDate()
+ );
+
+ const daysArea=document.getElementById("calendarDays");
+ const monthTitle=document.getElementById("calendarMonth");
+
+ monthTitle.textContent=formatMonth(calendarMonthDate);
+ daysArea.innerHTML="Загрузка…";
+
+ try{
+  const response=await fetch(
+   `/api/booking/dates?start_date=${startDate}&end_date=${endDate}`
+  );
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.detail||"Не удалось загрузить даты");
+  }
+
+  availableBookingDates=new Set(data.dates||[]);
+  renderBookingCalendar();
+ }catch(error){
+  console.error("Calendar:",error);
+  daysArea.textContent="Не удалось загрузить календарь. Попробуй обновить страницу.";
+ }
+}
+
+function renderBookingCalendar(){
+ const area=document.getElementById("calendarDays");
+ const title=document.getElementById("calendarMonth");
+
+ const year=calendarMonthDate.getFullYear();
+ const month=calendarMonthDate.getMonth();
+ const firstDay=new Date(year,month,1).getDay();
+ const offset=(firstDay+6)%7;
+ const daysInMonth=new Date(year,month+1,0).getDate();
+ const today=getMoscowToday();
+
+ title.textContent=formatMonth(calendarMonthDate);
+ area.innerHTML="";
+
+ for(let i=0;i<offset;i++){
+  const empty=document.createElement("span");
+  empty.className="calendar-day empty";
+  area.appendChild(empty);
+ }
+
+ for(let day=1;day<=daysInMonth;day++){
+  const key=dateKey(year,month,day);
+  const button=document.createElement("button");
+
+  button.type="button";
+  button.className="calendar-day";
+  button.textContent=day;
+
+  const available=availableBookingDates.has(key);
+  const isPast=key<today;
+
+  if(available&&!isPast){
+   button.classList.add("available");
+   button.title="Есть свободное время";
+  }else{
+   button.disabled=true;
+  }
+
+  if(selectedBookingDate===key){
+   button.classList.add("selected");
+  }
+
+  button.onclick=()=>{
+   if(!available||isPast)return;
+
+   selectedBookingDate=key;
+   renderBookingCalendar();
+   loadBookingSlots(key);
+  };
+
+  area.appendChild(button);
+ }
+
+ document.getElementById("calendarPrev").disabled=
+  year===Number(today.slice(0,4))&&
+  month===Number(today.slice(5,7))-1;
+
+ document.getElementById("calendarNext").disabled=
+  year===Number(today.slice(0,4))&&
+  month===Number(today.slice(5,7))-1+1;
+}
+
+function changeCalendarMonth(direction){
+ const today=getMoscowToday();
+ const currentMonth=new Date(
+  Number(today.slice(0,4)),
+  Number(today.slice(5,7))-1,
+  1
+ );
+
+ const nextMonth=new Date(
+  calendarMonthDate.getFullYear(),
+  calendarMonthDate.getMonth()+direction,
+  1
+ );
+
+ if(nextMonth<currentMonth)return;
+
+ calendarMonthDate=nextMonth;
+ loadCalendarDates();
+}
+
+function initBookingCalendar(){
+ const today=getMoscowToday();
+
+ calendarMonthDate=new Date(
+  Number(today.slice(0,4)),
+  Number(today.slice(5,7))-1,
+  1
+ );
+
+ document.getElementById("calendarPrev").onclick=()=>{
+  changeCalendarMonth(-1);
+ };
+
+ document.getElementById("calendarNext").onclick=()=>{
+  changeCalendarMonth(1);
+ };
+
+ loadCalendarDates();
+}
+
+
+async function loadBookingSlots(date){
  const area=document.getElementById("bookingSlots");
  const status=document.getElementById("bookingStatus");
+
  selectedBookingSlot=null;
  area.innerHTML="";
  status.textContent="";
+
  if(!date)return;
+
  area.textContent="Загружаем свободное время…";
+
  try{
-  const response=await fetch("/api/booking/slots/"+encodeURIComponent(date));
+  const response=await fetch(
+   "/api/booking/slots/"+encodeURIComponent(date)
+  );
+
   const data=await response.json();
-  if(!response.ok)throw new Error(data.detail||"Ошибка загрузки");
+
+  if(!response.ok){
+   throw new Error(data.detail||"Ошибка загрузки");
+  }
+
   area.innerHTML="";
+
   if(!data.slots||!data.slots.length){
    area.textContent="На эту дату свободных окон пока нет. Попробуй выбрать другой день 💜";
    return;
   }
+
   data.slots.forEach(slot=>{
    const button=document.createElement("button");
+
    const time=new Date(slot.starts_at).toLocaleTimeString("ru-RU",{
-    timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"
+    timeZone:"Europe/Moscow",
+    hour:"2-digit",
+    minute:"2-digit"
    });
+
    button.textContent=time+" · "+slot.duration_hours+" ч.";
+
    button.onclick=()=>{
     selectedBookingSlot=slot.id;
+
     area.querySelectorAll("button").forEach(item=>{
      item.style.opacity=".55";
      item.style.boxShadow="none";
     });
+
     button.style.opacity="1";
     button.style.boxShadow="0 0 16px #f0d5ff";
+
     status.textContent="Выбрано время: "+time+" 💜";
    };
+
    area.appendChild(button);
   });
+
  }catch(error){
   area.textContent=error.message||"Не удалось загрузить свободное время.";
  }
 }
+
 async function sendBooking(){
  const status=document.getElementById("bookingStatus");
  if(!tg||!tg.initData){
@@ -818,12 +1002,12 @@ async function sendBooking(){
   button.disabled=false;
  }
 }
+
 document.addEventListener("DOMContentLoaded",()=>{
- const today=new Date();
- const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
- document.getElementById("bookingDate").min=localDate;
  loadWheelConfig();
+ initBookingCalendar();
 });
+
 </script>
 </body>
 </html>
