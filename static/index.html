@@ -350,9 +350,23 @@ a{color:#f2d69e}
    <option value="12">12 см</option>
    <option value="13">Более 12 см</option>
   </select>
-  <label>Дата записи</label>
-  <input id="bookingDate" type="date" onchange="loadBookingSlots()">
-  <div id="bookingSlots"></div>
+ 
+<label>Выбери день записи</label>
+<div id="bookingCalendar" class="booking-calendar">
+ <div class="calendar-header">
+  <button type="button" id="calendarPrev">‹</button>
+  <div id="calendarMonth">Загрузка...</div>
+  <button type="button" id="calendarNext">›</button>
+ </div>
+ <div class="calendar-weekdays">
+  <span>Пн</span><span>Вт</span><span>Ср</span>
+  <span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+ </div>
+ <div id="calendarDays" class="calendar-days"></div>
+</div>
+<label>Свободное время</label>
+<div id="bookingSlots"></div>
+
   <button id="sendBookingButton" onclick="sendBooking()">Отправить заявку мастеру</button>
   <div id="bookingStatus"></div>
  </div>
