@@ -63,6 +63,7 @@ DEFAULT_APP_SETTINGS = {
     "wheel_enabled": True,
     "wheel_background": "#171020",
     "app_background": "#100D16",
+    "wheel_text_color": "#17131B",
 }
 
 
@@ -372,6 +373,7 @@ class AdminSettingsSaveRequest(BaseModel):
     wheel_enabled: bool | None = None
     wheel_background: str | None = None
     app_background: str | None = None
+    wheel_text_color: str | None = None
 
 
 def require_admin(init_data):
@@ -641,6 +643,7 @@ def wheel_public_config():
         "wheel_enabled": bool(settings["wheel_enabled"]),
         "wheel_background": settings["wheel_background"],
         "app_background": settings["app_background"],
+        "wheel_text_color": settings["wheel_text_color"],
         "sectors": [
             {
                 "sector_index": row[0],
@@ -873,6 +876,14 @@ async def admin_settings_save(request: AdminSettingsSaveRequest):
                 detail="Цвет фона приложения должен быть в формате #RRGGBB",
             )
         updates["app_background"] = request.app_background
+
+    if request.wheel_text_color is not None:
+        if not valid_hex_color(request.wheel_text_color):
+            raise HTTPException(
+                status_code=400,
+                detail="Цвет текста колеса должен быть в формате #RRGGBB",
+            )
+        updates["wheel_text_color"] = request.wheel_text_color
 
     if not updates:
         raise HTTPException(
