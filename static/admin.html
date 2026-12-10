@@ -125,6 +125,28 @@ th{color:var(--muted);font-weight:600}
    <label>Заметка администратора</label>
    <textarea id="paymentNotes" rows="3" placeholder="Комментарий к визиту или оплате"></textarea>
    <div class="notice">Укажи фактически полученную сумму. Скидка записывается отдельно.</div>
+  <div class="card" style="margin-top:14px">
+  <h3>ANDREEVA COINS</h3>
+  <label>Сколько коинов списать</label>
+  <input
+    id="redeemCoinsAmount"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Например, 500"
+  >
+  <div class="notice">
+    1 коин = 1 ₽. Списание выполняется вручную и не меняет фактическую оплату или скидку.
+  </div>
+  <button
+    type="button"
+    class="secondary"
+    onclick="redeemAppointmentCoins()"
+  >
+    Списать коины
+  </button>
+  <div id="redeemCoinsResult" class="smalltext"></div>
+</div>
    <div class="modal-actions">
     <button id="savePaymentButton" onclick="saveAppointmentPayment()">Сохранить оплату</button>
     <button class="secondary" onclick="closeAppointment()">Закрыть</button>
@@ -521,6 +543,8 @@ async function openAppointment(id){
  document.getElementById("paymentAmount").value="";
  document.getElementById("paymentDiscount").value="";
  document.getElementById("paymentNotes").value="";
+document.getElementById("redeemCoinsAmount").value="";
+document.getElementById("redeemCoinsResult").textContent="";
  try{
   const response=await api("/api/admin/appointments/get","POST",{appointment_id:currentAppointmentId});
   const a=response.appointment||response;
@@ -589,6 +613,56 @@ async function saveAppointmentPayment(){
  }catch(e){toast(e.message)}
  finally{button.disabled=false;button.textContent="Сохранить оплату"}
 }
+
+async function redeemAppointmentCoins(){
+ if(!currentAppointmentId)return toast("Не выбрана запись");
+
+ const input=document.getElementById("redeemCoinsAmount");
+ const resultBox=document.getElementById("redeemCoinsResult");
+ const amountRaw=input.value;
+ const amount=Number(amountRaw);
+
+ if(amountRaw==="")return toast("Укажи количество коинов");
+ if(!Number.isInteger(amount)||amount<=0){
+  return toast("Количество коинов должно быть целым числом больше 0");
+ }
+
+ const button=document.querySelector(
+  'button[onclick="redeemAppointmentCoins()"]'
+ );
+
+ button.disabled=true;
+ button.textContent="Списываем…";
+
+ try{
+  const response=await api(
+   "/api/admin/appointments/redeem-bonuses",
+   "POST",
+   {
+    appointment_id:currentAppointmentId,
+    bonus_amount:amount
+   }
+  );
+
+  await openAppointment(currentAppointmentId);
+
+  resultBox.textContent=
+   `Списано ${amount} коинов. Остаток: ${response.bonus_balance ?? "обновлён"}.`;
+
+  toast("Коины успешно списаны");
+
+  await loadCalendar();
+  await loadStats();
+
+ }catch(e){
+  resultBox.textContent=e.message;
+  toast(e.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="Списать коины";
+ }
+}
+
 
 // РЕДАКТОР УСЛУГ И ЦЕН
 let services=[];
