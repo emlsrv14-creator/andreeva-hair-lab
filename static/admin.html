@@ -17,12 +17,13 @@ h1{text-align:center;font-size:22px;letter-spacing:1px}
 .stat-number{display:block;font-size:25px;color:#f5d28e;font-weight:bold;margin-bottom:7px}
 .stat-label{color:#c4b18d;font-size:12px}
 .section-title{margin-top:25px;font-size:18px}
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 button{display:block;width:100%;margin:10px 0;padding:13px;border:0;border-radius:22px;background:linear-gradient(135deg,#e9cc8f,#a77b38);color:#21170b;font-size:14px;font-weight:bold}
 button:disabled{opacity:.5}
 button.secondary{background:#493824;color:#f5dfad;border:1px solid #9d7a45}
 button.danger{background:#5b2925;color:#ffe1d8;border:1px solid #a85e50}
-input,select{width:100%;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #9d7a45;background:#17120e;color:#f5dfad}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #9d7a45;background:#17120e;color:#f5dfad}
+textarea{min-height:130px;resize:vertical;font-family:monospace;font-size:12px}
 label{font-size:13px;color:#d2b77f}
 .muted{color:#c4b18d;font-size:13px;line-height:1.6;margin-top:6px}
 .name{font-size:16px;font-weight:bold}
@@ -37,7 +38,6 @@ label{font-size:13px;color:#d2b77f}
 .calendar-head strong{min-width:130px;text-align:center}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .day{min-height:43px;padding:7px 2px;border-radius:8px;background:#17120e;border:1px solid #59452e;color:#f5dfad;text-align:center;font-size:13px}
-.day.muted-day{opacity:.3}
 .day.selected{border:2px solid #f5d28e;background:#59452e}
 .day.has-slots{box-shadow:inset 0 -3px #8ed6a0}
 .day.has-pending{box-shadow:inset 0 -3px #e8c85e}
@@ -57,6 +57,14 @@ label{font-size:13px;color:#d2b77f}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .actions button{margin:5px 0}
 .small{font-size:12px}
+.prize-row{border:1px solid #80613a;border-radius:12px;padding:12px;margin:10px 0;background:#211a13}
+.prize-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prize-grid label{display:block}
+.inline-check{display:flex;align-items:center;gap:9px;margin:8px 0}
+.inline-check input{width:auto;margin:0}
+hr{border:0;border-top:1px solid #59452e;margin:18px 0}
+details summary{cursor:pointer;color:#f5d28e;font-weight:bold}
+@media(min-width:700px){body{max-width:760px;margin:auto}.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -109,6 +117,38 @@ label{font-size:13px;color:#d2b77f}
 <h2 class="section-title">Записи на выбранную дату</h2>
 <div id="appointments"></div>
 
+<h2 class="section-title">Управление услугами и ценами</h2>
+<div class="panel">
+  <div class="muted">Изменения каталога сохраняются в базе данных и не сбрасываются при перезапуске приложения.</div>
+  <button class="secondary" onclick="loadServices()">Загрузить услуги</button>
+  <div id="servicesList"></div>
+  <hr>
+  <h3>Добавить или изменить услугу</h3>
+  <label>Код услуги</label>
+  <input id="serviceCode" placeholder="Например: keratin">
+  <label>Название услуги</label>
+  <input id="serviceName" placeholder="Название">
+  <label>Описание</label>
+  <input id="serviceDescription" placeholder="Описание услуги">
+  <label>Тип расчёта</label>
+  <select id="servicePricingType">
+    <option value="hair">По длине и густоте волос</option>
+    <option value="fixed">Фиксированный диапазон</option>
+  </select>
+  <label>Настройки цены в формате JSON</label>
+  <textarea id="servicePricing" spellcheck="false" placeholder='{"tiers":[...],"surcharges":[...]}'></textarea>
+  <div class="muted">Для существующей услуги нажми «Редактировать»: её настройки появятся в полях выше. Для новой услуги укажи уникальный код.</div>
+  <button onclick="saveService()">Сохранить услугу</button>
+</div>
+
+<h2 class="section-title">Колесо удачи — 12 секторов</h2>
+<div class="panel">
+  <div class="muted">Настрой название приза, кодовое слово, вес вероятности и максимальное количество выигрышей. Нулевой вес или выключенный сектор исключает приз из розыгрыша.</div>
+  <button class="secondary" onclick="loadWheel()">Загрузить настройки колеса</button>
+  <div id="wheelList"></div>
+  <button onclick="saveWheel()">Сохранить все 12 секторов</button>
+</div>
+
 <h2 class="section-title">Статистика по призам</h2>
 <div id="prizeStats"></div>
 
@@ -121,10 +161,13 @@ label{font-size:13px;color:#d2b77f}
 const tg = window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
+const $ = id => document.getElementById(id);
 let currentMonth = new Date();
 currentMonth.setDate(1);
 let selectedDate = new Date();
-let monthData = {};
+let monthItems = [];
+let wheelPrizes = [];
+let servicesCache = [];
 
 function dateString(d){
   const y=d.getFullYear();
@@ -142,8 +185,9 @@ async function apiRequest(path,payload={}){
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({init_data:tg.initData,...payload})
   });
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.detail||"Ошибка запроса");
+  let data={};
+  try{data=await response.json();}catch(e){}
+  if(!response.ok) throw new Error(data.detail||data.message||"Ошибка запроса: "+response.status);
   return data;
 }
 
@@ -155,16 +199,24 @@ function addText(parent,tag,className,value){
   return el;
 }
 
+function formatDateTime(value){
+  if(!value)return "не указана";
+  const d=new Date(value);
+  return isNaN(d.getTime())?String(value):d.toLocaleString("ru-RU");
+}
+
 async function loadStats(){
   const data=await apiRequest("/api/admin/stats");
-  total.textContent=data.total_participants;
-  winners.textContent=data.winners;
-  unused.textContent=data.unused_coupons;
-  used.textContent=data.used_coupons;
-  const container=document.getElementById("prizeStats");
+  $("total").textContent=data.total_participants??0;
+  $("winners").textContent=data.winners??0;
+  $("unused").textContent=data.unused_coupons??0;
+  $("used").textContent=data.used_coupons??0;
+
+  const container=$("prizeStats");
   container.replaceChildren();
-  if(!data.prizes.length){addText(container,"div","empty","Пока нет выданных призов.");return;}
-  data.prizes.forEach(item=>{
+  const prizes=data.prizes||[];
+  if(!prizes.length){addText(container,"div","empty","Пока нет выданных призов.");return;}
+  prizes.forEach(item=>{
     const card=document.createElement("div");
     card.className="card";
     addText(card,"div","name",item.name);
@@ -175,10 +227,11 @@ async function loadStats(){
 
 async function loadParticipants(){
   const data=await apiRequest("/api/admin/participants");
-  const container=document.getElementById("list");
+  const container=$("list");
   container.replaceChildren();
-  if(!data.participants.length){addText(container,"div","empty","Пока нет участниц с выданными призами.");return;}
-  data.participants.forEach(p=>{
+  const participants=data.participants||[];
+  if(!participants.length){addText(container,"div","empty","Пока нет участниц с выданными призами.");return;}
+  participants.forEach(p=>{
     const card=document.createElement("div");
     card.className="card";
     addText(card,"div","name",p.name||"Без имени");
@@ -186,7 +239,7 @@ async function loadParticipants(){
     addText(card,"div","muted","ID: "+p.telegram_id);
     addText(card,"div","prize","Приз: "+(p.prize||"—"));
     addText(card,"div","","Кодовое слово: "+(p.code||"—"));
-    addText(card,"div","muted","Дата: "+(p.created_at?new Date(p.created_at).toLocaleString("ru-RU"):"не указана"));
+    addText(card,"div","muted","Дата: "+formatDateTime(p.created_at));
     const status=addText(card,"div",p.coupon_used?"used":"unused",p.coupon_used?"✓ Купон использован":"Купон ещё не использован");
     const btn=document.createElement("button");
     btn.textContent=p.coupon_used?"Уже использован":"Отметить использованным";
@@ -214,16 +267,53 @@ function changeMonth(delta){
   loadCalendar();
 }
 
+function extractCalendarItems(data){
+  if(Array.isArray(data))return data;
+  if(Array.isArray(data.items))return data.items;
+  if(Array.isArray(data.slots))return data.slots;
+  if(Array.isArray(data.appointments))return data.appointments;
+  if(Array.isArray(data.days)){
+    return data.days.flatMap(day=>day.items||day.slots||[]);
+  }
+  if(data.days&&typeof data.days==="object"){
+    return Object.values(data.days).flatMap(day=>Array.isArray(day)?day:(day.items||day.slots||[]));
+  }
+  return [];
+}
+
+function itemDate(item){
+  const raw=item.starts_at||item.start_at||item.date||item.datetime||"";
+  if(!raw)return "";
+  return String(raw).slice(0,10);
+}
+
+async function fetchMonthCalendar(year,month){
+  return await apiRequest("/api/admin/calendar",{year,month:month+1});
+}
+
 async function loadCalendar(){
   const y=currentMonth.getFullYear(),m=currentMonth.getMonth();
-  monthLabel.textContent=currentMonth.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
-  const first=new Date(y,m,1);
-  const offset=(first.getDay()+6)%7;
-  const days=new Date(y,m+1,0).getDate();
-  const container=document.getElementById("calendar");
+  $("monthLabel").textContent=currentMonth.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+  const container=$("calendar");
   container.replaceChildren();
   ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(x=>addText(container,"div","muted",x));
-  monthData={};
+
+  let data;
+  try{
+    data=await fetchMonthCalendar(y,m);
+    monthItems=extractCalendarItems(data);
+  }catch(e){
+    monthItems=[];
+    $("selectedDateLabel").textContent="Не удалось загрузить календарь: "+e.message;
+  }
+
+  const offset=(new Date(y,m,1).getDay()+6)%7;
+  for(let i=0;i<offset;i++){
+    const blank=document.createElement("div");
+    container.appendChild(blank);
+  }
+
+  const days=new Date(y,m+1,0).getDate();
   for(let d=1;d<=days;d++){
     const date=new Date(y,m,d);
     const key=dateString(date);
@@ -234,30 +324,38 @@ async function loadCalendar(){
     cell.style.width="100%";
     cell.style.padding="8px 0";
     if(key===dateString(selectedDate))cell.classList.add("selected");
-    cell.onclick=()=>{selectedDate=date;slotDate.value=key;loadCalendar();loadAppointments();};
+
+    const dayItems=monthItems.filter(item=>itemDate(item)===key);
+    const statuses=dayItems.map(x=>x.status||"available");
+    if(statuses.includes("pending"))cell.classList.add("has-pending");
+    else if(statuses.includes("confirmed"))cell.classList.add("has-confirmed");
+    else if(statuses.includes("attended"))cell.classList.add("has-visited");
+    else if(statuses.includes("no_show"))cell.classList.add("has-noshow");
+    else if(dayItems.length)cell.classList.add("has-slots");
+
+    cell.onclick=()=>{
+      selectedDate=date;
+      $("slotDate").value=key;
+      loadCalendar();
+      loadAppointments();
+    };
     container.appendChild(cell);
-    try{
-      const data=await fetch("/api/admin/calendar/"+key,{
-        headers:{"X-Telegram-Init-Data":tg?.initData||""}
-      }).then(r=>r.ok?r.json():null);
-      if(data){monthData[key]=data;const statuses=(data.items||[]).map(x=>x.status);
-        if(statuses.includes("pending"))cell.classList.add("has-pending");
-        else if(statuses.includes("confirmed"))cell.classList.add("has-confirmed");
-        else if(statuses.includes("attended"))cell.classList.add("has-visited");
-        else if(statuses.includes("no_show"))cell.classList.add("has-noshow");
-        else if((data.items||[]).length)cell.classList.add("has-slots");
-      }
-    }catch(e){}
   }
-  selectedDateLabel.textContent="Выбрана дата: "+selectedDate.toLocaleDateString("ru-RU");
-  loadAppointments();
+
+  $("selectedDateLabel").textContent="Выбрана дата: "+selectedDate.toLocaleDateString("ru-RU");
+  await loadAppointments();
 }
 
 async function createSlot(){
-  const date=slotDate.value,time=slotTime.value,duration=Number(slotDuration.value);
+  const date=$("slotDate").value;
+  const time=$("slotTime").value;
+  const duration=Number($("slotDuration").value);
   if(!date||!time){alert("Укажи дату и время.");return;}
   try{
-    await apiRequest("/api/admin/slots/create",{starts_at:date+"T"+time+":00",duration_hours:duration});
+    await apiRequest("/api/admin/slots",{
+      starts_at:date+"T"+time+":00",
+      duration_hours:duration
+    });
     alert("Свободное время добавлено 💛");
     selectedDate=new Date(date+"T12:00:00");
     currentMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);
@@ -266,30 +364,42 @@ async function createSlot(){
 }
 
 async function loadAppointments(){
-  const container=document.getElementById("appointments");
+  const container=$("appointments");
   container.replaceChildren();
   const key=dateString(selectedDate);
   try{
-    const data=await apiRequest("/api/admin/calendar/"+key);
-    const items=data.items||[];
-    if(!items.length){addText(container,"div","empty","На эту дату пока нет окон и записей.");return;}
+    const data=await fetchMonthCalendar(currentMonth.getFullYear(),currentMonth.getMonth());
+    const items=extractCalendarItems(data).filter(item=>itemDate(item)===key);
+    if(!items.length){
+      addText(container,"div","empty","На эту дату пока нет окон и записей.");
+      return;
+    }
     items.forEach(item=>{
       const card=document.createElement("div");
       card.className="slot";
-      addText(card,"div","name",item.time||item.starts_at||"Время не указано");
-      addText(card,"div","muted","Продолжительность: "+(item.duration_hours||"—")+" ч.");
+      const start=item.starts_at||item.start_at||item.time||"Время не указано";
+      addText(card,"div","name",String(start).includes("T")?formatDateTime(start):start);
+      addText(card,"div","muted","Продолжительность: "+(item.duration_hours||item.duration||"—")+" ч.");
       if(item.client_name)addText(card,"div","muted","Клиент: "+item.client_name+(item.username?" · @"+item.username:""));
-      if(item.services)addText(card,"div","muted","Услуги: "+item.services);
-      if(item.estimated_min!==undefined)addText(card,"div","muted","Оценка: "+(item.estimated_min??"уточнит мастер")+" – "+(item.estimated_max??"уточнит мастер")+" ₽");
+      if(item.services)addText(card,"div","muted","Услуги: "+(Array.isArray(item.services)?item.services.join(", "):item.services));
+      if(item.estimated_min!==undefined){
+        addText(card,"div","muted","Оценка: "+(item.estimated_min??"уточнит мастер")+" – "+(item.estimated_max??"уточнит мастер")+" ₽");
+      }
       addText(card,"div","status status-"+(item.status||""),"Статус: "+statusName(item.status));
-      if(item.appointment_id){
+      const appointmentId=item.appointment_id||item.id;
+      if(appointmentId&&item.status&&item.status!=="available"){
         const actions=document.createElement("div");
         actions.className="actions";
-        [["Подтвердить","confirm"],["Отклонить","reject"],["Визит состоялся","attended"],["Неявка","no_show"]].forEach(([label,action])=>{
+        [
+          ["Подтвердить","confirmed"],
+          ["Отклонить","cancelled"],
+          ["Визит состоялся","attended"],
+          ["Неявка","no_show"]
+        ].forEach(([label,status])=>{
           const btn=document.createElement("button");
-          btn.className=action==="reject"?"danger":"secondary";
+          btn.className=status==="cancelled"?"danger":"secondary";
           btn.textContent=label;
-          btn.onclick=()=>appointmentAction(item.appointment_id,action);
+          btn.onclick=()=>appointmentAction(appointmentId,status);
           actions.appendChild(btn);
         });
         card.appendChild(actions);
@@ -300,28 +410,214 @@ async function loadAppointments(){
 }
 
 function statusName(s){
-  return ({available:"Свободно",pending:"Ожидает подтверждения",confirmed:"Подтверждено",attended:"Визит состоялся",no_show:"Неявка",cancelled:"Отменено",expired:"Истекло"})[s]||s||"—";
+  return ({
+    available:"Свободно",
+    pending:"Ожидает подтверждения",
+    confirmed:"Подтверждено",
+    attended:"Визит состоялся",
+    no_show:"Неявка",
+    cancelled:"Отменено",
+    expired:"Истекло"
+  })[s]||s||"—";
 }
 
-async function appointmentAction(id,action){
-  if(!confirm("Выполнить действие: "+statusName(action)+"?"))return;
+async function appointmentAction(id,status){
+  if(!confirm("Изменить статус записи на «"+statusName(status)+"»?"))return;
   try{
-    await apiRequest("/api/admin/appointments/action",{appointment_id:id,action});
+    await apiRequest("/api/admin/appointments/status",{
+      appointment_id:id,
+      status:status
+    });
     await loadCalendar();
   }catch(e){alert(e.message);}
 }
 
-async function loadAll(){
-  loading.textContent="Обновляем данные…";
-  error.textContent="";
+/* УСЛУГИ */
+
+async function loadServices(){
+  const container=$("servicesList");
+  container.replaceChildren();
   try{
-    await Promise.all([loadStats(),loadParticipants()]);
-    await loadCalendar();
-    loading.textContent="Данные обновлены 💛";
-  }catch(e){loading.textContent="";error.textContent=e.message;}
+    const data=await apiRequest("/api/admin/services/list");
+    servicesCache=data.services||[];
+    if(!servicesCache.length){
+      addText(container,"div","empty","Услуги пока не найдены.");
+      return;
+    }
+    servicesCache.forEach(service=>{
+      const card=document.createElement("div");
+      card.className="card";
+      addText(card,"div","name",service.name);
+      addText(card,"div","muted","Код: "+service.code);
+      addText(card,"div","muted","Тип цены: "+(service.pricing_type||"—"));
+      addText(card,"div","muted",service.description||"Без описания");
+      addText(card,"div",service.is_active?"used":"unused",service.is_active?"Услуга активна":"Услуга выключена");
+
+      const edit=document.createElement("button");
+      edit.className="secondary";
+      edit.textContent="Редактировать";
+      edit.onclick=()=>{
+        $("serviceCode").value=service.code||"";
+        $("serviceName").value=service.name||"";
+        $("serviceDescription").value=service.description||"";
+        $("servicePricingType").value=service.pricing_type||"fixed";
+        $("servicePricing").value=JSON.stringify(service.pricing||{},null,2);
+        window.scrollTo({top:$("serviceCode").getBoundingClientRect().top+window.scrollY-20,behavior:"smooth"});
+      };
+      card.appendChild(edit);
+
+      const toggle=document.createElement("button");
+      toggle.className=service.is_active?"danger":"secondary";
+      toggle.textContent=service.is_active?"Отключить услугу":"Включить услугу";
+      toggle.onclick=()=>toggleService(service.code,!service.is_active);
+      card.appendChild(toggle);
+      container.appendChild(card);
+    });
+  }catch(e){addText(container,"div","empty","Не удалось загрузить услуги: "+e.message);}
 }
 
-slotDate.value=dateString(selectedDate);
+async function saveService(){
+  const code=$("serviceCode").value.trim();
+  const name=$("serviceName").value.trim();
+  const description=$("serviceDescription").value.trim();
+  const pricing_type=$("servicePricingType").value;
+  let pricing;
+  if(!code||!name){alert("Заполни код и название услуги.");return;}
+  try{pricing=JSON.parse($("servicePricing").value);}
+  catch(e){alert("Проверь JSON в настройках цены.");return;}
+
+  try{
+    await apiRequest("/api/admin/services/save",{
+      code,name,description,pricing_type,pricing,
+      sort_order:0,is_active:true
+    });
+    alert("Услуга сохранена 💛");
+    await loadServices();
+  }catch(e){alert(e.message);}
+}
+
+async function toggleService(code,is_active){
+  try{
+    await apiRequest("/api/admin/services/toggle",{code,is_active});
+    await loadServices();
+  }catch(e){alert(e.message);}
+}
+
+/* КОЛЕСО УДАЧИ */
+
+async function loadWheel(){
+  const container=$("wheelList");
+  container.replaceChildren();
+  try{
+    const data=await apiRequest("/api/admin/wheel/list");
+    wheelPrizes=data.prizes||[];
+    wheelPrizes.sort((a,b)=>(a.sector_index??0)-(b.sector_index??0));
+
+    if(!wheelPrizes.length){
+      addText(container,"div","empty","Сервер не вернул настройки секторов.");
+      return;
+    }
+
+    wheelPrizes.forEach((prize,index)=>{
+      const row=document.createElement("div");
+      row.className="prize-row";
+      addText(row,"div","name","Сектор "+(Number(prize.sector_index)+1));
+
+      const grid=document.createElement("div");
+      grid.className="prize-grid";
+
+      function field(labelText,value,type,property){
+        const wrap=document.createElement("div");
+        const label=document.createElement("label");
+        label.textContent=labelText;
+        const input=document.createElement("input");
+        input.type=type||"text";
+        input.value=value??"";
+        input.addEventListener("input",()=>{
+          prize[property]=type==="number"?Number(input.value):input.value;
+        });
+        wrap.append(label,input);
+        grid.appendChild(wrap);
+      }
+
+      field("Название приза",prize.name,"text","name");
+      field("Кодовое слово",prize.code,"text","code");
+      field("Вес вероятности",prize.weight,"number","weight");
+      field("Максимум выигрышей",prize.max_wins,"number","max_wins");
+      field("Цвет сектора",prize.color||"#b58a4a","text","color");
+
+      const probability=prize.probability_percent;
+      addText(row,"div","muted","Текущая вероятность: "+(probability!==undefined?probability+"%":"будет рассчитана сервером"));
+
+      const activeLabel=document.createElement("label");
+      activeLabel.className="inline-check";
+      const active=document.createElement("input");
+      active.type="checkbox";
+      active.checked=!!prize.is_active;
+      active.addEventListener("change",()=>{prize.is_active=active.checked;});
+      activeLabel.append(active,document.createTextNode("Сектор участвует в розыгрыше"));
+      row.append(grid,activeLabel);
+      container.appendChild(row);
+    });
+  }catch(e){
+    addText(container,"div","empty","Не удалось загрузить колесо: "+e.message);
+  }
+}
+
+async function saveWheel(){
+  if(wheelPrizes.length!==12){
+    alert("Для сохранения должны быть загружены все 12 секторов.");
+    return;
+  }
+  const prizes=wheelPrizes.map((p,index)=>({
+    sector_index:Number(p.sector_index??index),
+    name:String(p.name||"").trim(),
+    code:String(p.code||"").trim(),
+    weight:Number(p.weight||0),
+    max_wins:Number(p.max_wins||0),
+    color:String(p.color||"#b58a4a"),
+    is_active:!!p.is_active
+  }));
+
+  if(prizes.some(p=>!p.name||!p.code)){
+    alert("У каждого сектора должны быть заполнены название и кодовое слово.");
+    return;
+  }
+  if(prizes.some(p=>p.weight<0||p.max_wins<0)){
+    alert("Вес и лимит выигрышей не могут быть отрицательными.");
+    return;
+  }
+  if(new Set(prizes.map(p=>p.sector_index)).size!==12){
+    alert("Номера секторов должны быть уникальными.");
+    return;
+  }
+
+  try{
+    await apiRequest("/api/admin/wheel/save",{prizes});
+    alert("Настройки колеса сохранены 💛");
+    await loadWheel();
+  }catch(e){alert("Не удалось сохранить колесо: "+e.message);}
+}
+
+async function loadAll(){
+  $("loading").textContent="Обновляем данные…";
+  $("error").textContent="";
+  try{
+    await Promise.all([
+      loadStats(),
+      loadParticipants(),
+      loadServices(),
+      loadWheel()
+    ]);
+    await loadCalendar();
+    $("loading").textContent="Данные обновлены 💛";
+  }catch(e){
+    $("loading").textContent="";
+    $("error").textContent=e.message;
+  }
+}
+
+$("slotDate").value=dateString(selectedDate);
 loadAll();
 </script>
 </body>
