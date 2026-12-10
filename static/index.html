@@ -102,8 +102,6 @@ svg{width:100%;display:block;overflow:visible}
  filter:none;
 }
 .center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
-
-/* Стрелочка-указатель без декоративной точки */
 .pointer{
  position:absolute;z-index:4;top:-13px;left:50%;
  transform:translateX(-50%);
@@ -162,13 +160,13 @@ button:disabled{opacity:.55;cursor:default}
  background:transparent;color:#f2d6ff;border:1px solid #c99be8;box-shadow:none;
 }
 .close-modal{
- position:absolute;right:12px;top:12px;width:34px!important;height:34px;
+ position:absolute;right:12px;top:10px;width:34px!important;height:34px;
  padding:0!important;margin:0!important;border-radius:50%;
  background:#ffffff16!important;border:1px solid #d5a9f3!important;
  color:#fff!important;font-size:20px!important;box-shadow:none!important;
 }
 .return-booking{
- width:100%;margin:0 0 18px!important;padding:11px 16px;
+ width:100%;margin:30px 0 18px!important;padding:11px 48px 11px 16px;
  background:transparent!important;color:#f2d6ff!important;
  border:1px solid #c99be8!important;box-shadow:none!important;font-size:15px;
 }
@@ -458,7 +456,7 @@ function renderWheel(sectors){
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
 
-  /* Текст располагается ближе к внешней части сектора */
+  /* Подпись идёт радиально — от центра сектора к внешнему краю */
   const radius=count>9?116:130;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
@@ -473,8 +471,18 @@ function renderWheel(sectors){
   label.setAttribute("y",ty);
   label.setAttribute("fill",textColor);
 
-  /* Располагаем надписи вертикально относительно центра сектора */
-  label.setAttribute("transform",`rotate(${middle+90},${tx},${ty})`);
+  /*
+   * Поворот по радиусу вместо касательной.
+   * На левой половине колеса переворачиваем на 180°,
+   * чтобы подписи оставались читаемыми.
+   */
+  let labelAngle=middle;
+  const normalizedAngle=((labelAngle%360)+360)%360;
+  if(normalizedAngle>90&&normalizedAngle<270){
+   labelAngle+=180;
+  }
+
+  label.setAttribute("transform",`rotate(${labelAngle},${tx},${ty})`);
   label.setAttribute("text-anchor","middle");
 
   const fontSize=count>9?17:18;
