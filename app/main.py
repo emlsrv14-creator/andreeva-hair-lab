@@ -694,6 +694,32 @@ def booking_slots(booking_date: str):
             detail="Не удалось загрузить свободное время",
         )
 
+@app.get("/api/booking/dates")
+def booking_dates(start_date: str, end_date: str):
+    try:
+        selected_start = date.fromisoformat(start_date)
+        selected_end = date.fromisoformat(end_date)
+
+        if selected_end < selected_start:
+            raise HTTPException(
+                status_code=400,
+                detail="Конечная дата не может быть раньше начальной",
+            )
+
+        return {
+            "dates": get_available_dates(selected_start, selected_end)
+        }
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить доступные даты",
+        )
+
 
 @app.get("/api/booking/services")
 def booking_services():
