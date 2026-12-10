@@ -1392,6 +1392,16 @@ async def admin_create_slot(request: AdminSlotRequest):
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
     except Exception:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось создать окно",
+        )
+        return {"success": True, "slot": slot}
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
         raise HTTPException(
             status_code=500,
             detail="Не удалось создать окно",
