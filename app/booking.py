@@ -275,3 +275,60 @@ def get_available_slots(booking_date):
             }
             for row in rows
         ]
+
+
+def create_booking_slot(starts_at, duration_hours):
+    """Создаёт свободное окно записи без пересечений."""
+
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL не настроен")
+
+    if duration_hours not in (3, 4):
+        raise ValueError("Длительность должна быть 3 или 4 часа")
+
+    if starts_at.tzinfo is None or starts_at.utcoffset() is None:
+        raise ValueError("Укажите дату и время с часовым поясом")
+
+    local_start = starts_at.astimezone(ZoneInfo(TIMEZONE))
+    local_end = (starts_at + timedelta(hours=duration_hours)).astimezone(
+        ZoneInfo(TIMEZONE)
+    )
+
+    if local_start.hour < 8 or (
+        local_end.hour > 20 or
+        (local_end.hour == 20 and local_end.minute > 0)
+    ):
+        raise ValueError("Окно должно находиться в пределах 08:00–20:00")
+
+    ends_at = starts_at + timedelta(hours=duration_hours)
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        # Блокировка защищает от одновременного создания пересекающихся окон.
+        conn.execute("SELECT pg_advisory_xact_lock(4815162342)")
+
+        overlap = conn.execute("""
+            SELECT id
+            FROM booking_slots
+            WHERE is_active = TRUE
+              AND starts_at < %s
+              AND ends_at > %s
+            LIMIT 1
+        """, (ends_at, starts_at)).fetchone()
+
+        if overlap:
+            raise ValueError("Это время пересекается с другим окном")
+
+        row = conn.execute("""
+            INSERT INTO booking_slots (
+                starts_at,
+                ends_at,
+                duration_hours
+            )
+            VALUES (%s, %s, %s)
+            RETURNING id
+        """, (starts_at, ends_at, duration_hours)).fetchone()
+
+        return row[0]
