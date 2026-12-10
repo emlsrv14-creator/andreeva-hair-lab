@@ -908,13 +908,32 @@ function book(){
  const url="https://t.me/nastaybluu?text="+message;
  if(tg)tg.openTelegramLink(url);else window.location.href=url;
 }
+function setActiveNav(activeId){
+ ["navPrizes","navBooking","navCabinet"].forEach(id=>{
+  const button=document.getElementById(id);
+  if(button) button.classList.toggle("active",id===activeId);
+ });
+}
+
+function showPrizes(){
+ document.getElementById("bookingSection").style.display="none";
+ document.getElementById("overlay").style.display="none";
+ document.getElementById("homeScreen").style.display="block";
+ setActiveNav("navPrizes");
+}
+
 function openBooking(){
  document.getElementById("overlay").style.display="none";
+ document.getElementById("homeScreen").style.display="none";
  document.getElementById("bookingSection").style.display="block";
  document.getElementById("bookingBackButton").textContent=wheelEnabled?"← Назад к колесу":"← Назад";
+ setActiveNav("navBooking");
 }
+
 function closeBooking(){
  document.getElementById("bookingSection").style.display="none";
+ document.getElementById("homeScreen").style.display="block";
+ setActiveNav("navPrizes");
 }
 
 function getMoscowToday(){
