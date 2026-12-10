@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -127,11 +126,16 @@ th{color:var(--muted);font-weight:600}
     <input id="appBackground" type="color" value="#100D16">
     <label>Цвет фона колеса</label>
     <input id="wheelBackground" type="color" value="#171020">
+
+    <label>Цвет текста внутри секторов</label>
+    <input id="wheelTextColor" type="color" value="#17131B">
+    <div class="smalltext">Этот цвет применяется ко всем надписям на колесе.</div>
+
     <div class="actions"><button onclick="saveSettings()">Сохранить настройки</button></div>
   </div>
   <div class="card">
     <h3>Сектора колеса</h3>
-    <div class="notice">Отметь галочками только те сектора, которые нужно сохранить. Остальные настройки останутся без изменений.</div>
+    <div class="notice">Отметь галочками только те сектора, которые нужно сохранить. Остальные настройки останутся без изменений. Цвет каждого сектора можно менять отдельно.</div>
     <div class="actions" style="margin:0 0 12px">
       <button class="secondary small" onclick="selectAllSectors(true)">Выбрать все</button>
       <button class="secondary small" onclick="selectAllSectors(false)">Снять выбор</button>
@@ -222,6 +226,7 @@ const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
 const initData = tg?.initData || "";
+
 const api = async (url, method="POST", body={}) => {
   const response = await fetch(url,{
     method,
@@ -233,12 +238,14 @@ const api = async (url, method="POST", body={}) => {
   if(!response.ok) throw new Error(data.detail || data.error || "Ошибка запроса");
   return data;
 };
+
 function toast(message){
   const el=document.getElementById("toast");
   el.textContent=message;el.style.display="block";
   clearTimeout(window.toastTimer);
   window.toastTimer=setTimeout(()=>el.style.display="none",3000);
 }
+
 function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById("page-"+name)?.classList.add("active");
@@ -247,6 +254,7 @@ function showPage(name){
   if(name==="winners")loadParticipants();
   if(name==="services")loadServices();
 }
+
 function fmt(value){return value===null||value===undefined||value===""?"—":value}
 function rub(value){const n=Number(value);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
 function arr(data,...keys){
@@ -267,6 +275,7 @@ async function loadStats(){
     document.getElementById("statRevenue").textContent=d.revenue!==undefined?rub(d.revenue):fmt(d.revenue_total??"—");
   }catch(e){console.warn("stats",e)}
 }
+
 async function loadParticipants(){
   const target=document.getElementById("participantsTable");
   const recent=document.getElementById("recentParticipants");
@@ -294,10 +303,12 @@ async function loadParticipants(){
     recent.textContent="Не удалось загрузить список";
   }
 }
+
 async function redeemInline(code){
   document.getElementById("redeemCode").value=code;
   await redeemPrize();
 }
+
 async function redeemPrize(){
   const code=document.getElementById("redeemCode").value.trim();
   if(!code)return toast("Введи код выигрыша");
@@ -310,13 +321,17 @@ async function redeemPrize(){
 }
 
 let sectors=[];
+
 async function loadWheel(){
   try{
     const d=await api("/api/admin/wheel/list");
     sectors=arr(d,"prizes","sectors","items","data");
     renderSectors();
-  }catch(e){document.getElementById("sectors").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+  }catch(e){
+    document.getElementById("sectors").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;
+  }
 }
+
 function renderSectors(){
   const el=document.getElementById("sectors");
   if(!sectors.length){el.innerHTML='<div class="empty">Сектора не найдены</div>';return}
@@ -339,20 +354,24 @@ function renderSectors(){
     </div>`;
   }).join("");
 }
+
 function selectAllSectors(value){
   sectors.forEach((s,i)=>{
     const idx=Number(s.sector_index??i+1);
-    const el=document.getElementById("secSelected"+idx);if(el)el.checked=value;
+    const el=document.getElementById("secSelected"+idx);
+    if(el)el.checked=value;
   });
 }
+
 async function saveSelectedSectors(){
   const selected=sectors.filter((s,i)=>{
     const idx=Number(s.sector_index??i+1);
     return document.getElementById("secSelected"+idx)?.checked;
   });
   if(!selected.length)return toast("Сначала выбери хотя бы один сектор");
-  const prizes=selected.map((s,i)=>{
-    const idx=Number(s.sector_index??i+1);
+
+  const prizes=selected.map(s=>{
+    const idx=Number(s.sector_index??1);
     return {
       sector_index:idx,
       name:document.getElementById("secName"+idx).value.trim(),
@@ -363,56 +382,92 @@ async function saveSelectedSectors(){
       is_active:document.getElementById("secActive"+idx).value==="true"
     };
   });
+
   if(prizes.some(p=>!p.name||!p.code||!Number.isFinite(p.weight)||p.weight<0||!Number.isFinite(p.max_wins)||p.max_wins<0)){
     return toast("Проверь названия, коды, вес и лимиты");
   }
+
   try{
     const d=await api("/api/admin/wheel/save","POST",{prizes});
     toast(`Сохранено секторов: ${d.saved_sectors??prizes.length}`);
     await loadWheel();
   }catch(e){toast(e.message)}
 }
+
 async function loadSettings(){
   try{
     const d=await api("/api/admin/settings");
     const s=d.settings||d;
+
     document.getElementById("wheelEnabled").checked=s.wheel_enabled!==false;
-    if(/^#[0-9a-f]{6}$/i.test(s.app_background||""))document.getElementById("appBackground").value=s.app_background;
-    if(/^#[0-9a-f]{6}$/i.test(s.wheel_background||""))document.getElementById("wheelBackground").value=s.wheel_background;
+
+    if(/^#[0-9a-f]{6}$/i.test(s.app_background||""))
+      document.getElementById("appBackground").value=s.app_background;
+
+    if(/^#[0-9a-f]{6}$/i.test(s.wheel_background||""))
+      document.getElementById("wheelBackground").value=s.wheel_background;
+
+    if(/^#[0-9a-f]{6}$/i.test(s.wheel_text_color||""))
+      document.getElementById("wheelTextColor").value=s.wheel_text_color;
+
   }catch(e){console.warn("settings",e)}
 }
+
 async function saveSettings(){
   const payload={
     wheel_enabled:document.getElementById("wheelEnabled").checked,
     app_background:document.getElementById("appBackground").value,
-    wheel_background:document.getElementById("wheelBackground").value
+    wheel_background:document.getElementById("wheelBackground").value,
+    wheel_text_color:document.getElementById("wheelTextColor").value
   };
-  try{await api("/api/admin/settings/save","POST",payload);toast("Настройки сохранены")}
-  catch(e){toast(e.message)}
+
+  try{
+    await api("/api/admin/settings/save","POST",payload);
+    toast("Настройки сохранены");
+  }catch(e){toast(e.message)}
 }
 
-let calendarDate=new Date();let calendarEvents=[];let selectedDate="";
+let calendarDate=new Date();
+let calendarEvents=[];
+let selectedDate="";
+
 const monthNames=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
-function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
-function changeMonth(delta){calendarDate.setMonth(calendarDate.getMonth()+delta);loadCalendar()}
+
+function dateKey(y,m,d){
+  return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+function changeMonth(delta){
+  calendarDate.setMonth(calendarDate.getMonth()+delta);
+  loadCalendar();
+}
+
 async function loadCalendar(){
   const y=calendarDate.getFullYear(),m=calendarDate.getMonth()+1;
   document.getElementById("monthLabel").textContent=monthNames[m-1]+" "+y;
+
   try{
     const d=await api("/api/admin/calendar","POST",{year:y,month:m});
     calendarEvents=arr(d,"events","items","appointments","data");
     renderCalendar();
     if(selectedDate)renderDay(selectedDate);
-  }catch(e){document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+  }catch(e){
+    document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;
+  }
 }
+
 function statusOf(e){return String(e.status||"").toLowerCase()}
+
 function renderCalendar(){
   const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
-  const first=new Date(y,m,1).getDay();const offset=(first+6)%7;
+  const first=new Date(y,m,1).getDay();
+  const offset=(first+6)%7;
   const days=new Date(y,m+1,0).getDate();
   const names=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+
   let html=names.map(n=>`<div class="dayname">${n}</div>`).join("");
   for(let i=0;i<offset;i++)html+='<div></div>';
+
   for(let day=1;day<=days;day++){
     const key=dateKey(y,m,day);
     const events=calendarEvents.filter(e=>String(e.date||e.appointment_date||e.start_at||"").slice(0,10)===key);
@@ -420,14 +475,25 @@ function renderCalendar(){
     const counts=events.length?`<span class="count">${events.length} запис.</span>`:"";
     html+=`<div class="day ${today?"today":""}" onclick="selectDay('${key}')"><b>${day}</b>${counts}</div>`;
   }
+
   document.getElementById("calendar").innerHTML=html;
 }
-function selectDay(key){selectedDate=key;renderDay(key)}
+
+function selectDay(key){
+  selectedDate=key;
+  renderDay(key);
+}
+
 function renderDay(key){
   document.getElementById("selectedDateLabel").textContent=key;
   const events=calendarEvents.filter(e=>String(e.date||e.appointment_date||e.start_at||"").slice(0,10)===key);
   const target=document.getElementById("dayEvents");
-  if(!events.length){target.innerHTML='<div class="empty">На эту дату записей нет. Можно создать свободный слот ниже.</div>';return}
+
+  if(!events.length){
+    target.innerHTML='<div class="empty">На эту дату записей нет. Можно создать свободный слот ниже.</div>';
+    return;
+  }
+
   target.innerHTML=events.map(e=>{
     const id=e.id??e.appointment_id??"";
     const status=statusOf(e);
@@ -436,6 +502,7 @@ function renderDay(key){
     const time=e.time||e.start_time||e.start_at||"";
     const name=e.client_name||e.name||e.first_name||e.username||"Клиент";
     const service=e.service_name||e.services||e.service||"";
+
     return `<div class="card" style="margin:8px 0;padding:12px">
       <div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(String(time).slice(0,5))} · ${escapeHtml(name)}</b><span class="pill ${cls}">${label}</span></div>
       <div class="smalltext" style="margin-top:5px">${escapeHtml(service)} ${e.price?("· "+rub(e.price)):""}</div>
@@ -447,31 +514,45 @@ function renderDay(key){
     </div>`;
   }).join("");
 }
+
 async function setBookingStatus(id,status){
   if(!id)return toast("Не найден ID записи");
   try{
     await api("/api/admin/appointments/status","POST",{appointment_id:id,id,status});
-    toast("Статус записи обновлён");await loadCalendar();if(selectedDate)renderDay(selectedDate);
+    toast("Статус записи обновлён");
+    await loadCalendar();
+    if(selectedDate)renderDay(selectedDate);
   }catch(e){toast(e.message)}
 }
+
 async function createSlot(){
   const date=document.getElementById("slotDate").value;
   const time=document.getElementById("slotTime").value;
   const duration=Number(document.getElementById("slotDuration").value);
   if(!date||!time)return toast("Укажи дату и время");
+
   try{
     await api("/api/admin/slots","POST",{date,time,duration_hours:duration,duration});
-    toast("Свободный слот создан");selectedDate=date;await loadCalendar();
+    toast("Свободный слот создан");
+    selectedDate=date;
+    await loadCalendar();
   }catch(e){toast(e.message)}
 }
 
 let services=[];
+
 async function loadServices(){
   const el=document.getElementById("servicesList");
+
   try{
     const d=await api("/api/admin/services");
     services=arr(d,"services","items","data");
-    if(!services.length){el.innerHTML='<div class="empty">Услуги не найдены</div>';return}
+
+    if(!services.length){
+      el.innerHTML='<div class="empty">Услуги не найдены</div>';
+      return;
+    }
+
     el.innerHTML=services.map(s=>`
       <div class="setting-row">
         <div style="min-width:0;flex:1">
@@ -483,20 +564,29 @@ async function loadServices(){
           <button class="small ${s.is_active===false?"":"danger"}" onclick="toggleService('${escapeHtml(s.code)}',${s.is_active===false})">${s.is_active===false?"Включить":"Выключить"}</button>
         </div>
       </div>`).join("");
-  }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+
+  }catch(e){
+    el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;
+  }
 }
+
 function editService(code){
-  const s=services.find(x=>x.code===code);if(!s)return;
+  const s=services.find(x=>x.code===code);
+  if(!s)return;
+
   document.getElementById("serviceCode").value=s.code||"";
   document.getElementById("serviceName").value=s.name||"";
   document.getElementById("serviceMin").value=s.min_price??s.price_min??"";
   document.getElementById("serviceMax").value=s.max_price??s.price_max??"";
   document.getElementById("serviceDescription").value=s.description||"";
+
   window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
 }
+
 function clearServiceForm(){
   ["serviceCode","serviceName","serviceMin","serviceMax","serviceDescription"].forEach(id=>document.getElementById(id).value="");
 }
+
 async function saveService(){
   const payload={
     code:document.getElementById("serviceCode").value.trim(),
@@ -505,19 +595,33 @@ async function saveService(){
     max_price:Number(document.getElementById("serviceMax").value),
     description:document.getElementById("serviceDescription").value.trim()
   };
-  if(!payload.name||!Number.isFinite(payload.min_price)||!Number.isFinite(payload.max_price)||payload.min_price<0||payload.max_price<payload.min_price)return toast("Проверь название и цены");
-  try{await api("/api/admin/services/save","POST",payload);toast("Услуга сохранена");clearServiceForm();loadServices()}
-  catch(e){toast(e.message)}
+
+  if(!payload.name||!Number.isFinite(payload.min_price)||!Number.isFinite(payload.max_price)||payload.min_price<0||payload.max_price<payload.min_price)
+    return toast("Проверь название и цены");
+
+  try{
+    await api("/api/admin/services/save","POST",payload);
+    toast("Услуга сохранена");
+    clearServiceForm();
+    loadServices();
+  }catch(e){toast(e.message)}
 }
+
 async function toggleService(code,active){
-  try{await api("/api/admin/services/toggle","POST",{code,is_active:active,active});toast("Статус услуги изменён");loadServices()}
-  catch(e){toast(e.message)}
+  try{
+    await api("/api/admin/services/toggle","POST",{code,is_active:active,active});
+    toast("Статус услуги изменён");
+    loadServices();
+  }catch(e){toast(e.message)}
 }
 
 async function loadAll(){
-  if(!initData){toast("Открой админку через Telegram");}
-  await Promise.allSettled([loadStats(),loadParticipants(),loadWheel(),loadSettings(),loadCalendar(),loadServices()]);
+  if(!initData)toast("Открой админку через Telegram");
+  await Promise.allSettled([
+    loadStats(),loadParticipants(),loadWheel(),loadSettings(),loadCalendar(),loadServices()
+  ]);
 }
+
 document.addEventListener("DOMContentLoaded",()=>{
   const today=new Date().toISOString().slice(0,10);
   document.getElementById("slotDate").value=today;
