@@ -1603,11 +1603,19 @@ async def admin_redeem_appointment_bonuses(
 @app.post("/api/admin/appointments/get")
 async def admin_get_appointment(request: AdminDeleteAppointmentRequest):
     require_admin(request.init_data)
+
     appointment = get_appointment(request.appointment_id)
+
     if not appointment:
         raise HTTPException(status_code=404, detail="Запись не найдена")
-    return {"appointment": appointment}
 
+    telegram_id = appointment.get("telegram_id")
+
+    appointment["bonus_balance"] = (
+        get_bonus_balance(telegram_id) if telegram_id else 0
+    )
+
+    return {"appointment": appointment}
 
 @app.post("/api/admin/appointments/status")
 async def admin_update_appointment(request: AdminAppointmentStatusRequest):
