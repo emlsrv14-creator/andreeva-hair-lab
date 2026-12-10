@@ -10,449 +10,243 @@
 
 <style>
 *{box-sizing:border-box}
-
-html,body{
- width:100%;
- height:100%;
- margin:0;
-}
-
+html,body{width:100%;height:100%;margin:0}
 body{
  background:radial-gradient(ellipse at 50% 20%,#493064 0%,#241433 42%,#10091c 100%);
- color:#f8eaff;
- font-family:Arial,sans-serif;
- text-align:center;
- overflow:hidden;
- position:relative;
+ color:#f8eaff;font-family:Arial,sans-serif;text-align:center;
+ overflow:hidden;position:relative;
  padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
 }
-
 body:before{
- content:"";
- position:fixed;inset:0;pointer-events:none;z-index:0;
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
  background-image:
  radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),
  radial-gradient(2px 2px at 80px 120px,#e9d8ff 98%,transparent),
  radial-gradient(3px 3px at 150px 70px,#fff 98%,transparent),
  radial-gradient(2px 2px at 220px 170px,#d8c0ff 98%,transparent);
- background-size:250px 210px;
- opacity:.45;
+ background-size:250px 210px;opacity:.45;
  animation:snowfall 14s linear infinite;
 }
-
-@keyframes snowfall{
- from{background-position:0 -210px}
- to{background-position:80px 420px}
-}
-
+@keyframes snowfall{from{background-position:0 -210px}to{background-position:80px 420px}}
 .page{
- position:relative;
- z-index:1;
- width:100%;
- max-width:520px;
- height:100%;
- height:100dvh;
- max-height:100%;
- margin:0 auto;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:space-evenly;
- gap:3px;
- padding:4px 0 8px;
+ position:relative;z-index:1;width:100%;max-width:520px;
+ height:100%;height:100dvh;max-height:100%;margin:0 auto;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:space-evenly;gap:3px;padding:4px 0 8px;
 }
-
 h1{
- font-size:clamp(17px,4.8vw,23px);
- letter-spacing:1.5px;
- margin:2px 0;
- color:#fff1ff;
- text-shadow:0 0 15px #d9a8ff,0 0 30px #a45bdf;
- flex-shrink:0;
+ font-size:clamp(17px,4.8vw,23px);letter-spacing:1.5px;
+ margin:2px 0;color:#fff1ff;
+ text-shadow:0 0 15px #d9a8ff,0 0 30px #a45bdf;flex-shrink:0;
 }
-
-.subtitle{
- color:#ead8ff;
- font-size:clamp(11px,3vw,14px);
- line-height:1.3;
- flex-shrink:0;
-}
-
+.subtitle{color:#ead8ff;font-size:clamp(11px,3vw,14px);line-height:1.3;flex-shrink:0}
 .garland{
  display:flex;justify-content:space-around;align-items:flex-start;
- width:min(90%,400px);
- height:17px;
- position:relative;
- border-top:2px solid #8e6aab;
- border-radius:50%;
- flex-shrink:0;
- margin-top:3px;
+ width:min(90%,400px);height:17px;position:relative;
+ border-top:2px solid #8e6aab;border-radius:50%;
+ flex-shrink:0;margin-top:3px;
 }
-
 .bulb{
- width:8px;height:10px;border-radius:50%;
- margin-top:3px;
- background:#f6d8ff;
- box-shadow:0 0 8px #f6d8ff,0 0 14px #e6aaff;
+ width:8px;height:10px;border-radius:50%;margin-top:3px;
+ background:#f6d8ff;box-shadow:0 0 8px #f6d8ff,0 0 14px #e6aaff;
  animation:blink 1.8s infinite alternate;
 }
-
 .bulb:nth-child(2n){background:#b9a0ff;box-shadow:0 0 10px #b9a0ff;animation-delay:.4s}
 .bulb:nth-child(3n){background:#ffb9df;box-shadow:0 0 12px #ffb9df;animation-delay:.8s}
-
 @keyframes blink{to{opacity:.45;filter:brightness(.7)}}
-
 .decor{
- position:fixed;z-index:2;pointer-events:none;
- font-size:25px;
- filter:drop-shadow(0 0 9px #d9a8ff);
- animation:float 4s ease-in-out infinite;
+ position:fixed;z-index:2;pointer-events:none;font-size:25px;
+ filter:drop-shadow(0 0 9px #d9a8ff);animation:float 4s ease-in-out infinite;
 }
-
-.d1{top:13%;left:7px}
-.d2{top:24%;right:7px;animation-delay:1s}
+.d1{top:13%;left:7px}.d2{top:24%;right:7px;animation-delay:1s}
 .d3{top:48%;left:5px;font-size:22px;animation-delay:2s}
 .d4{top:62%;right:8px;font-size:22px;animation-delay:.6s}
 .d5{top:78%;left:10px;font-size:24px;animation-delay:1.5s}
 .d6{top:86%;right:10px;font-size:23px;animation-delay:2.2s}
-
-@keyframes float{
- 0%,100%{transform:translateY(0) rotate(-5deg)}
- 50%{transform:translateY(-7px) rotate(7deg)}
-}
-
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(7deg)}}
 .ornaments{
- display:flex;justify-content:center;gap:10px;
- margin:2px auto;
+ display:flex;justify-content:center;gap:10px;margin:2px auto;
  font-size:clamp(15px,4vw,21px);
- filter:drop-shadow(0 0 7px #d9b6ff);
- flex-shrink:0;
+ filter:drop-shadow(0 0 7px #d9b6ff);flex-shrink:0;
 }
-
 .wheel-wrap{
- position:relative;
- width:min(68vw,34dvh,300px);
- max-width:300px;
- margin:2px auto;
- flex-shrink:1;
- filter:drop-shadow(0 0 15px #d7a5ff88);
+ position:relative;width:min(68vw,34dvh,300px);max-width:300px;
+ margin:2px auto;flex-shrink:1;filter:drop-shadow(0 0 15px #d7a5ff88);
 }
-
 .wheel-frame{
- border:4px solid #c9a5e8;
- border-radius:50%;padding:4px;
+ border:4px solid #c9a5e8;border-radius:50%;padding:4px;
  background:linear-gradient(135deg,#f3d9ff,#8c5bb7,#e9caff,#70418f);
  box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88;
 }
-
 svg{width:100%;display:block;overflow:visible}
 #wheel{transform-origin:200px 200px;transition:transform 5s cubic-bezier(.12,.75,.12,1)}
 .sector{stroke:#d9b9f1;stroke-width:2}
-
 .prize-label{
- fill:#fff3ff;text-anchor:middle;
- font-size:12px;font-weight:bold;letter-spacing:.5px;
- paint-order:stroke;stroke:#4a2d68;stroke-width:1px;
+ fill:#fff3ff;text-anchor:middle;font-size:11px;font-weight:bold;
+ letter-spacing:.3px;paint-order:stroke;stroke:#4a2d68;stroke-width:1px;
 }
-
 .center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
-
 .pointer{
- position:absolute;z-index:3;top:-8px;left:50%;
- transform:translateX(-50%);
- width:0;height:0;
- border-left:14px solid transparent;
- border-right:14px solid transparent;
- border-top:27px solid #f7d8ff;
+ position:absolute;z-index:3;top:-8px;left:50%;transform:translateX(-50%);
+ width:0;height:0;border-left:14px solid transparent;
+ border-right:14px solid transparent;border-top:27px solid #f7d8ff;
  filter:drop-shadow(0 2px 5px #000) drop-shadow(0 0 8px #e5b4ff);
 }
-
 button{
- border:1px solid #f0d5ff;
- border-radius:30px;
- color:#29113b;
- font-size:16px;
- font-weight:bold;
- padding:12px 22px;
- cursor:pointer;
+ border:1px solid #f0d5ff;border-radius:30px;color:#29113b;
+ font-size:16px;font-weight:bold;padding:12px 22px;cursor:pointer;
  box-shadow:0 0 18px #d9a2ff88,inset 0 1px 3px #fff;
  transition:transform .15s,filter .15s;
 }
-
 button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:default}
-
-#spinButton{
- width:min(88%,340px);
- flex-shrink:0;
- background:linear-gradient(135deg,#f3d5ff,#bd8ce5,#9258c2);
- color:#29113b;
- border-color:#f0d5ff;
- box-shadow:0 0 18px #d9a2ff88,inset 0 1px 3px #fff;
+#spinButton,#openBookingButton{
+ width:min(88%,340px);flex-shrink:0;
 }
-
+#spinButton{
+ background:linear-gradient(135deg,#f3d5ff,#bd8ce5,#9258c2);
+ color:#29113b;border-color:#f0d5ff;
+}
 #openBookingButton{
- width:min(88%,340px);
- flex-shrink:0;
  background:linear-gradient(135deg,#ffe0ec,#ffacd0,#e879ae);
- color:#4b173c;
- border:1px solid #ffe4ef;
+ color:#4b173c;border:1px solid #ffe4ef;
  box-shadow:0 0 18px #ff9acb88,inset 0 1px 3px #fff;
 }
-
+#shareButton{
+ background:transparent;border:1px solid #b99bcf;
+ color:#ead8ff;box-shadow:none;
+ font-size:12px;font-weight:normal;
+ padding:7px 15px;width:auto;min-width:0;
+ opacity:.82;flex-shrink:0;
+}
 .note{color:#d8c1ed;font-size:10px;margin:0;flex-shrink:0}
 #status{min-height:16px;color:#f0d5ff;font-size:12px;margin:0;flex-shrink:0}
-
 .overlay{
- display:none;position:fixed;inset:0;
- background:#10091cee;z-index:10;
+ display:none;position:fixed;inset:0;background:#10091cee;z-index:10;
  align-items:center;justify-content:center;padding:18px;
 }
-
 .modal{
- width:min(100%,390px);
- max-height:92dvh;
- overflow-y:auto;
+ width:min(100%,390px);max-height:92dvh;overflow-y:auto;
  padding:28px 22px 24px;
  background:radial-gradient(ellipse at top,#57366f,#261536 55%,#160c23);
  border:2px solid #d5a9f3;border-radius:24px;
- box-shadow:0 0 35px #c88dff77;
- position:relative;
+ box-shadow:0 0 35px #c88dff77;position:relative;
 }
-
 .modal h2{color:#f3d6ff;font-size:25px;text-shadow:0 0 12px #d59cff}
 .modal .prize{font-size:22px;font-weight:bold;margin:18px 0;color:#fff0ff}
-
 .code{
- padding:15px;border:1px dashed #e2b9ff;
- border-radius:12px;font-size:22px;letter-spacing:2px;
- margin:18px 0;color:#f7d9ff;overflow-wrap:anywhere;
+ padding:15px;border:1px dashed #e2b9ff;border-radius:12px;
+ font-size:22px;letter-spacing:2px;margin:18px 0;
+ color:#f7d9ff;overflow-wrap:anywhere;
 }
-
 .modal p{line-height:1.5;color:#ead9f5;font-size:14px}
 .modal button{width:100%;margin-top:10px}
-
 .modal .secondary{
- background:transparent;color:#f2d6ff;
- border:1px solid #c99be8;
- box-shadow:none;
+ background:transparent;color:#f2d6ff;border:1px solid #c99be8;box-shadow:none;
 }
-
+.close-modal{
+ position:absolute;right:12px;top:12px;width:34px!important;height:34px;
+ padding:0!important;margin:0!important;border-radius:50%;
+ background:#ffffff16!important;border:1px solid #d5a9f3!important;
+ color:#fff!important;font-size:20px!important;box-shadow:none!important;
+}
 .return-booking{
- width:100%;
- margin:0 0 18px!important;
- padding:11px 16px;
- background:transparent!important;
- color:#f2d6ff!important;
- border:1px solid #c99be8!important;
- box-shadow:none!important;
- font-size:15px;
+ width:100%;margin:0 0 18px!important;padding:11px 16px;
+ background:transparent!important;color:#f2d6ff!important;
+ border:1px solid #c99be8!important;box-shadow:none!important;font-size:15px;
 }
-
 a{color:#f2d69e}
 
 /* Полноэкранная запись */
-
 #bookingSection{
- display:none;
- position:fixed;
- inset:0;
- z-index:8;
- width:100%;
- height:100dvh;
- max-height:100dvh;
- overflow:hidden;
- overscroll-behavior:contain;
- margin:0 auto;
+ display:none;position:fixed;inset:0;z-index:8;width:100%;height:100dvh;
+ max-height:100dvh;overflow:hidden;overscroll-behavior:contain;margin:0 auto;
  padding:calc(8px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom));
  background:radial-gradient(ellipse at 50% 10%,#493064 0%,#241433 48%,#10091c 100%);
- color:#fff;
- text-align:left;
+ color:#fff;text-align:left;
 }
-
 .booking-inner{
- width:100%;
- max-width:440px;
- height:100%;
- margin:0 auto;
- display:flex;
- flex-direction:column;
- justify-content:space-evenly;
- gap:2px;
- overflow:hidden;
+ width:100%;max-width:440px;height:100%;margin:0 auto;
+ display:flex;flex-direction:column;justify-content:space-evenly;
+ gap:2px;overflow:hidden;
 }
-
 #bookingSection h2,#bookingSection p{text-align:center}
-
 #bookingSection h2{
- color:#f3d6ff;
- text-shadow:0 0 12px #d59cff;
- font-size:21px;
- margin:3px 0;
- flex-shrink:0;
+ color:#f3d6ff;text-shadow:0 0 12px #d59cff;
+ font-size:21px;margin:3px 0;flex-shrink:0;
 }
-
-#bookingSection p{
- color:#ead8ff;
- font-size:13px;
- margin:2px 0 5px;
- flex-shrink:0;
-}
-
+#bookingSection p{color:#ead8ff;font-size:13px;margin:2px 0 5px;flex-shrink:0}
 #bookingSection label:not(.service-option){
- display:block;
- margin:5px 0 2px;
- color:#f3dcff;
- font-weight:bold;
- font-size:13px;
- flex-shrink:0;
+ display:block;margin:5px 0 2px;color:#f3dcff;
+ font-weight:bold;font-size:13px;flex-shrink:0;
 }
-
 #bookingServices{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:5px;
- flex-shrink:0;
+ display:grid;grid-template-columns:1fr 1fr;gap:5px;flex-shrink:0;
 }
-
 #bookingSection .service-option{
- display:flex!important;
- align-items:center;
- gap:8px;
- min-height:39px;
- padding:6px 8px;
- margin:0!important;
- border:1px solid #9c70bb;
- border-radius:12px;
- background:#ffffff12;
- font-size:12px;
- line-height:1.2;
- font-weight:normal!important;
+ display:flex!important;align-items:center;gap:8px;min-height:39px;
+ padding:6px 8px;margin:0!important;border:1px solid #9c70bb;
+ border-radius:12px;background:#ffffff12;font-size:12px;
+ line-height:1.2;font-weight:normal!important;
 }
-
 #bookingSection .service-option input{
- width:17px!important;
- height:17px;
- margin:0!important;
- accent-color:#d5a9f3;
- flex-shrink:0;
+ width:17px!important;height:17px;margin:0!important;
+ accent-color:#d5a9f3;flex-shrink:0;
 }
-
-#bookingSection select,
-#bookingSection input[type="date"]{
- width:100%;
- min-height:40px;
- padding:9px 10px;
- margin:2px 0;
- border-radius:12px;
- border:1px solid #bd8be0;
- background:#f8efff;
- color:#32164b;
- font-size:14px;
- flex-shrink:0;
+#bookingSection select,#bookingSection input[type="date"]{
+ width:100%;min-height:40px;padding:9px 10px;margin:2px 0;
+ border-radius:12px;border:1px solid #bd8be0;
+ background:#f8efff;color:#32164b;font-size:14px;flex-shrink:0;
 }
-
-#bookingSection button{
- width:100%;
- margin-top:5px;
-}
-
+#bookingSection button{width:100%;margin-top:5px}
 #bookingBackButton{
- background:transparent;
- color:#f2d6ff;
- border:1px solid #c99be8;
- box-shadow:none;
- margin-top:0;
- min-height:39px;
- padding:8px;
- font-size:14px;
- flex-shrink:0;
+ background:transparent;color:#f2d6ff;border:1px solid #c99be8;
+ box-shadow:none;margin-top:0;min-height:39px;padding:8px;font-size:14px;flex-shrink:0;
 }
-
 #sendBookingButton{
  background:linear-gradient(135deg,#ffe0ec,#ffacd0,#e879ae);
- color:#4b173c;
- border:1px solid #ffe4ef;
- box-shadow:0 0 16px #ff9acb66;
- min-height:44px;
- padding:10px;
- font-size:14px;
- flex-shrink:0;
+ color:#4b173c;border:1px solid #ffe4ef;
+ box-shadow:0 0 16px #ff9acb66;min-height:44px;padding:10px;
+ font-size:14px;flex-shrink:0;
 }
-
 #bookingSlots{
- margin-top:5px;
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
- gap:5px;
- max-height:90px;
- overflow-y:auto;
- flex-shrink:1;
+ margin-top:5px;display:flex;flex-wrap:wrap;justify-content:center;
+ gap:5px;max-height:90px;overflow-y:auto;flex-shrink:1;
 }
-
 #bookingSlots button{
- width:auto;
- min-width:78px;
- padding:8px 10px;
- margin:0;
- font-size:12px;
+ width:auto;min-width:78px;padding:8px 10px;margin:0;font-size:12px;
  background:linear-gradient(135deg,#e9d5ff,#bd8ce5);
- color:#32164b;
- border:1px solid #f0d5ff;
+ color:#32164b;border:1px solid #f0d5ff;
 }
-
 #bookingStatus{
- margin-top:3px;
- text-align:center;
- line-height:1.4;
- color:#f5dcff;
- font-size:12px;
- flex-shrink:0;
+ margin-top:3px;text-align:center;line-height:1.4;
+ color:#f5dcff;font-size:12px;flex-shrink:0;
 }
-
-#celebration{
- position:fixed;inset:0;pointer-events:none;
- z-index:20;overflow:hidden;display:none;
-}
-
+#celebration{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden;display:none}
 .confetti{
- position:absolute;top:-25px;
- animation:confettiFall linear forwards;
+ position:absolute;top:-25px;animation:confettiFall linear forwards;
  text-shadow:0 0 10px currentColor;
 }
-
 @keyframes confettiFall{
  0%{transform:translateY(-20px) rotate(0deg) scale(.5);opacity:1}
  100%{transform:translateY(110vh) rotate(700deg) scale(1.2);opacity:0}
 }
-
 @media(max-height:700px){
  .page{justify-content:space-around;gap:1px;padding-top:1px;padding-bottom:3px}
- .garland{height:12px}
- .ornaments{font-size:14px;margin:0}
- h1{font-size:17px}
- .subtitle{font-size:11px}
+ .garland{height:12px}.ornaments{font-size:14px;margin:0}
+ h1{font-size:17px}.subtitle{font-size:11px}
  .wheel-wrap{width:min(58vw,29dvh,245px)}
  #spinButton,#openBookingButton{padding:10px 18px;font-size:14px}
  .decor{display:none}
-
- #bookingSection{
-  padding-top:calc(4px + env(safe-area-inset-top));
-  padding-bottom:calc(4px + env(safe-area-inset-bottom));
- }
-
+ #bookingSection{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
  #bookingSection h2{font-size:18px}
  #bookingSection p{font-size:11px;margin:0}
  #bookingSection label:not(.service-option){margin:3px 0 1px;font-size:12px}
  #bookingSection .service-option{min-height:34px;padding:4px 6px;font-size:11px}
- #bookingSection select,#bookingSection input[type="date"]{
-  min-height:35px;padding:6px 9px;font-size:13px;
- }
+ #bookingSection select,#bookingSection input[type="date"]{min-height:35px;padding:6px 9px;font-size:13px}
  #bookingSlots{max-height:65px}
  #bookingSection #sendBookingButton{min-height:39px;padding:8px}
 }
-
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
@@ -460,7 +254,6 @@ a{color:#f2d69e}
 </head>
 
 <body>
-
 <div class="decor d1">🍭</div>
 <div class="decor d2">🎀</div>
 <div class="decor d3">⭐</div>
@@ -469,144 +262,84 @@ a{color:#f2d69e}
 <div class="decor d6">🍬</div>
 
 <div class="page" id="homeScreen">
-
-<div class="garland">
- <span class="bulb"></span><span class="bulb"></span>
- <span class="bulb"></span><span class="bulb"></span>
- <span class="bulb"></span><span class="bulb"></span>
- <span class="bulb"></span><span class="bulb"></span>
- <span class="bulb"></span><span class="bulb"></span>
-</div>
-
-<div class="ornaments">❄️ ✨ 🎄 ✨ ❄️</div>
-
-<h1>ANDREEVA HAIR LAB</h1>
-
-<div class="subtitle">
-Приветики, это колесо удачи от Насти Андреевой!<br>
-Ну что, готова узнать, какой подарок тебя ждёт? ✨
-</div>
-
-<div class="ornaments">🎀 🔮 ⭐ 🔮 🎀</div>
-
-<div class="wheel-wrap">
- <div class="pointer"></div>
- <div class="wheel-frame">
- <svg viewBox="0 0 400 400">
-  <g id="wheel">
-   <path class="sector" fill="#754a9c" d="M200 200 L200 0 A200 200 0 0 1 373.2 100 Z"/>
-   <path class="sector" fill="#39234f" d="M200 200 L373.2 100 A200 200 0 0 1 373.2 300 Z"/>
-   <path class="sector" fill="#754a9c" d="M200 200 L373.2 300 A200 200 0 0 1 200 400 Z"/>
-   <path class="sector" fill="#39234f" d="M200 200 L200 400 A200 200 0 0 1 26.8 300 Z"/>
-   <path class="sector" fill="#754a9c" d="M200 200 L26.8 300 A200 200 0 0 1 26.8 100 Z"/>
-   <path class="sector" fill="#39234f" d="M200 200 L26.8 100 A200 200 0 0 1 200 0 Z"/>
-
-   <g class="prize-label" transform="translate(252 110) rotate(60)">
-    <text y="-7">КУПОН</text><text y="9">500 ₽</text>
-   </g>
-   <g class="prize-label" transform="translate(304 200)">
-    <text y="-7">КУПОН</text><text y="9">1 000 ₽</text>
-   </g>
-   <g class="prize-label" transform="translate(252 290) rotate(-60)">
-    <text y="-7">ХОЛОДНЫЙ</text><text y="9">УХОД</text>
-   </g>
-   <g class="prize-label" transform="translate(148 290) rotate(60)">
-    <text y="-7">СКИДКА</text><text y="9">10%</text>
-   </g>
-   <g class="prize-label" transform="translate(96 200)">
-    <text y="-7">СКИДКА</text><text y="9">15%</text>
-   </g>
-   <g class="prize-label" transform="translate(148 110) rotate(-60)">
-    <text y="-7">СКИДКА</text><text y="9">20%</text>
-   </g>
-  </g>
-  <circle class="center" cx="200" cy="200" r="32"/>
-  <text x="200" y="205" fill="#f3d8ff" font-size="15" text-anchor="middle">★</text>
- </svg>
+ <div class="garland">
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span>
  </div>
-</div>
 
-<div class="ornaments">🍭 ⭐ ❄️ 🎁 ⭐ 🍭</div>
+ <div class="ornaments">❄️ ✨ 🎄 ✨ ❄️</div>
+ <h1>ANDREEVA HAIR LAB</h1>
+ <div class="subtitle">
+  Приветики, это колесо удачи от Насти Андреевой!<br>
+  Ну что, готова узнать, какой подарок тебя ждёт? ✨
+ </div>
+ <div class="ornaments">🎀 🔮 ⭐ 🔮 🎀</div>
 
-<button id="spinButton" onclick="spin()">Крутить колесо!</button>
-<div id="status"></div>
-<div class="note">Один Telegram-аккаунт — один подарок 💛</div>
+ <div class="wheel-wrap" id="wheelWrap">
+  <div class="pointer"></div>
+  <div class="wheel-frame">
+   <svg viewBox="0 0 400 400">
+    <g id="wheel"></g>
+    <circle class="center" cx="200" cy="200" r="32"/>
+    <text x="200" y="205" fill="#f3d8ff" font-size="15" text-anchor="middle">★</text>
+   </svg>
+  </div>
+ </div>
 
-<button id="openBookingButton" onclick="openBooking()">
-Записаться онлайн 💜
-</button>
+ <div class="ornaments" id="wheelDecor">🍭 ⭐ ❄️ 🎁 ⭐ 🍭</div>
+ <button id="spinButton" onclick="spin()">Крутить колесо!</button>
+ <div id="status"></div>
+ <div class="note" id="wheelNote">Один Telegram-аккаунт — один подарок 💛</div>
 
+ <button id="openBookingButton" onclick="openBooking()">Записаться онлайн 💜</button>
+ <button id="shareButton" onclick="shareWheel()">↗ Поделиться с подругой</button>
 </div>
 
 <div id="bookingSection">
  <div class="booking-inner">
+  <button id="bookingBackButton" onclick="closeBooking()">← Назад</button>
+  <h2>Запись на процедуру 💜</h2>
+  <p>Выбери услуги и удобное время</p>
 
-    <button id="bookingBackButton" onclick="closeBooking()">← Назад к колесу</button>
+  <label>Услуги — можно выбрать несколько</label>
+  <div id="bookingServices">
+   <label class="service-option"><input type="checkbox" value="keratin">Кератин / Ботокс</label>
+   <label class="service-option"><input type="checkbox" value="cold_restoration">Холодное восстановление</label>
+   <label class="service-option"><input type="checkbox" value="spa">SPA-уход</label>
+   <label class="service-option"><input type="checkbox" value="consultation">Консультация</label>
+   <label class="service-option"><input type="checkbox" value="trimming">Подравнивание кончиков</label>
+  </div>
 
-    <h2>Запись на процедуру 💜</h2>
-    <p>Выбери услуги и удобное время</p>
+  <label>Длина волос</label>
+  <select id="hairLength">
+   <option value="">Выберите длину</option>
+   <option value="0">Мастер определит длину сам</option>
+   <option value="35">До 35 см</option>
+   <option value="45">35–45 см</option>
+   <option value="55">45–55 см</option>
+   <option value="65">55–65 см</option>
+   <option value="75">65–75 см</option>
+   <option value="80">Более 75 см</option>
+  </select>
 
-    <label>Услуги — можно выбрать несколько</label>
+  <label>Густота волос</label>
+  <select id="hairThickness">
+   <option value="">Не знаю, определит мастер</option>
+   <option value="8">7–8 см</option>
+   <option value="10">9–10 см</option>
+   <option value="11">11 см</option>
+   <option value="12">12 см</option>
+   <option value="13">Более 12 см</option>
+  </select>
 
-    <div id="bookingServices">
-        <label class="service-option">
-            <input type="checkbox" value="keratin">
-            Кератин / Ботокс
-        </label>
+  <label>Дата записи</label>
+  <input id="bookingDate" type="date" onchange="loadBookingSlots()">
+  <div id="bookingSlots"></div>
 
-        <label class="service-option">
-            <input type="checkbox" value="cold">
-            Холодное восстановление
-        </label>
-
-        <label class="service-option">
-            <input type="checkbox" value="spa">
-            SPA-уход
-        </label>
-
-        <label class="service-option">
-            <input type="checkbox" value="consultation">
-            Консультация
-        </label>
-
-        <label class="service-option">
-            <input type="checkbox" value="trimming">
-            Подравнивание кончиков
-        </label>
-    </div>
-
-    <label>Длина волос</label>
-    <select id="hairLength">
-        <option value="">Выберите длину</option>
-        <option value="0">Мастер определит длину сам</option>
-        <option value="35">До 35 см</option>
-        <option value="45">35–45 см</option>
-        <option value="55">45–55 см</option>
-        <option value="65">55–65 см</option>
-        <option value="75">65–75 см</option>
-        <option value="80">Более 75 см</option>
-    </select>
-
-    <label>Густота волос</label>
-    <select id="hairThickness">
-        <option value="">Не знаю, определит мастер</option>
-        <option value="8">7–8 см</option>
-        <option value="10">9–10 см</option>
-        <option value="11">11 см</option>
-        <option value="12">12 см</option>
-        <option value="13">Более 12 см</option>
-    </select>
-
-    <label>Дата записи</label>
-    <input id="bookingDate" type="date" onchange="loadBookingSlots()">
-
-    <div id="bookingSlots"></div>
-
-    <button id="sendBookingButton" onclick="sendBooking()">
-        Отправить заявку мастеру
-    </button>
-
-    <div id="bookingStatus"></div>
+  <button id="sendBookingButton" onclick="sendBooking()">Отправить заявку мастеру</button>
+  <div id="bookingStatus"></div>
  </div>
 </div>
 
@@ -614,9 +347,8 @@ a{color:#f2d69e}
 
 <div class="overlay" id="overlay">
  <div class="modal">
-  <button class="return-booking" onclick="returnToBooking()">
-   ← Вернуться к записи
-  </button>
+  <button class="close-modal" aria-label="Закрыть" onclick="closePrize()">×</button>
+  <button class="return-booking" onclick="returnToBooking()">← Вернуться к записи</button>
   <div class="ornaments">⭐ 🎀 ⭐</div>
   <h2>Ура! Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
@@ -629,308 +361,357 @@ a{color:#f2d69e}
 </div>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp
-    ? window.Telegram.WebApp : null;
+const tg = window.Telegram?.WebApp || null;
+if(tg){tg.ready();tg.expand();}
 
-if (tg) {
-    tg.ready();
-    tg.expand();
+const SHARE_URL="https://t.me/andreevawheelbot";
+const SHARE_TEXT="Попробуй получить подарок от ANDREEVA HAIR LAB 💜";
+
+let currentCode="";
+let spinning=false;
+let rotation=0;
+let selectedBookingSlot=null;
+let wheelSectors=[];
+let wheelEnabled=true;
+let appSettings={};
+
+function safeText(value){return String(value??"");}
+function setStatus(message){document.getElementById("status").textContent=message;}
+
+function sectorColor(color,index){
+ if(/^#[0-9a-f]{6}$/i.test(color||""))return color;
+ return index%2===0?"#754a9c":"#39234f";
 }
 
-const prizes = [
-    "Купон на 500 ₽",
-    "Купон на 1 000 ₽",
-    "Холодный уход",
-    "Скидка 10%",
-    "Скидка 15%",
-    "Скидка 20%"
-];
+function renderWheel(sectors){
+ const group=document.getElementById("wheel");
+ group.innerHTML="";
+ const count=sectors.length;
+ if(!count)return;
+ const step=360/count;
+ const ns="http://www.w3.org/2000/svg";
 
-let currentCode = "";
-let spinning = false;
-let rotation = 0;
-let selectedBookingSlot = null;
+ sectors.forEach((sector,index)=>{
+  const start=-90+index*step;
+  const end=start+step;
+  const x1=200+200*Math.cos(start*Math.PI/180);
+  const y1=200+200*Math.sin(start*Math.PI/180);
+  const x2=200+200*Math.cos(end*Math.PI/180);
+  const y2=200+200*Math.sin(end*Math.PI/180);
+  const path=document.createElementNS(ns,"path");
+  path.setAttribute("class","sector");
+  path.setAttribute("fill",sectorColor(sector.color,index));
+  path.setAttribute("d",`M 200 200 L ${x1} ${y1} A 200 200 0 ${step>180?1:0} 1 ${x2} ${y2} Z`);
+  group.appendChild(path);
 
-function celebrate() {
-    const area = document.getElementById("celebration");
-    const symbols = ["⭐","✨","❄️","💜","🎀","✦","🍬"];
-    area.innerHTML = "";
-    area.style.display = "block";
+  const middle=start+step/2;
+  const radians=middle*Math.PI/180;
+  const radius=count>9?133:125;
+  const tx=200+radius*Math.cos(radians);
+  const ty=200+radius*Math.sin(radians);
+  const label=document.createElementNS(ns,"text");
+  label.setAttribute("class","prize-label");
+  label.setAttribute("x",tx);
+  label.setAttribute("y",ty);
+  label.setAttribute("transform",`rotate(${middle+90},${tx},${ty})`);
+  label.setAttribute("text-anchor","middle");
 
-    for (let i = 0; i < 65; i++) {
-        const piece = document.createElement("span");
-        piece.className = "confetti";
-        piece.textContent = symbols[Math.floor(Math.random()*symbols.length)];
-        piece.style.left = Math.random()*100 + "%";
-        piece.style.animationDuration = (2.5+Math.random()*3)+"s";
-        piece.style.animationDelay = Math.random()*1.2+"s";
-        piece.style.fontSize = (14+Math.random()*20)+"px";
-        area.appendChild(piece);
-    }
-
-    setTimeout(() => {
-        area.style.display = "none";
-        area.innerHTML = "";
-    }, 6500);
+  const words=safeText(sector.name||"Подарок").split(/\s+/);
+  const line1=words.slice(0,2).join(" ");
+  const line2=words.slice(2).join(" ");
+  const t1=document.createElementNS(ns,"tspan");
+  t1.setAttribute("x",tx);t1.setAttribute("dy","-3");
+  t1.textContent=line1.length>17?line1.slice(0,16)+"…":line1;
+  label.appendChild(t1);
+  if(line2){
+   const t2=document.createElementNS(ns,"tspan");
+   t2.setAttribute("x",tx);t2.setAttribute("dy","13");
+   t2.textContent=line2.length>17?line2.slice(0,16)+"…":line2;
+   label.appendChild(t2);
+  }
+  group.appendChild(label);
+ });
 }
 
-async function spin() {
-    if (spinning) return;
-
-    if (!tg || !tg.initData) {
-        document.getElementById("status").textContent =
-            "Открой колесо через Telegram-бота @andreevawheelbot.";
-        return;
-    }
-
-    spinning = true;
-    const button = document.getElementById("spinButton");
-    const status = document.getElementById("status");
-
-    button.disabled = true;
-    status.textContent = "Узнаём, какой подарок тебя ждёт… ✨";
-
-    try {
-        const response = await fetch("/api/spin", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({init_data: tg.initData})
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Не удалось получить результат");
-        }
-
-        const index = prizes.indexOf(data.prize);
-
-        if (index < 0) {
-            throw new Error("Неизвестный приз");
-        }
-
-        currentCode = data.code;
-
-        const target = (330 - index * 60 + 360) % 360;
-        const current = ((rotation % 360) + 360) % 360;
-        const extra = (target - current + 360) % 360;
-
-        rotation += 360 * 6 + extra;
-
-        document.getElementById("wheel").style.transform =
-            `rotate(${rotation}deg)`;
-
-        setTimeout(() => {
-            document.getElementById("prize").textContent = data.prize;
-            document.getElementById("code").textContent = data.code;
-            document.getElementById("overlay").style.display = "flex";
-            celebrate();
-            status.textContent = data.already_played
-                ? "Это твой ранее сохранённый подарок 💛"
-                : "Твой подарок сохранён! 💛";
-            spinning = false;
-            button.disabled = false;
-        }, 5200);
-
-    } catch (error) {
-        status.textContent = error.message ||
-            "Не удалось связаться с сервером. Попробуй позже.";
-        spinning = false;
-        button.disabled = false;
-    }
+function applySettings(settings){
+ appSettings=settings||{};
+ const appColor=settings.app_background;
+ const wheelColor=settings.wheel_background;
+ if(/^#[0-9a-f]{6}$/i.test(appColor||"")){
+  document.body.style.background=`radial-gradient(ellipse at 50% 20%, ${appColor} 0%, ${appColor} 45%, #10091c 100%)`;
+ }
+ if(/^#[0-9a-f]{6}$/i.test(wheelColor||"")){
+  document.querySelector(".wheel-frame").style.background=wheelColor;
+ }
 }
 
-function closePrize() {
-    document.getElementById("overlay").style.display = "none";
+async function loadWheelConfig(){
+ try{
+  const response=await fetch("/api/wheel/config");
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Не удалось загрузить колесо");
+
+  const settings=data.settings||data;
+  applySettings(settings);
+
+  wheelEnabled=settings.wheel_enabled!==false;
+  wheelSectors=Array.isArray(data.sectors)?data.sectors:
+    Array.isArray(data.prizes)?data.prizes:[];
+
+  if(wheelSectors.length)renderWheel(wheelSectors);
+
+  document.getElementById("wheelWrap").style.display=wheelEnabled?"block":"none";
+  document.getElementById("wheelDecor").style.display=wheelEnabled?"flex":"none";
+  document.getElementById("spinButton").style.display=wheelEnabled?"block":"none";
+  document.getElementById("wheelNote").style.display=wheelEnabled?"block":"none";
+
+  if(!wheelEnabled){
+   document.querySelector("h1").textContent="ANDREEVA HAIR LAB";
+   document.querySelector(".subtitle").innerHTML="Буду рада видеть тебя в студии! ✨";
+  }else if(!wheelSectors.length){
+   setStatus("Не удалось загрузить сектора колеса. Попробуй обновить приложение.");
+   document.getElementById("spinButton").disabled=true;
+  }
+ }catch(error){
+  console.error("Wheel config:",error);
+  setStatus("Не удалось загрузить настройки. Попробуй обновить приложение.");
+ }
 }
 
-function returnToBooking() {
-    document.getElementById("overlay").style.display = "none";
-    openBooking();
+async function shareWheel(){
+ const url=SHARE_URL;
+ const text=SHARE_TEXT;
+ try{
+  if(navigator.share){
+   await navigator.share({title:"ANDREEVA HAIR LAB",text,url});
+   return;
+  }
+ }catch(error){
+  if(error.name==="AbortError")return;
+ }
+ try{
+  if(tg?.openTelegramLink){
+   tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
+   return;
+  }
+  if(navigator.clipboard?.writeText){
+   await navigator.clipboard.writeText(url);
+   alert("Ссылка на колесо скопирована 💜");
+   return;
+  }
+  const field=document.createElement("textarea");
+  field.value=url;document.body.appendChild(field);
+  field.select();document.execCommand("copy");field.remove();
+  alert("Ссылка на колесо скопирована 💜");
+ }catch(error){
+  alert("Ссылка на колесо: "+url);
+ }
 }
 
-async function copyCode() {
-    try {
-        if (navigator.clipboard) {
-            await navigator.clipboard.writeText(currentCode);
-        } else {
-            const field = document.createElement("textarea");
-            field.value = currentCode;
-            document.body.appendChild(field);
-            field.select();
-            document.execCommand("copy");
-            field.remove();
-        }
-        alert("Кодовое слово скопировано! 💛");
-    } catch (e) {
-        alert("Твоё кодовое слово: " + currentCode);
-    }
+function celebrate(){
+ const area=document.getElementById("celebration");
+ const symbols=["⭐","✨","❄️","💜","🎀","✦","🍬"];
+ area.innerHTML="";area.style.display="block";
+ for(let i=0;i<65;i++){
+  const piece=document.createElement("span");
+  piece.className="confetti";
+  piece.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  piece.style.left=Math.random()*100+"%";
+  piece.style.animationDuration=(2.5+Math.random()*3)+"s";
+  piece.style.animationDelay=Math.random()*1.2+"s";
+  piece.style.fontSize=(14+Math.random()*20)+"px";
+  area.appendChild(piece);
+ }
+ setTimeout(()=>{area.style.display="none";area.innerHTML="";},6500);
 }
 
-function book() {
-    const message = encodeURIComponent(
-        "Здравствуйте! Хочу записаться и воспользоваться подарком: " +
-        currentCode
-    );
-    const url = "https://t.me/nastaybluu?text=" + message;
-
-    if (tg) {
-        tg.openTelegramLink(url);
-    } else {
-        window.location.href = url;
-    }
+function findPrizeSector(data){
+ const index=Number(data.sector_index??data.sector);
+ if(Number.isFinite(index)&&index>0){
+  return wheelSectors.find(s=>Number(s.sector_index)===index)||wheelSectors[index-1]||null;
+ }
+ return wheelSectors.find(s=>
+  s.name===data.prize || s.code===data.prize_code || s.code===data.code
+ )||null;
 }
 
-function openBooking() {
-    document.getElementById("bookingSection").style.display = "block";
+async function spin(){
+ if(spinning)return;
+ if(!tg||!tg.initData){
+  setStatus("Открой колесо через Telegram-бота @andreevawheelbot.");
+  return;
+ }
+ if(!wheelEnabled){
+  setStatus("Колесо сейчас временно недоступно. Но ты можешь записаться онлайн 💜");
+  return;
+ }
+ if(!wheelSectors.length){
+  setStatus("Колесо ещё загружается. Попробуй немного позже.");
+  return;
+ }
+
+ spinning=true;
+ const button=document.getElementById("spinButton");
+ button.disabled=true;
+ setStatus("Узнаём, какой подарок тебя ждёт… ✨");
+
+ try{
+  const response=await fetch("/api/spin",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Не удалось получить результат");
+
+  const sector=findPrizeSector(data);
+  if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
+
+  currentCode=data.code||"";
+  const index=wheelSectors.indexOf(sector);
+  const step=360/wheelSectors.length;
+  const target=(360-(index+0.5)*step+360)%360;
+  const current=((rotation%360)+360)%360;
+  const extra=(target-current+360)%360;
+  rotation+=360*6+extra;
+
+  document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
+
+  setTimeout(()=>{
+   document.getElementById("prize").textContent=data.prize||sector.name;
+   document.getElementById("code").textContent=currentCode;
+   document.getElementById("overlay").style.display="flex";
+   celebrate();
+   setStatus(data.already_played?"Это твой ранее сохранённый подарок 💛":"Твой подарок сохранён! 💛");
+   spinning=false;
+   button.disabled=false;
+  },5200);
+ }catch(error){
+  setStatus(error.message||"Не удалось связаться с сервером. Попробуй позже.");
+  spinning=false;
+  button.disabled=false;
+ }
 }
 
-function closeBooking() {
-    document.getElementById("bookingSection").style.display = "none";
+function closePrize(){document.getElementById("overlay").style.display="none";}
+function returnToBooking(){closePrize();openBooking();}
+
+async function copyCode(){
+ try{
+  if(navigator.clipboard?.writeText){
+   await navigator.clipboard.writeText(currentCode);
+  }else{
+   const field=document.createElement("textarea");
+   field.value=currentCode;document.body.appendChild(field);
+   field.select();document.execCommand("copy");field.remove();
+  }
+  alert("Кодовое слово скопировано! 💛");
+ }catch(e){alert("Твоё кодовое слово: "+currentCode);}
 }
 
-async function loadBookingSlots() {
-    const date = document.getElementById("bookingDate").value;
-    const area = document.getElementById("bookingSlots");
-    const status = document.getElementById("bookingStatus");
-
-    selectedBookingSlot = null;
-    area.innerHTML = "";
-    status.textContent = "";
-
-    if (!date) return;
-
-    area.textContent = "Загружаем свободное время…";
-
-    try {
-        const response = await fetch(
-            "/api/booking/slots/" + encodeURIComponent(date)
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Ошибка загрузки");
-        }
-
-        area.innerHTML = "";
-
-        if (!data.slots || !data.slots.length) {
-            area.textContent =
-                "На эту дату свободных окон пока нет. Попробуй выбрать другой день 💜";
-            return;
-        }
-
-        data.slots.forEach(slot => {
-            const button = document.createElement("button");
-
-            const time = new Date(slot.starts_at).toLocaleTimeString(
-                "ru-RU",
-                {
-                    timeZone: "Europe/Moscow",
-                    hour: "2-digit",
-                    minute: "2-digit"
-                }
-            );
-
-            button.textContent = time + " · " +
-                slot.duration_hours + " часа";
-
-            button.onclick = () => {
-                selectedBookingSlot = slot.id;
-
-                area.querySelectorAll("button").forEach(item => {
-                    item.style.opacity = "0.55";
-                    item.style.boxShadow = "none";
-                });
-
-                button.style.opacity = "1";
-                button.style.boxShadow = "0 0 16px #f0d5ff";
-                status.textContent = "Выбрано время: " + time + " 💜";
-            };
-
-            area.appendChild(button);
-        });
-
-    } catch (error) {
-        area.textContent = error.message ||
-            "Не удалось загрузить свободное время.";
-    }
+function book(){
+ const message=encodeURIComponent("Здравствуйте! Хочу записаться и воспользоваться подарком: "+currentCode);
+ const url="https://t.me/nastaybluu?text="+message;
+ if(tg)tg.openTelegramLink(url);else window.location.href=url;
 }
 
-async function sendBooking() {
-    const status = document.getElementById("bookingStatus");
+function openBooking(){
+ document.getElementById("bookingSection").style.display="block";
+ document.getElementById("bookingBackButton").textContent=wheelEnabled?"← Назад к колесу":"← Назад";
+}
+function closeBooking(){document.getElementById("bookingSection").style.display="none";}
 
-    if (!tg || !tg.initData) {
-        status.textContent = "Открой приложение через Telegram.";
-        return;
-    }
+async function loadBookingSlots(){
+ const date=document.getElementById("bookingDate").value;
+ const area=document.getElementById("bookingSlots");
+ const status=document.getElementById("bookingStatus");
+ selectedBookingSlot=null;area.innerHTML="";status.textContent="";
+ if(!date)return;
+ area.textContent="Загружаем свободное время…";
 
-    if (!selectedBookingSlot) {
-        status.textContent = "Сначала выбери свободное время.";
-        return;
-    }
-
-    const selected = Array.from(
-        document.querySelectorAll(
-            '#bookingServices input[type="checkbox"]:checked'
-        )
-    );
-
-    if (!selected.length) {
-        status.textContent = "Выбери хотя бы одну услугу.";
-        return;
-    }
-
-    const lengthValue = document.getElementById("hairLength").value;
-    const thicknessValue = document.getElementById("hairThickness").value;
-
-    const services = selected.map(option => {
-        const treatment = ["keratin", "cold"].includes(option.value);
-
-        return {
-            service_code: option.value,
-            hair_length: treatment && lengthValue && Number(lengthValue) > 0
-                ? Number(lengthValue) : null,
-            hair_thickness: treatment && thicknessValue
-                ? Number(thicknessValue) : null
-        };
+ try{
+  const response=await fetch("/api/booking/slots/"+encodeURIComponent(date));
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Ошибка загрузки");
+  area.innerHTML="";
+  if(!data.slots||!data.slots.length){
+   area.textContent="На эту дату свободных окон пока нет. Попробуй выбрать другой день 💜";
+   return;
+  }
+  data.slots.forEach(slot=>{
+   const button=document.createElement("button");
+   const time=new Date(slot.starts_at).toLocaleTimeString("ru-RU",{
+    timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"
+   });
+   button.textContent=time+" · "+slot.duration_hours+" ч.";
+   button.onclick=()=>{
+    selectedBookingSlot=slot.id;
+    area.querySelectorAll("button").forEach(item=>{
+     item.style.opacity=".55";item.style.boxShadow="none";
     });
-
-    status.textContent = "Отправляем заявку мастеру…";
-
-    try {
-        const response = await fetch("/api/booking/create", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                init_data: tg.initData,
-                slot_id: selectedBookingSlot,
-                services: services
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Не удалось отправить заявку");
-        }
-
-        status.textContent =
-            "Заявка №" + data.appointment_id +
-            " отправлена! Мастер подтвердит запись. 💜";
-
-        selectedBookingSlot = null;
-        document.getElementById("bookingSlots").innerHTML = "";
-
-        document.querySelectorAll(
-            '#bookingServices input[type="checkbox"]'
-        ).forEach(item => item.checked = false);
-
-    } catch (error) {
-        status.textContent = error.message;
-    }
+    button.style.opacity="1";
+    button.style.boxShadow="0 0 16px #f0d5ff";
+    status.textContent="Выбрано время: "+time+" 💜";
+   };
+   area.appendChild(button);
+  });
+ }catch(error){area.textContent=error.message||"Не удалось загрузить свободное время.";}
 }
+
+async function sendBooking(){
+ const status=document.getElementById("bookingStatus");
+ if(!tg||!tg.initData){status.textContent="Открой приложение через Telegram.";return;}
+ if(!selectedBookingSlot){status.textContent="Сначала выбери свободное время.";return;}
+
+ const selected=Array.from(document.querySelectorAll('#bookingServices input[type="checkbox"]:checked'));
+ if(!selected.length){status.textContent="Выбери хотя бы одну услугу.";return;}
+
+ const lengthValue=document.getElementById("hairLength").value;
+ const thicknessValue=document.getElementById("hairThickness").value;
+
+ const services=selected.map(option=>{
+  const treatment=["keratin","cold_restoration","cold"].includes(option.value);
+  return {
+   service_code:option.value,
+   hair_length:treatment&&lengthValue&&Number(lengthValue)>0?Number(lengthValue):null,
+   hair_thickness:treatment&&thicknessValue?Number(thicknessValue):null
+  };
+ });
+
+ status.textContent="Отправляем заявку мастеру…";
+ const button=document.getElementById("sendBookingButton");
+ button.disabled=true;
+
+ try{
+  const response=await fetch("/api/booking/create",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    init_data:tg.initData,
+    slot_id:selectedBookingSlot,
+    services:services
+   })
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку");
+
+  status.textContent="Заявка №"+data.appointment_id+" отправлена! Мастер подтвердит запись. 💜";
+  selectedBookingSlot=null;
+  document.getElementById("bookingSlots").innerHTML="";
+  document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>item.checked=false);
+ }catch(error){
+  status.textContent=error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const today=new Date();
+ const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ document.getElementById("bookingDate").min=localDate;
+ loadWheelConfig();
+});
 </script>
 </body>
 </html>
