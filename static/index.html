@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,7 +6,6 @@
 <meta name="theme-color" content="#180e28">
 <title>ANDREEVA HAIR LAB — Колесо удачи</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0}
@@ -78,30 +76,46 @@ h1{
 .wheel-wrap{
  position:relative;width:min(82vw,40dvh,370px);max-width:370px;
  margin:8px auto 2px;flex-shrink:1;
- filter:drop-shadow(0 0 15px #d7a5ff88);
+ filter:drop-shadow(0 0 12px #287bff99) drop-shadow(0 0 22px #b34cff66);
 }
 .wheel-frame{
- border:4px solid #e8c5ff;border-radius:50%;padding:4px;
- background:linear-gradient(135deg,#f3d9ff,#8c5bb7,#e9caff,#70418f);
- box-shadow:0 0 0 3px #44265f,0 0 28px #d5a2ff88;
+ border:4px solid transparent;border-radius:50%;padding:5px;
+ background:
+  linear-gradient(#1b1030,#1b1030) padding-box,
+  conic-gradient(from 0deg,#176bff,#8c35ff,#ff2da8,#c45bff,#176bff) border-box;
+ box-shadow:
+  0 0 0 3px #28134b,
+  0 0 12px #176bff,
+  0 0 25px #923cff,
+  0 0 38px #ff2da866;
 }
 svg{width:100%;display:block;overflow:visible}
 #wheel{
  transform-origin:200px 200px;
  transition:transform 10.5s cubic-bezier(.12,.78,.15,1);
 }
-.sector{stroke:#e6c8ff;stroke-width:2}
+.sector{
+ stroke:#f5e6ff;
+ stroke-width:2;
+ filter:drop-shadow(0 0 2px #ffffff88);
+}
 .prize-label{
- fill:var(--wheel-text-color,#17131B);
+ fill:var(--wheel-text-color,#ffffff);
  text-anchor:middle;
  font-family:Arial,sans-serif;
  font-weight:900;
  letter-spacing:0;
- stroke:none;
- paint-order:normal;
- filter:none;
+ stroke:#241238;
+ stroke-width:.8px;
+ paint-order:stroke fill;
+ filter:drop-shadow(0 0 3px #ffffffaa);
 }
-.center{fill:#28143c;stroke:#f0d7ff;stroke-width:4}
+.center{
+ fill:#21103c;
+ stroke:#e7c7ff;
+ stroke-width:4;
+ filter:drop-shadow(0 0 8px #b34cff);
+}
 .pointer{
  position:absolute;z-index:4;top:-13px;left:50%;
  transform:translateX(-50%);
@@ -121,8 +135,9 @@ button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:default}
 #spinButton,#openBookingButton{width:min(88%,340px);flex-shrink:0}
 #spinButton{
- background:linear-gradient(135deg,#f3d5ff,#bd8ce5,#9258c2);
- color:#29113b;border-color:#f0d5ff;
+ background:linear-gradient(135deg,#d9c4ff,#a77bff,#6d48db);
+ color:#fff;border-color:#e4d3ff;
+ box-shadow:0 0 15px #884cff99,0 0 25px #287bff55,inset 0 1px 3px #fff;
 }
 #openBookingButton{
  background:linear-gradient(135deg,#ffe0ec,#ffacd0,#e879ae);
@@ -171,7 +186,6 @@ button:disabled{opacity:.55;cursor:default}
  border:1px solid #c99be8!important;box-shadow:none!important;font-size:15px;
 }
 a{color:#f2d69e}
-
 /* Запись */
 #bookingSection{
  display:none;position:fixed;inset:0;z-index:8;width:100%;height:100dvh;
@@ -265,7 +279,6 @@ a{color:#f2d69e}
 }
 </style>
 </head>
-
 <body>
 <div class="decor d1">🍭</div>
 <div class="decor d2">🎀</div>
@@ -273,7 +286,6 @@ a{color:#f2d69e}
 <div class="decor d4">🔮</div>
 <div class="decor d5">❄️</div>
 <div class="decor d6">🍬</div>
-
 <div class="page" id="homeScreen">
  <div class="garland">
   <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -288,7 +300,6 @@ a{color:#f2d69e}
   Ну что, готова узнать, какой подарок тебя ждёт? ✨
  </div>
  <div class="ornaments">🎀 🔮 ⭐ 🔮 🎀</div>
-
  <div class="wheel-wrap" id="wheelWrap">
   <div class="pointer"></div>
   <div class="wheel-frame">
@@ -299,7 +310,6 @@ a{color:#f2d69e}
    </svg>
   </div>
  </div>
-
  <div class="ornaments" id="wheelDecor">🍭 ⭐ ❄️ 🎁 ⭐ 🍭</div>
  <button id="spinButton" onclick="spin()">Крутить колесо!</button>
  <div id="status"></div>
@@ -307,13 +317,11 @@ a{color:#f2d69e}
  <button id="openBookingButton" onclick="openBooking()">Записаться онлайн 💜</button>
  <button id="shareButton" onclick="shareWheel()">↗ Поделиться с подругой</button>
 </div>
-
 <div id="bookingSection">
  <div class="booking-inner">
   <button id="bookingBackButton" onclick="closeBooking()">← Назад</button>
   <h2>Запись на процедуру 💜</h2>
   <p>Выбери услуги и удобное время</p>
-
   <label>Услуги — можно выбрать несколько</label>
   <div id="bookingServices">
    <label class="service-option"><input type="checkbox" value="keratin">Кератин / Ботокс</label>
@@ -322,7 +330,6 @@ a{color:#f2d69e}
    <label class="service-option"><input type="checkbox" value="consultation">Консультация</label>
    <label class="service-option"><input type="checkbox" value="trimming">Подравнивание кончиков</label>
   </div>
-
   <label>Длина волос</label>
   <select id="hairLength">
    <option value="">Выберите длину</option>
@@ -334,7 +341,6 @@ a{color:#f2d69e}
    <option value="75">65–75 см</option>
    <option value="80">Более 75 см</option>
   </select>
-
   <label>Густота волос</label>
   <select id="hairThickness">
    <option value="">Не знаю, определит мастер</option>
@@ -344,7 +350,6 @@ a{color:#f2d69e}
    <option value="12">12 см</option>
    <option value="13">Более 12 см</option>
   </select>
-
   <label>Дата записи</label>
   <input id="bookingDate" type="date" onchange="loadBookingSlots()">
   <div id="bookingSlots"></div>
@@ -352,9 +357,7 @@ a{color:#f2d69e}
   <div id="bookingStatus"></div>
  </div>
 </div>
-
 <div id="celebration"></div>
-
 <div class="overlay" id="overlay">
  <div class="modal">
   <button class="close-modal" aria-label="Закрыть" onclick="closePrize()">×</button>
@@ -369,14 +372,11 @@ a{color:#f2d69e}
   <button class="secondary" onclick="openBooking()">Записаться на услугу 💜</button>
  </div>
 </div>
-
 <script>
 const tg=window.Telegram?.WebApp||null;
 if(tg){tg.ready();tg.expand();}
-
 const SHARE_URL="https://t.me/andreevawheelbot";
 const SHARE_TEXT="Попробуй получить подарок от ANDREEVA HAIR LAB 💜";
-
 let currentCode="";
 let spinning=false;
 let rotation=0;
@@ -384,168 +384,103 @@ let selectedBookingSlot=null;
 let wheelSectors=[];
 let wheelEnabled=true;
 let appSettings={};
-
 function safeText(value){return String(value??"");}
 function setStatus(message){document.getElementById("status").textContent=message;}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-
+/* Неоновая палитра с чередованием четырёх оттенков */
+const NEON_COLORS=["#176BFF","#7B2CFF","#FF2DAA","#B65CFF"];
 function sectorColor(color,index){
- if(/^#[0-9a-f]{6}$/i.test(color||""))return color;
- return index%2===0?"#754a9c":"#39234f";
+ return NEON_COLORS[index%NEON_COLORS.length];
 }
-
-/* Переносим длинные названия на несколько строк */
-function wrapPrizeName(name,maxChars){
- const words=safeText(name||"Подарок").trim().split(/\s+/).filter(Boolean);
- const lines=[];
- let line="";
-
- words.forEach(word=>{
-  if(word.length>maxChars){
-   if(line){lines.push(line);line="";}
-   for(let i=0;i<word.length;i+=maxChars){
-    lines.push(word.slice(i,i+maxChars));
-   }
-   return;
-  }
-  const candidate=line?line+" "+word:word;
-  if(candidate.length>maxChars){
-   if(line)lines.push(line);
-   line=word;
-  }else{
-   line=candidate;
-  }
- });
-
- if(line)lines.push(line);
-
- if(lines.length>3){
-  lines.length=3;
-  const last=lines[2];
-  lines[2]=last.length>=maxChars?last.slice(0,maxChars-1)+"…":last+"…";
- }
- return lines;
-}
-
+/* Каждая подпись — строго одна строка вдоль радиуса сектора */
 function renderWheel(sectors){
  const group=document.getElementById("wheel");
  group.innerHTML="";
  const count=sectors.length;
  if(!count)return;
-
  const step=360/count;
  const ns="http://www.w3.org/2000/svg";
  const textColor=/^#[0-9a-f]{6}$/i.test(appSettings.wheel_text_color||"")
-  ?appSettings.wheel_text_color:"#17131B";
-
+  ?appSettings.wheel_text_color:"#FFFFFF";
  sectors.forEach((sector,index)=>{
   const start=-90+index*step;
   const end=start+step;
-
   const x1=200+200*Math.cos(start*Math.PI/180);
   const y1=200+200*Math.sin(start*Math.PI/180);
   const x2=200+200*Math.cos(end*Math.PI/180);
   const y2=200+200*Math.sin(end*Math.PI/180);
-
   const path=document.createElementNS(ns,"path");
   path.setAttribute("class","sector");
   path.setAttribute("fill",sectorColor(sector.color,index));
   path.setAttribute("d",`M 200 200 L ${x1} ${y1} A 200 200 0 ${step>180?1:0} 1 ${x2} ${y2} Z`);
   group.appendChild(path);
-
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
-
-  /* Подпись идёт радиально — от центра сектора к внешнему краю */
-  const radius=count>9?116:130;
+  /* Подпись располагается по направлению от центра к краю */
+  const radius=count>9?116:126;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
-
-  const maxTextWidth=Math.max(35,2*radius*Math.sin((step/2)*Math.PI/180)-9);
-  const maxChars=count>9?7:12;
-  const lines=wrapPrizeName(sector.name,maxChars);
-
   const label=document.createElementNS(ns,"text");
   label.setAttribute("class","prize-label");
   label.setAttribute("x",tx);
   label.setAttribute("y",ty);
   label.setAttribute("fill",textColor);
-
-  /*
-   * Поворот по радиусу вместо касательной.
-   * На левой половине колеса переворачиваем на 180°,
-   * чтобы подписи оставались читаемыми.
-   */
+  label.setAttribute("text-anchor","middle");
+  label.setAttribute("dominant-baseline","middle");
+  /* Разворачиваем надписи слева, чтобы их было удобно читать */
   let labelAngle=middle;
   const normalizedAngle=((labelAngle%360)+360)%360;
   if(normalizedAngle>90&&normalizedAngle<270){
    labelAngle+=180;
   }
-
   label.setAttribute("transform",`rotate(${labelAngle},${tx},${ty})`);
-  label.setAttribute("text-anchor","middle");
-
-  const fontSize=count>9?17:18;
+  /* Не переносим название: подбираем размер под одну строку */
+  const fontSize=count>9?16:18;
   label.setAttribute("font-size",fontSize);
-
-  const lineHeight=count>9?15:18;
-  const firstDy=-((lines.length-1)*lineHeight)/2;
-
-  lines.forEach((line,lineIndex)=>{
-   const tspan=document.createElementNS(ns,"tspan");
-   tspan.setAttribute("x",tx);
-   tspan.setAttribute("dy",lineIndex===0?firstDy:lineHeight);
-   tspan.textContent=line;
-   label.appendChild(tspan);
-  });
-
+  label.textContent=safeText(sector.name||"Подарок").trim().replace(/\s+/g," ");
   group.appendChild(label);
-
+  const maxTextWidth=126;
   const measuredWidth=label.getComputedTextLength();
   if(measuredWidth>maxTextWidth){
-   const adjustedSize=Math.max(10,fontSize*maxTextWidth/measuredWidth);
+   const adjustedSize=Math.max(8,fontSize*maxTextWidth/measuredWidth);
    label.setAttribute("font-size",adjustedSize.toFixed(1));
+   /* Для очень длинных названий сжимаем строку, но не переносим её */
+   const finalWidth=label.getComputedTextLength();
+   if(finalWidth>maxTextWidth){
+    label.setAttribute("textLength",maxTextWidth);
+    label.setAttribute("lengthAdjust","spacingAndGlyphs");
+   }
   }
  });
 }
-
 function applySettings(settings){
  appSettings=settings||{};
  const appColor=settings.app_background;
- const wheelColor=settings.wheel_background;
  const textColor=settings.wheel_text_color;
-
  if(/^#[0-9a-f]{6}$/i.test(appColor||"")){
   document.body.style.background=`radial-gradient(ellipse at 50% 20%, ${appColor} 0%, ${appColor} 45%, #10091c 100%)`;
  }
- if(/^#[0-9a-f]{6}$/i.test(wheelColor||"")){
-  document.querySelector(".wheel-frame").style.background=wheelColor;
- }
+ /* Неоновый обод и цвета секторов задаются дизайном колеса */
+ document.querySelector(".wheel-frame").style.background="";
  if(/^#[0-9a-f]{6}$/i.test(textColor||"")){
   document.documentElement.style.setProperty("--wheel-text-color",textColor);
  }
 }
-
 async function loadWheelConfig(){
  try{
   const response=await fetch("/api/wheel/config");
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось загрузить колесо");
-
   const settings=data.settings||data;
   applySettings(settings);
-
   wheelEnabled=settings.wheel_enabled!==false;
   wheelSectors=Array.isArray(data.sectors)?data.sectors:
     Array.isArray(data.prizes)?data.prizes:[];
-
   if(wheelSectors.length)renderWheel(wheelSectors);
-
   document.getElementById("wheelWrap").style.display=wheelEnabled?"block":"none";
   document.getElementById("wheelDecor").style.display=wheelEnabled?"flex":"none";
   document.getElementById("spinButton").style.display=wheelEnabled?"block":"none";
   document.getElementById("wheelNote").style.display=wheelEnabled?"block":"none";
-
   if(!wheelEnabled){
    document.querySelector("h1").textContent="ANDREEVA HAIR LAB";
    document.querySelector(".subtitle").innerHTML="Буду рада видеть тебя в студии! ✨";
@@ -558,7 +493,6 @@ async function loadWheelConfig(){
   setStatus("Не удалось загрузить настройки. Попробуй обновить приложение.");
  }
 }
-
 async function shareWheel(){
  const url=SHARE_URL;
  const text=SHARE_TEXT;
@@ -588,7 +522,6 @@ async function shareWheel(){
   alert("Ссылка на колесо: "+url);
  }
 }
-
 function celebrate(){
  const area=document.getElementById("celebration");
  const symbols=["⭐","✨","❄️","💜","🎀","✦","🍬"];
@@ -605,7 +538,6 @@ function celebrate(){
  }
  setTimeout(()=>{area.style.display="none";area.innerHTML="";},6500);
 }
-
 function findPrizeSector(data){
  const index=Number(data.sector_index??data.sector);
  if(Number.isFinite(index)&&index>0){
@@ -615,10 +547,8 @@ function findPrizeSector(data){
   s.name===data.prize||s.code===data.prize_code||s.code===data.code
  )||null;
 }
-
 async function spin(){
  if(spinning)return;
-
  if(!tg||!tg.initData){
   setStatus("Открой колесо через Telegram-бота @andreevawheelbot.");
   return;
@@ -631,58 +561,42 @@ async function spin(){
   setStatus("Колесо ещё загружается. Попробуй немного позже.");
   return;
  }
-
  spinning=true;
  const button=document.getElementById("spinButton");
  button.disabled=true;
  button.textContent="Готовим твой подарок…";
  setStatus("✨ Сейчас узнаем, какой подарок тебя ждёт…");
-
  try{
   const response=await fetch("/api/spin",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
-
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось получить результат");
-
   const sector=findPrizeSector(data);
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
-
   currentCode=data.code||"";
-
   setStatus("💜 Твой подарок уже выбран… Колесо запускается!");
   await wait(900);
-
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
-
   const target=(360-(index+0.5)*step+360)%360;
   const current=((rotation%360)+360)%360;
   const extra=(target-current+360)%360;
-
   rotation+=360*8+extra;
-
   button.textContent="Колесо вращается…";
   setStatus("✨ Удача уже рядом…");
-
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
-
   await wait(10700);
-
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
-
   celebrate();
-
   setStatus(data.already_played?
    "Это твой ранее сохранённый подарок 💛":
    "Твой подарок сохранён! 💛"
   );
-
  }catch(error){
   setStatus(error.message||"Не удалось связаться с сервером. Попробуй позже.");
  }finally{
@@ -691,7 +605,6 @@ async function spin(){
   button.textContent="Крутить колесо!";
  }
 }
-
 function closePrize(){
  document.getElementById("overlay").style.display="none";
 }
@@ -699,7 +612,6 @@ function returnToBooking(){
  closePrize();
  openBooking();
 }
-
 async function copyCode(){
  try{
   if(navigator.clipboard?.writeText){
@@ -712,13 +624,11 @@ async function copyCode(){
   alert("Кодовое слово скопировано! 💛");
  }catch(e){alert("Твоё кодовое слово: "+currentCode);}
 }
-
 function book(){
  const message=encodeURIComponent("Здравствуйте! Хочу записаться и воспользоваться подарком: "+currentCode);
  const url="https://t.me/nastaybluu?text="+message;
  if(tg)tg.openTelegramLink(url);else window.location.href=url;
 }
-
 function openBooking(){
  document.getElementById("overlay").style.display="none";
  document.getElementById("bookingSection").style.display="block";
@@ -727,39 +637,30 @@ function openBooking(){
 function closeBooking(){
  document.getElementById("bookingSection").style.display="none";
 }
-
 async function loadBookingSlots(){
  const date=document.getElementById("bookingDate").value;
  const area=document.getElementById("bookingSlots");
  const status=document.getElementById("bookingStatus");
-
  selectedBookingSlot=null;
  area.innerHTML="";
  status.textContent="";
  if(!date)return;
-
  area.textContent="Загружаем свободное время…";
-
  try{
   const response=await fetch("/api/booking/slots/"+encodeURIComponent(date));
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Ошибка загрузки");
-
   area.innerHTML="";
-
   if(!data.slots||!data.slots.length){
    area.textContent="На эту дату свободных окон пока нет. Попробуй выбрать другой день 💜";
    return;
   }
-
   data.slots.forEach(slot=>{
    const button=document.createElement("button");
    const time=new Date(slot.starts_at).toLocaleTimeString("ru-RU",{
     timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"
    });
-
    button.textContent=time+" · "+slot.duration_hours+" ч.";
-
    button.onclick=()=>{
     selectedBookingSlot=slot.id;
     area.querySelectorAll("button").forEach(item=>{
@@ -770,17 +671,14 @@ async function loadBookingSlots(){
     button.style.boxShadow="0 0 16px #f0d5ff";
     status.textContent="Выбрано время: "+time+" 💜";
    };
-
    area.appendChild(button);
   });
  }catch(error){
   area.textContent=error.message||"Не удалось загрузить свободное время.";
  }
 }
-
 async function sendBooking(){
  const status=document.getElementById("bookingStatus");
-
  if(!tg||!tg.initData){
   status.textContent="Открой приложение через Telegram.";
   return;
@@ -789,16 +687,13 @@ async function sendBooking(){
   status.textContent="Сначала выбери свободное время.";
   return;
  }
-
  const selected=Array.from(document.querySelectorAll('#bookingServices input[type="checkbox"]:checked'));
  if(!selected.length){
   status.textContent="Выбери хотя бы одну услугу.";
   return;
  }
-
  const lengthValue=document.getElementById("hairLength").value;
  const thicknessValue=document.getElementById("hairThickness").value;
-
  const services=selected.map(option=>{
   const treatment=["keratin","cold_restoration","cold"].includes(option.value);
   return {
@@ -807,11 +702,9 @@ async function sendBooking(){
    hair_thickness:treatment&&thicknessValue?Number(thicknessValue):null
   };
  });
-
  status.textContent="Отправляем заявку мастеру…";
  const button=document.getElementById("sendBookingButton");
  button.disabled=true;
-
  try{
   const response=await fetch("/api/booking/create",{
    method:"POST",
@@ -822,22 +715,18 @@ async function sendBooking(){
     services:services
    })
   });
-
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку");
-
   status.textContent="Заявка №"+data.appointment_id+" отправлена! Мастер подтвердит запись. 💜";
   selectedBookingSlot=null;
   document.getElementById("bookingSlots").innerHTML="";
   document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>item.checked=false);
-
  }catch(error){
   status.textContent=error.message;
  }finally{
   button.disabled=false;
  }
 }
-
 document.addEventListener("DOMContentLoaded",()=>{
  const today=new Date();
  const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
