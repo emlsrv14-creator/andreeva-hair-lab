@@ -26,6 +26,7 @@ from pydantic import BaseModel
 from app.booking import (
     init_booking_db,
     get_available_slots,
+    get_available_dates,
     create_appointment,
     create_admin_appointment,
     create_booking_slot,
