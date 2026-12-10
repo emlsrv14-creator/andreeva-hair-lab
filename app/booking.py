@@ -204,6 +204,7 @@ def init_booking_db():
                 )
             """)
 
+            
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS bonus_transactions (
                     id SERIAL PRIMARY KEY,
@@ -216,7 +217,8 @@ def init_booking_db():
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
-                        cur.execute("""
+
+            cur.execute("""
                 ALTER TABLE bonus_transactions
                 ADD COLUMN IF NOT EXISTS source_transaction_id INTEGER
             """)
@@ -232,6 +234,7 @@ def init_booking_db():
                 ADD COLUMN IF NOT EXISTS needs_consultation
                 BOOLEAN NOT NULL DEFAULT FALSE
             """)
+
 
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS marketing_consents (
