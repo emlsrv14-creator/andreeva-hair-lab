@@ -20,8 +20,6 @@ BONUS_PER_100_RUB = 10
 BONUS_RUB_VALUE = 0.1
 BONUS_EXPIRY_MONTHS = 6
 
-# Начальный каталог. Добавляется в базу только при первом запуске.
-# Последующие изменения в админке не перезаписываются.
 DEFAULT_SERVICES = [
     {
         "code": "keratin",
@@ -127,6 +125,15 @@ def get_connection():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
 
+def _add_months(value, months):
+    month = value.month - 1 + months
+    year = value.year + month // 12
+    month = month % 12 + 1
+    import calendar
+    day = min(value.day, calendar.monthrange(year, month)[1])
+    return value.replace(year=year, month=month, day=day)
+
+
 def init_booking_db():
     with get_connection() as conn:
         with conn.cursor() as cur:
@@ -154,6 +161,7 @@ def init_booking_db():
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS appointments (
                     id SERIAL PRIMARY KEY,
@@ -172,6 +180,7 @@ def init_booking_db():
                     notes TEXT
                 )
             """)
+
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS appointment_services (
                     id SERIAL PRIMARY KEY,
@@ -186,6 +195,7 @@ def init_booking_db():
                     needs_consultation BOOLEAN NOT NULL DEFAULT FALSE
                 )
             """)
+
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS bonus_transactions (
                     id SERIAL PRIMARY KEY,
@@ -198,6 +208,7 @@ def init_booking_db():
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             """)
+
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS marketing_consents (
                     id SERIAL PRIMARY KEY,
@@ -208,8 +219,17 @@ def init_booking_db():
             """)
 
             cur.execute("""
-                ALTER TABLE booking_slots
-                ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'available'
+                CREATE TABLE IF NOT EXISTS appointment_requests (
+                    id SERIAL PRIMARY KEY,
+                    appointment_id INTEGER NOT NULL
+                        REFERENCES appointments(id) ON DELETE CASCADE,
+                    telegram_id BIGINT NOT NULL,
+                    request_type TEXT NOT NULL,
+                    requested_starts_at TIMESTAMPTZ,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    decided_at TIMESTAMPTZ
+                )
             """)
 
             for column_sql in (
@@ -220,10 +240,17 @@ def init_booking_db():
                 "ADD COLUMN IF NOT EXISTS actual_amount INTEGER NOT NULL DEFAULT 0",
                 "ADD COLUMN IF NOT EXISTS discount_amount INTEGER NOT NULL DEFAULT 0",
                 "ADD COLUMN IF NOT EXISTS notes TEXT",
+                "ADD COLUMN IF NOT EXISTS reminder_24_sent BOOLEAN NOT NULL DEFAULT FALSE",
+                "ADD COLUMN IF NOT EXISTS reminder_2_sent BOOLEAN NOT NULL DEFAULT FALSE",
+                "ADD COLUMN IF NOT EXISTS bonuses_awarded INTEGER NOT NULL DEFAULT 0",
             ):
                 cur.execute(f"ALTER TABLE appointments {column_sql}")
 
-            # Добавляем стандартные услуги, не затрагивая уже настроенные.
+            cur.execute("""
+                ALTER TABLE booking_slots
+                ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'available'
+            """)
+
             for index, service in enumerate(DEFAULT_SERVICES):
                 cur.execute("""
                     INSERT INTO service_catalog
@@ -485,6 +512,143 @@ def calculate_bonus_discount(balance, service_price):
     return min(balance, int(service_price / BONUS_RUB_VALUE))
 
 
+def get_bonus_balance(telegram_id):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    COALESCE(SUM(
+                        CASE
+                            WHEN transaction_type = 'earn'
+                                 AND (expires_at IS NULL OR expires_at > NOW())
+                            THEN amount
+                            WHEN transaction_type = 'redeem'
+                            THEN -ABS(amount)
+                            ELSE 0
+                        END
+                    ), 0) AS balance
+                FROM bonus_transactions
+                WHERE telegram_id = %s
+            """, (telegram_id,))
+            return max(0, int(cur.fetchone()["balance"] or 0))
+
+
+def get_bonus_history(telegram_id, limit=50):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT id, amount, transaction_type, description,
+                       appointment_id, expires_at, created_at
+                FROM bonus_transactions
+                WHERE telegram_id = %s
+                ORDER BY created_at DESC
+                LIMIT %s
+            """, (telegram_id, max(1, min(int(limit), 200))))
+            return [dict(row) for row in cur.fetchall()]
+
+
+def redeem_bonuses(telegram_id, appointment_id, bonus_amount):
+    bonus_amount = int(bonus_amount)
+    if bonus_amount <= 0:
+        raise ValueError("Укажи количество бонусов для списания")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", (int(telegram_id),))
+            cur.execute("""
+                SELECT actual_amount, discount_amount, status
+                FROM appointments
+                WHERE id = %s AND telegram_id = %s
+                FOR UPDATE
+            """, (appointment_id, telegram_id))
+            appointment = cur.fetchone()
+            if not appointment:
+                raise ValueError("Запись не найдена")
+            if appointment["status"] not in ("pending", "confirmed"):
+                raise ValueError("Нельзя списать бонусы по этой записи")
+
+            cur.execute("""
+                SELECT COALESCE(SUM(
+                    CASE
+                        WHEN transaction_type = 'earn'
+                             AND (expires_at IS NULL OR expires_at > NOW())
+                        THEN amount
+                        WHEN transaction_type = 'redeem'
+                        THEN -ABS(amount)
+                        ELSE 0
+                    END
+                ), 0) AS balance
+                FROM bonus_transactions
+                WHERE telegram_id = %s
+            """, (telegram_id,))
+            balance = max(0, int(cur.fetchone()["balance"] or 0))
+
+            maximum = max(0, int(appointment["actual_amount"] or 0) -
+                          int(appointment["discount_amount"] or 0))
+            maximum_bonuses = int(maximum / BONUS_RUB_VALUE)
+
+            if bonus_amount > balance:
+                raise ValueError("Недостаточно бонусов")
+            if bonus_amount > maximum_bonuses:
+                raise ValueError("Сумма списания превышает стоимость услуги")
+
+            cur.execute("""
+                INSERT INTO bonus_transactions
+                    (telegram_id, amount, transaction_type, description, appointment_id)
+                VALUES (%s, %s, 'redeem', %s, %s)
+            """, (
+                telegram_id, bonus_amount,
+                f"Списание бонусов за запись №{appointment_id}",
+                appointment_id
+            ))
+            return {
+                "success": True,
+                "redeemed": bonus_amount,
+                "discount_rub": int(bonus_amount * BONUS_RUB_VALUE),
+                "balance": balance - bonus_amount
+            }
+
+
+# -------------------- СОГЛАСИЕ НА РАССЫЛКУ --------------------
+
+def set_marketing_consent(telegram_id, consent):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO marketing_consents (telegram_id, consent, updated_at)
+                VALUES (%s, %s, NOW())
+                ON CONFLICT (telegram_id) DO UPDATE
+                SET consent = EXCLUDED.consent, updated_at = NOW()
+                RETURNING telegram_id, consent, updated_at
+            """, (telegram_id, bool(consent)))
+            row = cur.fetchone()
+            return dict(row)
+
+
+def get_marketing_consent(telegram_id):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT consent, updated_at
+                FROM marketing_consents
+                WHERE telegram_id = %s
+            """, (telegram_id,))
+            row = cur.fetchone()
+            return dict(row) if row else {"consent": False, "updated_at": None}
+
+
+def list_marketing_consents(consent=True):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT telegram_id, consent, updated_at
+                FROM marketing_consents
+                WHERE consent = %s
+                ORDER BY updated_at DESC
+            """, (bool(consent),))
+            return [dict(row) for row in cur.fetchall()]
+
+
 # -------------------- ЗАПИСЬ И СЛОТЫ --------------------
 
 def release_expired_bookings(cur):
@@ -638,6 +802,8 @@ def get_admin_calendar(year, month):
                     a.estimated_max,
                     a.needs_consultation,
                     a.notes,
+                    a.actual_amount,
+                    a.discount_amount,
                     COALESCE(
                         (SELECT string_agg(aps.service_name, ', ' ORDER BY aps.id)
                          FROM appointment_services aps
@@ -682,6 +848,8 @@ def get_admin_calendar(year, month):
                     "estimated_max": row["estimated_max"],
                     "needs_consultation": row["needs_consultation"],
                     "notes": row["notes"],
+                    "actual_amount": row["actual_amount"],
+                    "discount_amount": row["discount_amount"],
                 })
 
             return {"year": year, "month": month, "events": events}
@@ -851,3 +1019,494 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
                 "needs_consultation": needs_consultation,
                 "message": "Заявка отправлена мастеру",
             }
+
+
+# -------------------- АДМИНИСТРАТОР: ЗАПИСИ --------------------
+
+def create_admin_appointment(
+    telegram_id, client_name, username, slot_id, services,
+    notes=None, status="confirmed"
+):
+    result = create_appointment(
+        telegram_id, client_name, username, slot_id, services
+    )
+    appointment_id = result["appointment_id"]
+
+    if status == "confirmed":
+        update_appointment_status(appointment_id, "confirmed")
+    elif status != "pending":
+        raise ValueError("Недопустимый начальный статус")
+
+    if notes:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE appointments SET notes = %s WHERE id = %s",
+                    (str(notes)[:2000], appointment_id)
+                )
+
+    result["status"] = status
+    return result
+
+
+def delete_appointment(appointment_id):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(741852)")
+            cur.execute("""
+                SELECT id, slot_id
+                FROM appointments
+                WHERE id = %s
+                FOR UPDATE
+            """, (appointment_id,))
+            appointment = cur.fetchone()
+            if not appointment:
+                raise ValueError("Запись не найдена")
+
+            cur.execute(
+                "DELETE FROM appointments WHERE id = %s",
+                (appointment_id,)
+            )
+            cur.execute("""
+                UPDATE booking_slots
+                SET status = 'available'
+                WHERE id = %s
+                  AND status != 'cancelled'
+                  AND NOT EXISTS (
+                      SELECT 1 FROM appointments
+                      WHERE slot_id = %s AND status IN ('pending', 'confirmed')
+                  )
+            """, (appointment["slot_id"], appointment["slot_id"]))
+            return {"success": True}
+
+
+def update_appointment_payment(
+    appointment_id, actual_amount, discount_amount=0, notes=None
+):
+    actual_amount = int(actual_amount)
+    discount_amount = int(discount_amount)
+
+    if actual_amount < 0 or discount_amount < 0:
+        raise ValueError("Суммы не могут быть отрицательными")
+    if discount_amount > actual_amount:
+        raise ValueError("Скидка не может быть больше суммы оплаты")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(741852)")
+            cur.execute("""
+                SELECT id, telegram_id, status, bonuses_awarded
+                FROM appointments
+                WHERE id = %s
+                FOR UPDATE
+            """, (appointment_id,))
+            appointment = cur.fetchone()
+            if not appointment:
+                raise ValueError("Запись не найдена")
+            if appointment["status"] not in ("attended", "confirmed"):
+                raise ValueError("Сначала отметь запись как посещённую")
+
+            cur.execute("""
+                UPDATE appointments
+                SET actual_amount = %s,
+                    discount_amount = %s,
+                    notes = COALESCE(%s, notes)
+                WHERE id = %s
+            """, (
+                actual_amount, discount_amount,
+                str(notes)[:2000] if notes is not None else None,
+                appointment_id
+            ))
+
+            # Начисляем бонусы только один раз.
+            # При повторном сохранении оплаты повторного начисления не будет.
+            if int(appointment["bonuses_awarded"] or 0) == 0:
+                paid_amount = max(0, actual_amount - discount_amount)
+                earned = calculate_earned_bonuses(paid_amount)
+                if earned:
+                    expires_at = _add_months(datetime.now(TIMEZONE), BONUS_EXPIRY_MONTHS)
+                    cur.execute("""
+                        INSERT INTO bonus_transactions
+                            (telegram_id, amount, transaction_type,
+                             description, appointment_id, expires_at)
+                        VALUES (%s, %s, 'earn', %s, %s, %s)
+                    """, (
+                        appointment["telegram_id"], earned,
+                        f"Начисление за посещение №{appointment_id}",
+                        appointment_id, expires_at
+                    ))
+                cur.execute("""
+                    UPDATE appointments
+                    SET bonuses_awarded = %s
+                    WHERE id = %s
+                """, (earned if earned else -1, appointment_id))
+
+            return {
+                "success": True,
+                "actual_amount": actual_amount,
+                "discount_amount": discount_amount,
+                "paid_amount": max(0, actual_amount - discount_amount),
+                "earned_bonuses": max(0, int(appointment["bonuses_awarded"] or 0))
+            }
+
+
+def get_appointment(appointment_id):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT a.*,
+                       s.starts_at,
+                       s.duration_hours,
+                       COALESCE(
+                           (SELECT json_agg(json_build_object(
+                               'service_code', aps.service_code,
+                               'service_name', aps.service_name,
+                               'hair_length', aps.hair_length,
+                               'hair_thickness', aps.hair_thickness,
+                               'price_min', aps.price_min,
+                               'price_max', aps.price_max,
+                               'needs_consultation', aps.needs_consultation
+                           ) ORDER BY aps.id)
+                           FROM appointment_services aps
+                           WHERE aps.appointment_id = a.id),
+                           '[]'::json
+                       ) AS services
+                FROM appointments a
+                JOIN booking_slots s ON s.id = a.slot_id
+                WHERE a.id = %s
+            """, (appointment_id,))
+            row = cur.fetchone()
+            return dict(row) if row else None
+
+
+# -------------------- КЛИЕНТЫ И ИСТОРИЯ --------------------
+
+def search_clients(query, limit=50):
+    query = str(query or "").strip()
+    if not query:
+        return []
+
+    pattern = "%" + query.replace("%", r"\%").replace("_", r"\_") + "%"
+    try:
+        telegram_id = int(query)
+    except ValueError:
+        telegram_id = None
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    a.telegram_id,
+                    MAX(a.client_name) AS client_name,
+                    MAX(a.username) AS username,
+                    COUNT(*) AS appointments_count,
+                    MAX(a.created_at) AS last_visit,
+                    COALESCE(SUM(
+                        CASE WHEN a.status = 'attended'
+                        THEN GREATEST(a.actual_amount - a.discount_amount, 0)
+                        ELSE 0 END
+                    ), 0) AS total_paid
+                FROM appointments a
+                WHERE a.client_name ILIKE %s
+                   OR a.username ILIKE %s
+                   OR (%s IS NOT NULL AND a.telegram_id = %s)
+                GROUP BY a.telegram_id
+                ORDER BY MAX(a.created_at) DESC
+                LIMIT %s
+            """, (pattern, pattern, telegram_id, telegram_id,
+                  max(1, min(int(limit), 100))))
+            return [dict(row) for row in cur.fetchall()]
+
+
+def get_client_history(telegram_id, limit=100):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    a.id AS appointment_id,
+                    a.status,
+                    a.created_at,
+                    a.actual_amount,
+                    a.discount_amount,
+                    a.estimated_min,
+                    a.estimated_max,
+                    a.needs_consultation,
+                    a.notes,
+                    s.starts_at,
+                    s.duration_hours,
+                    COALESCE(
+                        string_agg(aps.service_name, ', ' ORDER BY aps.id),
+                        ''
+                    ) AS services
+                FROM appointments a
+                JOIN booking_slots s ON s.id = a.slot_id
+                LEFT JOIN appointment_services aps
+                    ON aps.appointment_id = a.id
+                WHERE a.telegram_id = %s
+                GROUP BY a.id, s.starts_at, s.duration_hours
+                ORDER BY s.starts_at DESC
+                LIMIT %s
+            """, (telegram_id, max(1, min(int(limit), 200))))
+            appointments = [dict(row) for row in cur.fetchall()]
+
+    return {
+        "telegram_id": telegram_id,
+        "bonus_balance": get_bonus_balance(telegram_id),
+        "marketing_consent": get_marketing_consent(telegram_id)["consent"],
+        "appointments": appointments
+    }
+
+
+# -------------------- ЗАПРОСЫ НА ПЕРЕНОС И ОТМЕНУ --------------------
+
+def create_appointment_request(
+    appointment_id, telegram_id, request_type, requested_starts_at=None
+):
+    request_type = str(request_type or "").lower()
+    if request_type not in ("cancel", "reschedule"):
+        raise ValueError("Неизвестный тип запроса")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT a.id, a.telegram_id, a.status, s.starts_at
+                FROM appointments a
+                JOIN booking_slots s ON s.id = a.slot_id
+                WHERE a.id = %s AND a.telegram_id = %s
+            """, (appointment_id, telegram_id))
+            appointment = cur.fetchone()
+            if not appointment:
+                raise ValueError("Запись не найдена")
+            if appointment["status"] != "confirmed":
+                raise ValueError("Изменить можно только подтверждённую запись")
+
+            now = datetime.now(TIMEZONE)
+            starts_at = appointment["starts_at"].astimezone(TIMEZONE)
+            if starts_at - now < timedelta(hours=24):
+                raise ValueError("Отмена или перенос доступны не позднее чем за 24 часа")
+
+            if request_type == "reschedule":
+                if not requested_starts_at:
+                    raise ValueError("Укажи желаемую дату и время")
+                if isinstance(requested_starts_at, str):
+                    requested_starts_at = datetime.fromisoformat(
+                        requested_starts_at.replace("Z", "+00:00")
+                    )
+                if requested_starts_at.tzinfo is None:
+                    requested_starts_at = requested_starts_at.replace(tzinfo=TIMEZONE)
+
+            cur.execute("""
+                SELECT id FROM appointment_requests
+                WHERE appointment_id = %s AND status = 'pending'
+                LIMIT 1
+            """, (appointment_id,))
+            if cur.fetchone():
+                raise ValueError("По этой записи уже есть ожидающий запрос")
+
+            cur.execute("""
+                INSERT INTO appointment_requests
+                    (appointment_id, telegram_id, request_type, requested_starts_at)
+                VALUES (%s, %s, %s, %s)
+                RETURNING id
+            """, (
+                appointment_id, telegram_id, request_type,
+                requested_starts_at if request_type == "reschedule" else None
+            ))
+            return {"success": True, "request_id": cur.fetchone()["id"]}
+
+
+def list_appointment_requests(status="pending"):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    r.id,
+                    r.appointment_id,
+                    r.telegram_id,
+                    r.request_type,
+                    r.requested_starts_at,
+                    r.status,
+                    r.created_at,
+                    a.client_name,
+                    a.username,
+                    s.starts_at AS current_starts_at
+                FROM appointment_requests r
+                JOIN appointments a ON a.id = r.appointment_id
+                JOIN booking_slots s ON s.id = a.slot_id
+                WHERE (%s IS NULL OR r.status = %s)
+                ORDER BY r.created_at
+            """, (status, status))
+            return [dict(row) for row in cur.fetchall()]
+
+
+def decide_appointment_request(request_id, approve):
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(741852)")
+            cur.execute("""
+                SELECT r.*, a.slot_id, a.status AS appointment_status
+                FROM appointment_requests r
+                JOIN appointments a ON a.id = r.appointment_id
+                WHERE r.id = %s
+                FOR UPDATE OF r, a
+            """, (request_id,))
+            request = cur.fetchone()
+            if not request:
+                raise ValueError("Запрос не найден")
+            if request["status"] != "pending":
+                raise ValueError("Запрос уже обработан")
+
+            if not approve:
+                cur.execute("""
+                    UPDATE appointment_requests
+                    SET status = 'rejected', decided_at = NOW()
+                    WHERE id = %s
+                """, (request_id,))
+                return {"success": True, "status": "rejected"}
+
+            if request["request_type"] == "cancel":
+                cur.execute("""
+                    UPDATE appointments SET status = 'cancelled'
+                    WHERE id = %s AND status = 'confirmed'
+                """, (request["appointment_id"],))
+                cur.execute("""
+                    UPDATE booking_slots SET status = 'available'
+                    WHERE id = %s
+                """, (request["slot_id"],))
+
+            elif request["request_type"] == "reschedule":
+                new_start = request["requested_starts_at"]
+                if not new_start:
+                    raise ValueError("В запросе не указана новая дата")
+                cur.execute("""
+                    SELECT id FROM booking_slots
+                    WHERE status = 'available'
+                      AND starts_at = %s
+                      AND NOT EXISTS (
+                          SELECT 1 FROM appointments
+                          WHERE slot_id = booking_slots.id
+                            AND status IN ('pending', 'confirmed')
+                      )
+                    LIMIT 1
+                    FOR UPDATE
+                """, (new_start,))
+                new_slot = cur.fetchone()
+                if not new_slot:
+                    raise ValueError("Запрошенное время уже недоступно")
+
+                cur.execute("""
+                    UPDATE appointments
+                    SET slot_id = %s, reminder_24_sent = FALSE,
+                        reminder_2_sent = FALSE
+                    WHERE id = %s AND status = 'confirmed'
+                """, (new_slot["id"], request["appointment_id"]))
+                cur.execute("""
+                    UPDATE booking_slots SET status = 'reserved'
+                    WHERE id = %s
+                """, (new_slot["id"],))
+                cur.execute("""
+                    UPDATE booking_slots SET status = 'available'
+                    WHERE id = %s
+                """, (request["slot_id"],))
+
+            cur.execute("""
+                UPDATE appointment_requests
+                SET status = 'approved', decided_at = NOW()
+                WHERE id = %s
+            """, (request_id,))
+            return {"success": True, "status": "approved"}
+
+
+# -------------------- НАПОМИНАНИЯ --------------------
+
+def get_due_reminders():
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    a.id AS appointment_id,
+                    a.telegram_id,
+                    a.client_name,
+                    a.username,
+                    s.starts_at,
+                    s.duration_hours,
+                    CASE
+                        WHEN a.reminder_24_sent = FALSE
+                             AND s.starts_at BETWEEN NOW() + INTERVAL '23 hours'
+                                                 AND NOW() + INTERVAL '24 hours'
+                        THEN '24h'
+                        WHEN a.reminder_2_sent = FALSE
+                             AND s.starts_at BETWEEN NOW() + INTERVAL '1 hour'
+                                                 AND NOW() + INTERVAL '2 hours'
+                        THEN '2h'
+                    END AS reminder_type
+                FROM appointments a
+                JOIN booking_slots s ON s.id = a.slot_id
+                WHERE a.status = 'confirmed'
+                  AND (
+                    (a.reminder_24_sent = FALSE
+                     AND s.starts_at BETWEEN NOW() + INTERVAL '23 hours'
+                                         AND NOW() + INTERVAL '24 hours')
+                    OR
+                    (a.reminder_2_sent = FALSE
+                     AND s.starts_at BETWEEN NOW() + INTERVAL '1 hour'
+                                         AND NOW() + INTERVAL '2 hours')
+                  )
+                ORDER BY s.starts_at
+            """)
+            return [dict(row) for row in cur.fetchall()]
+
+
+def mark_reminder_sent(appointment_id, reminder_type):
+    column = {
+        "24h": "reminder_24_sent",
+        "2h": "reminder_2_sent"
+    }.get(reminder_type)
+    if not column:
+        raise ValueError("Неизвестный тип напоминания")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f"UPDATE appointments SET {column} = TRUE WHERE id = %s",
+                (appointment_id,)
+            )
+            return {"success": cur.rowcount > 0}
+
+
+# -------------------- СТАТИСТИКА --------------------
+
+def get_booking_stats(year=None, month=None):
+    params = []
+    date_filter = ""
+    if year is not None and month is not None:
+        first_day = date(int(year), int(month), 1)
+        next_month = date(
+            int(year) + (int(month) == 12),
+            1 if int(month) == 12 else int(month) + 1,
+            1
+        )
+        start = datetime.combine(first_day, datetime.min.time(), TIMEZONE)
+        end = datetime.combine(next_month, datetime.min.time(), TIMEZONE)
+        date_filter = " AND s.starts_at >= %s AND s.starts_at < %s"
+        params = [start, end]
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"""
+                SELECT
+                    COUNT(*) FILTER (WHERE a.status = 'confirmed') AS confirmed,
+                    COUNT(*) FILTER (WHERE a.status = 'attended') AS attended,
+                    COUNT(*) FILTER (WHERE a.status = 'no_show') AS no_show,
+                    COUNT(*) FILTER (WHERE a.status = 'pending') AS pending,
+                    COALESCE(SUM(
+                        CASE WHEN a.status = 'attended'
+                        THEN GREATEST(a.actual_amount - a.discount_amount, 0)
+                        ELSE 0 END
+                    ), 0) AS revenue
+                FROM appointments a
+                JOIN booking_slots s ON s.id = a.slot_id
+                WHERE 1=1 {date_filter}
+            """, params)
+            row = cur.fetchone()
+            return {key: int(value or 0) for key, value in dict(row).items()}
