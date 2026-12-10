@@ -44,121 +44,26 @@ EXTRA_ADMIN_IDS = {"1166841393"}
 CHANNEL_ID = os.getenv("CHANNEL_ID", "@andreevahairlab")
 WEBAPP_URL = "https://andreeva-hair-lab-production.up.railway.app/"
 
-
-# ---------------------------------------------------------
-# НАСТРОЙКИ 12 СЕКТОРОВ КОЛЕСА
-# ---------------------------------------------------------
-
 DEFAULT_WHEEL_PRIZES = [
-    {
-        "sector_index": 1,
-        "name": "Купон на 500 ₽",
-        "code": "ЗОЛОТО500",
-        "weight": 18,
-        "max_wins": None,
-        "is_active": True,
-        "color": "#D9B56D",
-    },
-    {
-        "sector_index": 2,
-        "name": "Купон на 1 000 ₽",
-        "code": "ЛЕПЕСТОК1000",
-        "weight": 14,
-        "max_wins": None,
-        "is_active": True,
-        "color": "#8C6BB1",
-    },
-    {
-        "sector_index": 3,
-        "name": "Холодный уход",
-        "code": "ШЁЛК",
-        "weight": 18,
-        "max_wins": None,
-        "is_active": True,
-        "color": "#D9B56D",
-    },
-    {
-        "sector_index": 4,
-        "name": "Скидка 10%",
-        "code": "КОМЕТА10",
-        "weight": 18,
-        "max_wins": None,
-        "is_active": True,
-        "color": "#8C6BB1",
-    },
-    {
-        "sector_index": 5,
-        "name": "Скидка 15%",
-        "code": "ЖЕМЧУГ15",
-        "weight": 18,
-        "max_wins": None,
-        "is_active": True,
-        "color": "#D9B56D",
-    },
-    {
-        "sector_index": 6,
-        "name": "Скидка 20%",
-        "code": "МАГИЯ20",
-        "weight": 14,
-        "max_wins": None,
-        "is_active": True,
-        "color": "#8C6BB1",
-    },
-    {
-        "sector_index": 7,
-        "name": "Новый подарок 7",
-        "code": "ПОДАРОК7",
-        "weight": 0,
-        "max_wins": None,
-        "is_active": False,
-        "color": "#D9B56D",
-    },
-    {
-        "sector_index": 8,
-        "name": "Новый подарок 8",
-        "code": "ПОДАРОК8",
-        "weight": 0,
-        "max_wins": None,
-        "is_active": False,
-        "color": "#8C6BB1",
-    },
-    {
-        "sector_index": 9,
-        "name": "Новый подарок 9",
-        "code": "ПОДАРОК9",
-        "weight": 0,
-        "max_wins": None,
-        "is_active": False,
-        "color": "#D9B56D",
-    },
-    {
-        "sector_index": 10,
-        "name": "Новый подарок 10",
-        "code": "ПОДАРОК10",
-        "weight": 0,
-        "max_wins": None,
-        "is_active": False,
-        "color": "#8C6BB1",
-    },
-    {
-        "sector_index": 11,
-        "name": "Новый подарок 11",
-        "code": "ПОДАРОК11",
-        "weight": 0,
-        "max_wins": None,
-        "is_active": False,
-        "color": "#D9B56D",
-    },
-    {
-        "sector_index": 12,
-        "name": "Новый подарок 12",
-        "code": "ПОДАРОК12",
-        "weight": 0,
-        "max_wins": None,
-        "is_active": False,
-        "color": "#8C6BB1",
-    },
+    {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 2, "name": "Купон на 1 000 ₽", "code": "ЛЕПЕСТОК1000", "weight": 14, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 3, "name": "Холодный уход", "code": "ШЁЛК", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 4, "name": "Скидка 10%", "code": "КОМЕТА10", "weight": 18, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 5, "name": "Скидка 15%", "code": "ЖЕМЧУГ15", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 6, "name": "Скидка 20%", "code": "МАГИЯ20", "weight": 14, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 7, "name": "Новый подарок 7", "code": "ПОДАРОК7", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
+    {"sector_index": 8, "name": "Новый подарок 8", "code": "ПОДАРОК8", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
+    {"sector_index": 9, "name": "Новый подарок 9", "code": "ПОДАРОК9", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
+    {"sector_index": 10, "name": "Новый подарок 10", "code": "ПОДАРОК10", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
+    {"sector_index": 11, "name": "Новый подарок 11", "code": "ПОДАРОК11", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
+    {"sector_index": 12, "name": "Новый подарок 12", "code": "ПОДАРОК12", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
 ]
+
+DEFAULT_APP_SETTINGS = {
+    "wheel_enabled": True,
+    "wheel_background": "#171020",
+    "app_background": "#100D16",
+}
 
 
 # ---------------------------------------------------------
@@ -172,9 +77,9 @@ def admin_ids():
         ids.add(str(ADMIN_TELEGRAM_ID).strip())
 
     ids.update(
-        x.strip()
-        for x in ADMIN_TELEGRAM_IDS.split(",")
-        if x.strip()
+        item.strip()
+        for item in ADMIN_TELEGRAM_IDS.split(",")
+        if item.strip()
     )
 
     return ids
@@ -196,46 +101,36 @@ dp.include_router(router)
 
 def subscription_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
-        [
-            InlineKeyboardButton(
-                text="Подписаться на канал",
-                url="https://t.me/andreevahairlab",
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                text="Я подписалась",
-                callback_data="check_subscription",
-            )
-        ],
+        [InlineKeyboardButton(
+            text="Подписаться на канал",
+            url="https://t.me/andreevahairlab",
+        )],
+        [InlineKeyboardButton(
+            text="Я подписалась",
+            callback_data="check_subscription",
+        )],
     ])
 
 
 def consent_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
-        [
-            InlineKeyboardButton(
-                text="Согласна, участвовать 💛",
-                callback_data="accept_consent",
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                text="Не согласна",
-                callback_data="decline_consent",
-            )
-        ],
+        [InlineKeyboardButton(
+            text="Согласна, участвовать 💛",
+            callback_data="accept_consent",
+        )],
+        [InlineKeyboardButton(
+            text="Не согласна",
+            callback_data="decline_consent",
+        )],
     ])
 
 
 def webapp_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
-        [
-            InlineKeyboardButton(
-                text="Открыть колесо удачи",
-                web_app=WebAppInfo(url=WEBAPP_URL),
-            )
-        ]
+        [InlineKeyboardButton(
+            text="Открыть приложение",
+            web_app=WebAppInfo(url=WEBAPP_URL),
+        )]
     ])
 
 
@@ -248,11 +143,7 @@ def save_participant(user):
             DO UPDATE SET
                 name = EXCLUDED.name,
                 username = EXCLUDED.username
-        """, (
-            user.id,
-            user.full_name,
-            user.username,
-        ))
+        """, (user.id, user.full_name, user.username))
 
 
 @router.message(CommandStart())
@@ -266,15 +157,13 @@ async def start(message: Message):
     await message.answer(
         "Привет, красавица! 💛\n\n"
         "Добро пожаловать в ANDREEVA HAIR LAB!\n\n"
-        "Я приготовила для тебя небольшой подарок в благодарность "
-        "за то, что ты доверяешь мне заботу о своих волосах. ✨\n\n"
-        "После посещения ты можешь испытать удачу и покрутить "
-        "наше Колесо подарков!\n\n"
-        "Тебя ждут приятные бонусы, скидки и подарки для красоты "
-        "и здоровья волос. 🎁\n\n"
-        "Подпишись на наш канал, чтобы продолжить:\n\n"
+        "Здесь ты можешь записаться на процедуры по уходу "
+        "за волосами и познакомиться с нашими предложениями.\n\n"
+        "Если колесо подарков доступно, после подписки и согласия "
+        "ты также сможешь испытать удачу. 🎁\n\n"
+        "Подпишись на наш канал, чтобы продолжить:\n"
         "@andreevahairlab\n\n"
-        "Пусть сегодня удача будет на твоей стороне! 💛",
+        "Пусть сегодня будет прекрасный день! ✨",
         reply_markup=subscription_keyboard(),
     )
 
@@ -317,7 +206,6 @@ async def check_subscription(callback: CallbackQuery):
             return
 
         await callback.answer("Подписка подтверждена! 💛")
-
         await callback.message.answer(
             "Ура! Ты подписана на наш канал! ✨\n\n"
             "Перед участием ознакомься с информацией об обработке "
@@ -343,9 +231,8 @@ async def accept_consent(callback: CallbackQuery):
         """, (callback.from_user.id,))
 
     await callback.answer("Согласие сохранено! 💛")
-
     await callback.message.answer(
-        "Теперь можно открыть колесо удачи!",
+        "Теперь можно открыть приложение!",
         reply_markup=webapp_keyboard(),
     )
 
@@ -403,6 +290,8 @@ def verify_telegram_data(init_data):
 
         return json.loads(values["user"])
 
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(
             status_code=401,
@@ -478,6 +367,13 @@ class WheelSaveRequest(BaseModel):
     prizes: list[dict]
 
 
+class AdminSettingsSaveRequest(BaseModel):
+    init_data: str
+    wheel_enabled: bool | None = None
+    wheel_background: str | None = None
+    app_background: str | None = None
+
+
 def require_admin(init_data):
     user = verify_telegram_data(init_data)
 
@@ -491,10 +387,13 @@ def require_admin(init_data):
 
 
 # ---------------------------------------------------------
-# DATABASE: WHEEL SETTINGS
+# DATABASE: WHEEL AND APP SETTINGS
 # ---------------------------------------------------------
 
 def init_wheel_db():
+    if not DATABASE_URL:
+        return
+
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS wheel_prizes (
@@ -514,16 +413,19 @@ def init_wheel_db():
             ADD COLUMN IF NOT EXISTS prize_sector_id INTEGER
         """)
 
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS app_settings (
+                setting_key TEXT PRIMARY KEY,
+                setting_value JSONB NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+
         for prize in DEFAULT_WHEEL_PRIZES:
             conn.execute("""
                 INSERT INTO wheel_prizes (
-                    sector_index,
-                    name,
-                    code,
-                    weight,
-                    max_wins,
-                    is_active,
-                    color
+                    sector_index, name, code, weight,
+                    max_wins, is_active, color
                 )
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (sector_index) DO NOTHING
@@ -537,6 +439,13 @@ def init_wheel_db():
                 prize["color"],
             ))
 
+        for key, value in DEFAULT_APP_SETTINGS.items():
+            conn.execute("""
+                INSERT INTO app_settings (setting_key, setting_value)
+                VALUES (%s, %s::jsonb)
+                ON CONFLICT (setting_key) DO NOTHING
+            """, (key, json.dumps(value)))
+
         # Сохраняем привязку старых выигрышей к секторам.
         conn.execute("""
             UPDATE participants p
@@ -545,6 +454,29 @@ def init_wheel_db():
             WHERE p.prize = w.name
               AND p.prize_sector_id IS NULL
         """)
+
+
+def get_app_settings():
+    settings = dict(DEFAULT_APP_SETTINGS)
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("""
+            SELECT setting_key, setting_value
+            FROM app_settings
+        """).fetchall()
+
+    for key, value in rows:
+        if key in settings:
+            settings[key] = value
+
+    return settings
+
+
+def valid_hex_color(value):
+    return (
+        isinstance(value, str)
+        and re.fullmatch(r"#[0-9a-fA-F]{6}", value) is not None
+    )
 
 
 # ---------------------------------------------------------
@@ -597,7 +529,7 @@ async def lifespan(app):
 
 
 app = FastAPI(
-    title="ANDREEVA HAIR LAB Prize Wheel",
+    title="ANDREEVA HAIR LAB",
     lifespan=lifespan,
 )
 
@@ -613,10 +545,7 @@ def booking_slots(booking_date: str):
         return {"slots": get_available_slots(selected_date)}
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -628,10 +557,7 @@ def booking_slots(booking_date: str):
 @app.get("/api/booking/services")
 def booking_services():
     try:
-        return {
-            "services": list_services(active_only=True)
-        }
-
+        return {"services": list_services(active_only=True)}
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -653,10 +579,7 @@ async def booking_create(request: BookingRequest):
         )
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -696,46 +619,47 @@ def db_health():
 
 
 # ---------------------------------------------------------
-# PUBLIC WHEEL CONFIG
+# PUBLIC APP CONFIG
 # ---------------------------------------------------------
 
 @app.get("/api/wheel/config")
 def wheel_public_config():
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
             SELECT
-                sector_index,
-                name,
-                code,
-                weight,
-                max_wins,
-                is_active,
-                color
+                sector_index, name, color, is_active
             FROM wheel_prizes
             ORDER BY sector_index
         """).fetchall()
 
+    settings = get_app_settings()
+
     return {
+        "wheel_enabled": bool(settings["wheel_enabled"]),
+        "wheel_background": settings["wheel_background"],
+        "app_background": settings["app_background"],
         "sectors": [
             {
                 "sector_index": row[0],
                 "name": row[1],
-                "color": row[6],
-                "is_active": row[5],
+                "color": row[2],
+                "is_active": row[3],
             }
             for row in rows
-        ]
+        ],
     }
 
 
 # ---------------------------------------------------------
-# WHEEL ADMIN: PROBABILITY CALCULATION
+# WHEEL ADMIN: PROBABILITY
 # ---------------------------------------------------------
 
 def wheel_prizes_with_probability(rows):
     active_weight = sum(
-        row[3]
-        for row in rows
+        row[3] for row in rows
         if row[5] and row[3] > 0
     )
 
@@ -762,115 +686,122 @@ def wheel_prizes_with_probability(rows):
     return result
 
 
-@app.post("/api/admin/wheel/list")
-async def admin_wheel_list(request: AdminRequest):
-    require_admin(request.init_data)
-
+def fetch_wheel_prizes():
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
             SELECT
-                sector_index,
-                name,
-                code,
-                weight,
-                max_wins,
-                is_active,
-                color
+                sector_index, name, code, weight,
+                max_wins, is_active, color
             FROM wheel_prizes
             ORDER BY sector_index
         """).fetchall()
 
-    return {
-        "prizes": wheel_prizes_with_probability(rows)
-    }
+    return wheel_prizes_with_probability(rows)
+
+
+@app.post("/api/admin/wheel/list")
+async def admin_wheel_list(request: AdminRequest):
+    require_admin(request.init_data)
+    return {"prizes": fetch_wheel_prizes()}
 
 
 @app.post("/api/admin/wheel/save")
 async def admin_wheel_save(request: WheelSaveRequest):
     require_admin(request.init_data)
 
-    if len(request.prizes) != 12:
+    if not request.prizes:
         raise HTTPException(
             status_code=400,
-            detail="Нужно передать настройки всех 12 секторов",
+            detail="Выбери хотя бы один сектор для сохранения",
         )
 
+    prepared = []
     indexes = set()
 
-    with psycopg.connect(DATABASE_URL) as conn:
-        for item in request.prizes:
+    # Сначала проверяем весь набор, только затем меняем базу.
+    for item in request.prizes:
+        try:
+            index = int(item["sector_index"])
+            name = str(item["name"]).strip()
+            code = str(item["code"]).strip()
+            weight = int(item["weight"])
+            max_wins = item.get("max_wins")
+            active_value = item["is_active"]
+            color = str(item["color"]).strip()
+        except (KeyError, TypeError, ValueError):
+            raise HTTPException(
+                status_code=400,
+                detail="Проверь заполнение настроек секторов",
+            )
+
+        if index < 1 or index > 12 or index in indexes:
+            raise HTTPException(
+                status_code=400,
+                detail="Номера секторов должны быть от 1 до 12 без повторов",
+            )
+
+        indexes.add(index)
+
+        if not name or not code:
+            raise HTTPException(
+                status_code=400,
+                detail="Название и код приза не могут быть пустыми",
+            )
+
+        if weight < 0 or weight > 1000000:
+            raise HTTPException(
+                status_code=400,
+                detail="Вес должен быть от 0 до 1000000",
+            )
+
+        if not isinstance(active_value, bool):
+            raise HTTPException(
+                status_code=400,
+                detail="Статус сектора должен быть true или false",
+            )
+
+        if active_value and weight == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="У активного сектора вес должен быть больше нуля",
+            )
+
+        if max_wins in ("", None):
+            max_wins = None
+        else:
             try:
-                index = int(item["sector_index"])
-                name = str(item["name"]).strip()
-                code = str(item["code"]).strip()
-                weight = int(item["weight"])
-                max_wins = item.get("max_wins")
-                active = bool(item["is_active"])
-                color = str(item["color"]).strip()
-
-            except (KeyError, TypeError, ValueError):
+                max_wins = int(max_wins)
+            except (TypeError, ValueError):
                 raise HTTPException(
                     status_code=400,
-                    detail="Проверь заполнение настроек секторов",
+                    detail="Лимит должен быть целым числом",
                 )
 
-            if index < 1 or index > 12 or index in indexes:
+            if max_wins < 1:
                 raise HTTPException(
                     status_code=400,
-                    detail="Номера секторов должны быть от 1 до 12 без повторов",
+                    detail="Лимит выигрышей должен быть положительным числом",
                 )
 
-            indexes.add(index)
+        if not valid_hex_color(color):
+            raise HTTPException(
+                status_code=400,
+                detail="Цвет должен быть в формате #RRGGBB",
+            )
 
-            if not name or not code:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Название и код приза не могут быть пустыми",
-                )
+        prepared.append({
+            "sector_index": index,
+            "name": name,
+            "code": code,
+            "weight": weight,
+            "max_wins": max_wins,
+            "is_active": active_value,
+            "color": color,
+        })
 
-            if weight < 0 or weight > 1000000:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Вес должен быть от 0 до 1000000",
-                )
-
-            if active and weight == 0:
-                raise HTTPException(
-                    status_code=400,
-                    detail="У активного сектора вес должен быть больше нуля",
-                )
-
-            if max_wins in ("", None):
-                max_wins = None
-            else:
-                try:
-                    max_wins = int(max_wins)
-                except (TypeError, ValueError):
-                    raise HTTPException(
-                        status_code=400,
-                        detail="Лимит должен быть целым числом",
-                    )
-
-                if max_wins < 1:
-                    raise HTTPException(
-                        status_code=400,
-                        detail="Лимит выигрышей должен быть положительным числом",
-                    )
-
-            if (
-                len(color) != 7
-                or not color.startswith("#")
-                or any(
-                    char not in "0123456789abcdefABCDEF"
-                    for char in color[1:]
-                )
-            ):
-                raise HTTPException(
-                    status_code=400,
-                    detail="Цвет должен быть в формате #RRGGBB",
-                )
-
-            conn.execute("""
+    with psycopg.connect(DATABASE_URL) as conn:
+        for item in prepared:
+            result = conn.execute("""
                 UPDATE wheel_prizes
                 SET
                     name = %s,
@@ -881,38 +812,89 @@ async def admin_wheel_save(request: WheelSaveRequest):
                     color = %s,
                     updated_at = NOW()
                 WHERE sector_index = %s
+                RETURNING sector_index
             """, (
-                name,
-                code,
-                weight,
-                max_wins,
-                active,
-                color,
-                index,
-            ))
+                item["name"],
+                item["code"],
+                item["weight"],
+                item["max_wins"],
+                item["is_active"],
+                item["color"],
+                item["sector_index"],
+            )).fetchone()
 
-        if indexes != set(range(1, 13)):
-            raise HTTPException(
-                status_code=400,
-                detail="Не хватает одного или нескольких секторов",
-            )
-
-        rows = conn.execute("""
-            SELECT
-                sector_index,
-                name,
-                code,
-                weight,
-                max_wins,
-                is_active,
-                color
-            FROM wheel_prizes
-            ORDER BY sector_index
-        """).fetchall()
+            if not result:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Сектор {item['sector_index']} не найден",
+                )
 
     return {
         "success": True,
-        "prizes": wheel_prizes_with_probability(rows),
+        "saved_sectors": sorted(indexes),
+        "prizes": fetch_wheel_prizes(),
+    }
+
+
+# ---------------------------------------------------------
+# ADMIN: APP SETTINGS
+# ---------------------------------------------------------
+
+@app.post("/api/admin/settings")
+async def admin_settings(request: AdminRequest):
+    require_admin(request.init_data)
+
+    return {
+        "settings": get_app_settings()
+    }
+
+
+@app.post("/api/admin/settings/save")
+async def admin_settings_save(request: AdminSettingsSaveRequest):
+    require_admin(request.init_data)
+
+    updates = {}
+
+    if request.wheel_enabled is not None:
+        updates["wheel_enabled"] = request.wheel_enabled
+
+    if request.wheel_background is not None:
+        if not valid_hex_color(request.wheel_background):
+            raise HTTPException(
+                status_code=400,
+                detail="Цвет колеса должен быть в формате #RRGGBB",
+            )
+        updates["wheel_background"] = request.wheel_background
+
+    if request.app_background is not None:
+        if not valid_hex_color(request.app_background):
+            raise HTTPException(
+                status_code=400,
+                detail="Цвет фона приложения должен быть в формате #RRGGBB",
+            )
+        updates["app_background"] = request.app_background
+
+    if not updates:
+        raise HTTPException(
+            status_code=400,
+            detail="Нет настроек для сохранения",
+        )
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        for key, value in updates.items():
+            conn.execute("""
+                INSERT INTO app_settings (
+                    setting_key, setting_value, updated_at
+                )
+                VALUES (%s, %s::jsonb, NOW())
+                ON CONFLICT (setting_key) DO UPDATE SET
+                    setting_value = EXCLUDED.setting_value,
+                    updated_at = NOW()
+            """, (key, json.dumps(value)))
+
+    return {
+        "success": True,
+        "settings": get_app_settings(),
     }
 
 
@@ -926,19 +908,12 @@ async def spin(request: SpinRequest):
     telegram_id = int(user["id"])
 
     with psycopg.connect(DATABASE_URL) as conn:
-        # Защита от одновременного превышения лимита выигрышей.
-        conn.execute(
-            "SELECT pg_advisory_xact_lock(847291)"
-        )
+        conn.execute("SELECT pg_advisory_xact_lock(847291)")
 
         participant = conn.execute("""
             SELECT
-                name,
-                username,
-                prize,
-                code,
-                consent_at,
-                prize_sector_id
+                name, username, prize, code,
+                consent_at, prize_sector_id
             FROM participants
             WHERE telegram_id = %s
             FOR UPDATE
@@ -950,14 +925,7 @@ async def spin(request: SpinRequest):
                 detail="Start the bot first",
             )
 
-        (
-            name,
-            username,
-            old_prize,
-            old_code,
-            consent_at,
-            old_sector,
-        ) = participant
+        name, username, old_prize, old_code, consent_at, old_sector = participant
 
         if not consent_at:
             raise HTTPException(
@@ -965,7 +933,7 @@ async def spin(request: SpinRequest):
                 detail="Consent required",
             )
 
-        # Повторный запуск не меняет старый выигрыш.
+        # Старый результат доступен даже после отключения колеса.
         if old_prize:
             return {
                 "prize": old_prize,
@@ -974,12 +942,16 @@ async def spin(request: SpinRequest):
                 "already_played": True,
             }
 
+        settings = get_app_settings()
+        if not settings["wheel_enabled"]:
+            raise HTTPException(
+                status_code=403,
+                detail="Колесо подарков сейчас отключено",
+            )
+
         available = conn.execute("""
             SELECT
-                w.sector_index,
-                w.name,
-                w.code,
-                w.weight
+                w.sector_index, w.name, w.code, w.weight
             FROM wheel_prizes w
             WHERE w.is_active = TRUE
               AND w.weight > 0
@@ -1012,10 +984,7 @@ async def spin(request: SpinRequest):
 
         conn.execute("""
             UPDATE participants
-            SET
-                prize = %s,
-                code = %s,
-                prize_sector_id = %s
+            SET prize = %s, code = %s, prize_sector_id = %s
             WHERE telegram_id = %s
         """, (
             prize_name,
@@ -1024,7 +993,6 @@ async def spin(request: SpinRequest):
             telegram_id,
         ))
 
-    # Уведомление администраторам.
     if bot:
         for admin_id in admin_ids():
             try:
@@ -1082,10 +1050,7 @@ async def admin_services_list(request: AdminRequest):
     require_admin(request.init_data)
 
     try:
-        return {
-            "services": list_services(active_only=False)
-        }
-
+        return {"services": list_services(active_only=False)}
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -1107,17 +1072,10 @@ async def admin_services_save(request: AdminServiceSaveRequest):
             sort_order=request.sort_order,
             is_active=request.is_active,
         )
-
-        return {
-            "success": True,
-            "service": service,
-        }
+        return {"success": True, "service": service}
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -1140,10 +1098,7 @@ async def admin_services_toggle(request: AdminServiceToggleRequest):
         }
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -1163,13 +1118,8 @@ async def admin_participants(request: AdminRequest):
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
             SELECT
-                telegram_id,
-                name,
-                username,
-                prize,
-                code,
-                created_at,
-                coupon_used
+                telegram_id, name, username, prize,
+                code, created_at, coupon_used
             FROM participants
             WHERE prize IS NOT NULL
             ORDER BY created_at DESC
@@ -1230,10 +1180,7 @@ async def admin_stats(request: AdminRequest):
         "unused_coupons": unused,
         "used_coupons": used,
         "prizes": [
-            {
-                "name": row[0],
-                "count": row[1],
-            }
+            {"name": row[0], "count": row[1]}
             for row in prizes
         ],
     }
@@ -1251,9 +1198,7 @@ async def redeem_coupon(request: RedeemRequest):
               AND prize IS NOT NULL
               AND coupon_used = FALSE
             RETURNING telegram_id
-        """, (
-            request.participant_telegram_id,
-        )).fetchone()
+        """, (request.participant_telegram_id,)).fetchone()
 
     if not result:
         raise HTTPException(
@@ -1273,16 +1218,10 @@ async def admin_calendar(request: AdminCalendarRequest):
     require_admin(request.init_data)
 
     try:
-        return get_admin_calendar(
-            request.year,
-            request.month,
-        )
+        return get_admin_calendar(request.year, request.month)
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -1300,17 +1239,10 @@ async def admin_create_slot(request: AdminSlotRequest):
             request.starts_at,
             request.duration_hours,
         )
-
-        return {
-            "success": True,
-            "slot": slot,
-        }
+        return {"success": True, "slot": slot}
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -1327,10 +1259,7 @@ async def admin_cancel_slot(request: AdminCancelSlotRequest):
         return cancel_booking_slot(request.slot_id)
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -1340,9 +1269,7 @@ async def admin_cancel_slot(request: AdminCancelSlotRequest):
 
 
 @app.post("/api/admin/appointments/status")
-async def admin_update_appointment(
-    request: AdminAppointmentStatusRequest
-):
+async def admin_update_appointment(request: AdminAppointmentStatusRequest):
     require_admin(request.init_data)
 
     try:
@@ -1351,19 +1278,13 @@ async def admin_update_appointment(
             request.status,
         )
 
-        if bot and request.status in (
-            "confirmed",
-            "rejected",
-            "cancelled",
-        ):
+        if bot and request.status in ("confirmed", "rejected", "cancelled"):
             with psycopg.connect(DATABASE_URL) as conn:
                 row = conn.execute("""
                     SELECT telegram_id
                     FROM appointments
                     WHERE id = %s
-                """, (
-                    request.appointment_id,
-                )).fetchone()
+                """, (request.appointment_id,)).fetchone()
 
             if row:
                 messages = {
@@ -1389,10 +1310,7 @@ async def admin_update_appointment(
         return result
 
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error),
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception:
         raise HTTPException(
@@ -1414,14 +1332,12 @@ async def admin_command(message: Message):
     keyboard = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(
             text="Открыть админ-панель 🔐",
-            web_app=WebAppInfo(
-                url=WEBAPP_URL + "admin"
-            ),
+            web_app=WebAppInfo(url=WEBAPP_URL + "admin"),
         )
     ]])
 
     await message.answer(
-        "Панель управления ANDREEVA HAIR LAB 💛",
+        "Панель управления ANDREEVA HAIR LAB 💜",
         reply_markup=keyboard,
     )
 
