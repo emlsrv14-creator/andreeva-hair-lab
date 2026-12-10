@@ -1,3 +1,4 @@
+
 import os
 import asyncio
 import json
@@ -28,6 +29,9 @@ from app.booking import (
     get_admin_calendar,
     update_appointment_status,
     cancel_booking_slot,
+    list_services,
+    save_service,
+    set_service_active,
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,6 +52,7 @@ PRIZES = [
     {"name": "Скидка 20%", "code": "МАГИЯ20", "weight": 14},
 ]
 
+
 def admin_ids():
     ids = set(EXTRA_ADMIN_IDS)
     if ADMIN_TELEGRAM_ID:
@@ -55,8 +60,10 @@ def admin_ids():
     ids.update(x.strip() for x in ADMIN_TELEGRAM_IDS.split(",") if x.strip())
     return ids
 
+
 def is_admin(telegram_id):
     return str(telegram_id) in admin_ids()
+
 
 bot = Bot(token=BOT_TOKEN) if BOT_TOKEN else None
 dp = Dispatcher()
@@ -191,36 +198,62 @@ def verify_telegram_data(init_data):
 class SpinRequest(BaseModel):
     init_data: str
 
+
 class AdminRequest(BaseModel):
     init_data: str
+
 
 class RedeemRequest(BaseModel):
     init_data: str
     participant_telegram_id: int
+
 
 class BookingRequest(BaseModel):
     init_data: str
     slot_id: int
     services: list[dict]
 
+
 class AdminSlotRequest(BaseModel):
     init_data: str
     starts_at: str
     duration_hours: int
+
 
 class AdminCalendarRequest(BaseModel):
     init_data: str
     year: int
     month: int
 
+
 class AdminAppointmentStatusRequest(BaseModel):
     init_data: str
     appointment_id: int
     status: str
 
+
 class AdminCancelSlotRequest(BaseModel):
     init_data: str
     slot_id: int
+
+
+# Новые модели управления каталогом услуг.
+
+class AdminServiceSaveRequest(BaseModel):
+    init_data: str
+    name: str
+    pricing_type: str
+    pricing: dict
+    code: str | None = None
+    description: str = ""
+    sort_order: int = 0
+    is_active: bool = True
+
+
+class AdminServiceToggleRequest(BaseModel):
+    init_data: str
+    code: str
+    is_active: bool
 
 
 def require_admin(init_data):
@@ -275,6 +308,15 @@ def booking_slots(booking_date: str):
         raise HTTPException(status_code=400, detail=str(error))
     except Exception:
         raise HTTPException(status_code=500, detail="Не удалось загрузить свободное время")
+
+
+@app.get("/api/booking/services")
+def booking_services():
+    """Активные услуги для клиентской формы записи."""
+    try:
+        return {"services": list_services(active_only=True)}
+    except Exception:
+        raise HTTPException(status_code=500, detail="Не удалось загрузить услуги")
 
 
 @app.post("/api/booking/create")
@@ -364,6 +406,53 @@ def privacy():
 def index():
     return FileResponse(os.path.join(ROOT, "static", "index.html"))
 
+
+# -------------------- АДМИНИСТРИРОВАНИЕ УСЛУГ --------------------
+
+@app.post("/api/admin/services/list")
+async def admin_services_list(request: AdminRequest):
+    require_admin(request.init_data)
+    try:
+        return {"services": list_services(active_only=False)}
+    except Exception:
+        raise HTTPException(status_code=500, detail="Не удалось загрузить каталог услуг")
+
+
+@app.post("/api/admin/services/save")
+async def admin_services_save(request: AdminServiceSaveRequest):
+    require_admin(request.init_data)
+    try:
+        service = save_service(
+            code=request.code,
+            name=request.name,
+            description=request.description,
+            pricing_type=request.pricing_type,
+            pricing=request.pricing,
+            sort_order=request.sort_order,
+            is_active=request.is_active,
+        )
+        return {"success": True, "service": service}
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Не удалось сохранить услугу")
+
+
+@app.post("/api/admin/services/toggle")
+async def admin_services_toggle(request: AdminServiceToggleRequest):
+    require_admin(request.init_data)
+    try:
+        return {
+            "success": True,
+            "service": set_service_active(request.code, request.is_active),
+        }
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Не удалось изменить статус услуги")
+
+
+# -------------------- СТАРАЯ АДМИН-ПАНЕЛЬ --------------------
 
 @app.post("/api/admin/participants")
 async def admin_participants(request: AdminRequest):
