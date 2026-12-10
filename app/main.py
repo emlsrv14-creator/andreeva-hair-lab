@@ -314,7 +314,21 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+@app.get("/api/booking/slots/{booking_date}")
+def booking_slots(booking_date: str):
+    from datetime import date
 
+    try:
+        selected_date = date.fromisoformat(booking_date)
+        slots = get_available_slots(selected_date)
+        return {"slots": slots}
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить свободное время"
+        )
 @app.get("/health")
 def health():
     return {"status": "ok"}
