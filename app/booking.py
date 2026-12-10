@@ -222,6 +222,11 @@ def init_booking_db():
                 ALTER TABLE bonus_transactions
                 ADD COLUMN IF NOT EXISTS source_transaction_id INTEGER
             """)
+            cur.execute("""
+    ALTER TABLE bonus_transactions
+    ADD COLUMN IF NOT EXISTS transaction_type
+    TEXT NOT NULL DEFAULT 'earn'
+""")
 
             cur.execute("""
                 CREATE INDEX IF NOT EXISTS
