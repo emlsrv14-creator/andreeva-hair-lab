@@ -265,7 +265,68 @@ a{color:#f2d69e}
 <div class="note">Один Telegram-аккаунт — один подарок 💛</div>
 
 </div>
+<div id="bookingSection" style="
+    display:none;
+    margin:25px auto;
+    padding:22px;
+    max-width:440px;
+    border-radius:24px;
+    background:linear-gradient(145deg,#32164b,#54246c);
+    border:1px solid #bd8be0;
+    color:#fff;
+">
+    <h2 style="text-align:center;">Запись на процедуру 💜</h2>
+    <p style="text-align:center;">Выбери услуги и удобное время</p>
 
+    <label>Услуги</label>
+    <select id="bookingServices" multiple size="5" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
+        <option value="keratin">Кератин / Ботокс</option>
+        <option value="cold">Холодное восстановление</option>
+        <option value="spa">SPA-уход</option>
+        <option value="consultation">Консультация</option>
+        <option value="trimming">Подравнивание кончиков</option>
+    </select>
+
+    <label>Длина волос</label>
+    <select id="hairLength" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
+        <option value="">Выберите длину</option>
+        <option value="35">До 35 см</option>
+        <option value="45">35–45 см</option>
+        <option value="55">45–55 см</option>
+        <option value="65">55–65 см</option>
+        <option value="75">65–75 см</option>
+        <option value="80">Более 75 см</option>
+    </select>
+
+    <label>Густота волос</label>
+    <select id="hairThickness" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
+        <option value="">Не знаю, определит мастер</option>
+        <option value="8">7–8 см</option>
+        <option value="10">9–10 см</option>
+        <option value="11">11 см</option>
+        <option value="12">12 см</option>
+        <option value="13">Более 12 см</option>
+    </select>
+
+    <label>Дата записи</label>
+    <input id="bookingDate" type="date" style="width:100%;padding:12px;margin:8px 0;border-radius:12px;">
+
+    <button onclick="loadBookingSlots()" style="width:100%;margin-top:12px;">
+        Показать свободное время
+    </button>
+
+    <div id="bookingSlots" style="margin-top:15px;"></div>
+
+    <button onclick="sendBooking()" style="width:100%;margin-top:12px;">
+        Отправить заявку мастеру
+    </button>
+
+    <div id="bookingStatus" style="margin-top:12px;text-align:center;"></div>
+</div>
+
+<button onclick="document.getElementById('bookingSection').style.display='block'; this.style.display='none'; document.getElementById('bookingSection').scrollIntoView({behavior:'smooth'});" style="width:90%;max-width:400px;">
+    Записаться онлайн 💜
+</button>
 <div id="celebration"></div>
 
 <div class="overlay" id="overlay">
