@@ -669,32 +669,12 @@ async def lifespan(app):
         init_booking_db()
         init_wheel_db()
 
-    polling_task = (
-        asyncio.create_task(dp.start_polling(bot))
-        if bot else None
-    )
-    reminders_task = (
-        asyncio.create_task(reminder_worker())
-        if bot and DATABASE_URL else None
-    )
+        polling_task = None
+    reminders_task = None
 
     try:
         yield
     finally:
-        if reminders_task:
-            reminders_task.cancel()
-            try:
-                await reminders_task
-            except asyncio.CancelledError:
-                pass
-
-        if polling_task:
-            await dp.stop_polling()
-            try:
-                await polling_task
-            except asyncio.CancelledError:
-                pass
-
         if bot:
             await bot.session.close()
 
