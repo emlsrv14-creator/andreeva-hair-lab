@@ -526,18 +526,18 @@ def init_wheel_db():
                 prize["is_active"], prize["color"],
             ))
 
-        rows = conn.execute("""
-            SELECT sector_index, name
-            FROM wheel_prizes
-            WHERE sector_index BETWEEN 1 AND 6
-              AND name LIKE 'Р%'
-        """).fetchall()
+        
+        for prize in DEFAULT_WHEEL_PRIZES[:6]:
+            conn.execute("""
+                UPDATE wheel_prizes
+                SET name = %s
+                WHERE sector_index = %s
+                  AND name LIKE 'Р%'
+            """, (
+                prize["name"],
+                prize["sector_index"],
+            ))
 
-        for row in rows:
-            try:
-                fixed_name = row[1].encode("cp1251").decode("utf-8")
-            except (UnicodeEncodeError, UnicodeDecodeError):
-                continue
 
             conn.execute("""
                 UPDATE wheel_prizes
