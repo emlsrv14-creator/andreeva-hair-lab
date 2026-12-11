@@ -533,17 +533,16 @@ def init_wheel_db():
                 prize["color"],
             ))
 
-        # Исправляем испорченные названия первых шести призов.
-        for prize in DEFAULT_WHEEL_PRIZES[:6]:
-            conn.execute("""
-                UPDATE wheel_prizes
-                SET name = %s
-                WHERE sector_index = %s
-                  AND LEFT(name, 1) = 'Р'
-            """, (
-                prize["name"],
-                prize["sector_index"],
-            ))
+        # Принудительно устанавливаем правильные названия первых шести призов.
+for prize in DEFAULT_WHEEL_PRIZES[:6]:
+    conn.execute("""
+        UPDATE wheel_prizes
+        SET name = %s
+        WHERE sector_index = %s
+    """, (
+        prize["name"],
+        prize["sector_index"],
+    ))
 
         # Добавляем настройки приложения, если их ещё нет.
         for key, value in DEFAULT_APP_SETTINGS.items():
