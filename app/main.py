@@ -794,7 +794,18 @@ async def client_bonuses(request: AdminRequest):
         "history": get_bonus_history(telegram_id),
     }
 
+@app.post("/api/client/history")
+async def client_history(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    telegram_id = int(user["id"])
 
+    try:
+        return get_client_history(telegram_id)
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить историю записей",
+        )
 @app.post("/api/client/marketing-consent")
 async def client_marketing_consent(request: ClientMarketingConsentRequest):
     user = verify_telegram_data(request.init_data)
