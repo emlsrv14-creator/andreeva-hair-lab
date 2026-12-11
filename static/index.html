@@ -56,7 +56,8 @@ body:before{
  display:none;
  flex-direction:column;
  align-items:center;
- justify-content:center;
+ justify-content:flex-start;
+padding-top:calc(27px + env(safe-area-inset-top));
  text-align:center;
  overflow-y:auto;
 }
@@ -151,17 +152,45 @@ h1{
  text-shadow:0 0 15px #d9a8ff,0 0 30px #a45bdf;flex-shrink:0;
 }
 .subtitle{color:#ead8ff;font-size:clamp(11px,3vw,14px);line-height:1.3;flex-shrink:0}
+
 .garland{
- display:flex;justify-content:space-around;align-items:flex-start;
- width:min(90%,400px);height:17px;position:relative;
- border-top:2px solid #8e6aab;border-radius:50%;
- flex-shrink:0;margin-top:3px;
+ display:flex;
+ justify-content:space-around;
+ align-items:flex-start;
+ width:min(94%,420px);
+ height:32px;
+ position:relative;
+ border-top:2px solid #9a805c;
+ border-radius:0 0 50% 50%;
+ flex-shrink:0;
+ margin:8px auto 10px;
+ padding:0 8px;
 }
+
 .bulb{
- width:8px;height:10px;border-radius:50%;margin-top:3px;
- background:#f6d8ff;box-shadow:0 0 8px #f6d8ff,0 0 14px #e6aaff;
- animation:blink 1.8s infinite alternate;
+ position:relative;
+ width:8px;
+ height:11px;
+ flex-shrink:0;
+ margin-top:5px;
+ border-radius:50%;
+ background:#f0d7a2;
+ box-shadow:
+  0 0 5px rgba(240,215,162,.8),
+  0 0 12px rgba(212,177,112,.45);
+ animation:blink 2.4s infinite alternate;
 }
+
+.bulb:nth-child(even){
+ margin-top:10px;
+ animation-delay:.8s;
+}
+
+.bulb:nth-child(3n){
+ background:#c9a9d8;
+ box-shadow:0 0 8px rgba(201,169,216,.55);
+}
+
 .bulb:nth-child(2n){background:#b9a0ff;box-shadow:0 0 10px #b9a0ff;animation-delay:.4s}
 .bulb:nth-child(3n){background:#ffb9df;box-shadow:0 0 12px #ffb9df;animation-delay:.8s}
 @keyframes blink{to{opacity:.45;filter:brightness(.7)}}
@@ -183,58 +212,86 @@ h1{
  font-size:clamp(15px,4vw,21px);
  filter:drop-shadow(0 0 7px #d9b6ff);flex-shrink:0;
 }
+
 .wheel-wrap{
- position:relative;width:min(82vw,40dvh,370px);max-width:370px;
- margin:8px auto 2px;flex-shrink:1;
- filter:drop-shadow(0 0 12px #287bff99) drop-shadow(0 0 22px #b34cff66);
+ position:relative;
+ width:min(82vw,40dvh,370px);
+ max-width:370px;
+ margin:8px auto 2px;
+ flex-shrink:1;
+ filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));
 }
+
 .wheel-frame{
- border:4px solid transparent;border-radius:50%;padding:5px;
+ border:5px solid transparent;
+ border-radius:50%;
+ padding:5px;
  background:
-  linear-gradient(#1b1030,#1b1030) padding-box,
-  conic-gradient(from 0deg,#176bff,#8c35ff,#ff2da8,#c45bff,#176bff) border-box;
+  linear-gradient(#17111d,#17111d) padding-box,
+  conic-gradient(
+   from 0deg,
+   #9d8058,
+   #f0d9a8,
+   #80613f,
+   #e6c58e,
+   #9d8058
+  ) border-box;
  box-shadow:
-  0 0 0 3px #28134b,
-  0 0 12px #176bff,
-  0 0 25px #923cff,
-  0 0 38px #ff2da866;
+  0 0 0 2px #302438,
+  0 0 0 5px rgba(201,166,107,.2),
+  0 8px 24px rgba(0,0,0,.45);
 }
-svg{width:100%;display:block;overflow:visible}
+
+svg{
+ width:100%;
+ display:block;
+ overflow:visible;
+}
+
 #wheel{
  transform-origin:200px 200px;
  transition:transform 10.5s cubic-bezier(.12,.78,.15,1);
 }
-.sector{
- stroke:#f5e6ff;
- stroke-width:2;
- filter:drop-shadow(0 0 2px #ffffff88);
+
+#wheel .sector{
+ stroke:#c9ad80;
+ stroke-width:1.8;
+ filter:none;
 }
-.prize-label{
- fill:var(--wheel-text-color,#ffffff);
+
+#wheel .prize-label{
+ fill:#f5e9d5;
  text-anchor:middle;
- font-family:Arial,sans-serif;
- font-weight:900;
- letter-spacing:0;
- stroke:#241238;
- stroke-width:.8px;
+ font-family:Georgia,serif;
+ font-weight:600;
+ letter-spacing:.2px;
+ stroke:#211927;
+ stroke-width:1.2px;
  paint-order:stroke fill;
- filter:drop-shadow(0 0 3px #ffffffaa);
+ filter:none;
 }
-.center{
- fill:#21103c;
- stroke:#e7c7ff;
- stroke-width:4;
- filter:drop-shadow(0 0 8px #b34cff);
+
+#wheel .center{
+ fill:#241a2c;
+ stroke:#d9bd86;
+ stroke-width:3;
+ filter:drop-shadow(0 2px 5px rgba(0,0,0,.45));
 }
+
 .pointer{
- position:absolute;z-index:4;top:-13px;left:50%;
+ position:absolute;
+ z-index:4;
+ top:-13px;
+ left:50%;
  transform:translateX(-50%);
- width:0;height:0;
- border-left:17px solid transparent;
- border-right:17px solid transparent;
- border-top:34px solid #fff0ff;
- filter:drop-shadow(0 2px 3px #16091f) drop-shadow(0 0 5px #d9a8ff);
+ width:0;
+ height:0;
+ border-left:15px solid transparent;
+ border-right:15px solid transparent;
+ border-top:31px solid #e3c58f;
+ filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
 }
+
 button{
  border:1px solid #f0d5ff;border-radius:30px;color:#29113b;
  font-size:16px;font-weight:bold;padding:12px 22px;cursor:pointer;
@@ -641,19 +698,24 @@ min-height:54px;
  white-space:nowrap;
 }
 
-.bottom-nav button span:first-child{
- font-size:23px;
- color:#c9a66b;
+.bottom-nav button .nav-icon{
+  width:25px;
+  height:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#c9a66b;
 }
 
-.bottom-nav button.active{
- color:#f0d7a2;
- background:rgba(174,130,75,.10);
- text-shadow:0 0 12px rgba(190,145,90,.45);
+.bottom-nav button .nav-icon svg{
+  width:100%;
+  height:100%;
+  display:block;
 }
 
-.bottom-nav button.active span:first-child{
- color:#e7c58c;
+.bottom-nav button.active .nav-icon{
+  color:#f0d7a2;
+  filter:drop-shadow(0 0 5px rgba(220,180,110,.45));
 }
 
 .bottom-nav button.active{
@@ -669,6 +731,170 @@ min-height:54px;
  overflow:hidden;
  padding-bottom:calc(68px + env(safe-area-inset-bottom));
 }
+
+/* ANDREEVA — Luxury Client Cabinet */
+
+.cabinet-inner{
+ gap:14px;
+ padding-top:14px;
+}
+
+.cabinet-back{
+ align-self:flex-start;
+ width:auto;
+ padding:8px 14px;
+ margin:0;
+ background:rgba(255,255,255,.035);
+ border:1px solid rgba(212,177,112,.35);
+ color:#e4c58e;
+ border-radius:12px;
+ box-shadow:none;
+ font-size:12px;
+}
+
+.cabinet-heading{
+ text-align:center;
+ padding:8px 0 4px;
+}
+
+.cabinet-eyebrow{
+ color:#c9a66b;
+ font-size:10px;
+ letter-spacing:4px;
+}
+
+.cabinet-heading h2{
+ color:#f0dfc2;
+ font-family:Georgia,serif;
+ font-size:25px;
+ font-weight:400;
+ margin:8px 0;
+}
+
+.cabinet-divider{
+ width:65px;
+ height:1px;
+ margin:12px auto;
+ background:linear-gradient(90deg,transparent,#d9bd86,transparent);
+}
+
+.cabinet-heading p{
+ color:#b9aabd;
+ font-size:12px;
+}
+
+.cabinet-balance-card{
+ position:relative;
+ overflow:hidden;
+ text-align:center;
+ padding:22px 16px;
+ border:1px solid rgba(212,177,112,.55);
+ border-radius:20px;
+ background:linear-gradient(145deg,#392b42,#1a1420 75%);
+ box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
+
+.cabinet-card-label{
+ color:#d5bd91;
+ font-size:10px;
+ letter-spacing:3px;
+}
+
+.cabinet-balance-icon{
+ width:35px;
+ height:35px;
+ margin:12px auto;
+ color:#e3c58f;
+}
+
+.cabinet-balance-icon svg{
+ width:100%;
+ height:100%;
+}
+
+.cabinet-balance-value{
+ color:#f3dfb8;
+ font-family:Georgia,serif;
+ font-size:23px;
+ font-weight:600;
+ overflow-wrap:anywhere;
+}
+
+.cabinet-balance-caption{
+ color:#c5b2ca;
+ font-size:12px;
+ margin-top:5px;
+ letter-spacing:1px;
+}
+
+.cabinet-card-footnote{
+ color:#d0b989;
+ font-size:11px;
+ margin-top:12px;
+}
+
+.cabinet-section{
+ width:100%;
+}
+
+.cabinet-section-heading{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ margin:8px 0 12px;
+}
+
+.cabinet-section-heading h3{
+ color:#e5c994;
+ font-family:Georgia,serif;
+ font-size:16px;
+ font-weight:400;
+ white-space:nowrap;
+}
+
+.cabinet-section-line{
+ height:1px;
+ flex:1;
+ background:linear-gradient(90deg,transparent,rgba(201,166,107,.55));
+}
+
+.cabinet-section-line:last-child{
+ transform:rotate(180deg);
+}
+
+#cabinetBonusHistory,
+#cabinetBookingHistory{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+}
+
+#cabinetBonusHistory .notice,
+#cabinetBookingHistory .notice{
+ margin:0;
+ padding:13px;
+ border:1px solid rgba(201,166,107,.25);
+ border-radius:13px;
+ background:linear-gradient(120deg,rgba(54,39,62,.75),rgba(22,17,28,.9));
+ color:#e8dce9;
+ font-size:12px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+
+#cabinetBonusHistory small{
+ color:#c9a66b;
+}
+
+.cabinet-footer{
+ text-align:center;
+ color:#9c8464;
+ font-size:9px;
+ letter-spacing:3px;
+ padding:12px 0 20px;
+}
+
 </style>
 </head>
 <body>
@@ -732,22 +958,59 @@ min-height:54px;
  <button id="openBookingButton" onclick="openBooking()">Записаться онлайн 💜</button>
  <button id="shareButton" onclick="shareWheel()">↗ Поделиться с подругой</button>
 </div>
-<div id="clientCabinet" style="display:none;">
- <div class="booking-inner">
-  <button type="button" onclick="showPrizes()">← Назад к призам</button>
-  <h2>💎 Мой кабинет</h2>
 
-  <div class="notice" id="cabinetBalance">
-   Загружаем баланс коинов…
+<div id="clientCabinet" style="display:none;">
+ <div class="booking-inner cabinet-inner">
+
+  <button class="cabinet-back" type="button" onclick="showPrizes()">
+   <span>←</span> К призам
+  </button>
+
+  <div class="cabinet-heading">
+   <div class="cabinet-eyebrow">ANDREEVA HAIR LAB</div>
+   <h2>Личный кабинет</h2>
+   <div class="cabinet-divider"></div>
+   <p>Твоя красота. Твои привилегии.</p>
   </div>
 
-  <h3>История коинов</h3>
-  <div id="cabinetBonusHistory">Загрузка…</div>
+  <section class="cabinet-balance-card">
+   <div class="cabinet-card-label">БОНУСНЫЙ БАЛАНС</div>
+   <div class="cabinet-balance-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+     <path d="M12 2.8 19.2 7v10L12 21.2 4.8 17V7L12 2.8Z"/>
+     <path d="m8.5 12 2.2 2.2 4.8-5"/>
+    </svg>
+   </div>
+   <div class="cabinet-balance-value" id="cabinetBalance">
+    Загружаем баланс коинов…
+   </div>
+   <div class="cabinet-balance-caption">коины ANDREEVA</div>
+   <div class="cabinet-card-footnote">1 коин = 1 ₽</div>
+  </section>
 
-  <h3>История записей</h3>
-  <div id="cabinetBookingHistory">Загрузка…</div>
+  <section class="cabinet-section">
+   <div class="cabinet-section-heading">
+    <span class="cabinet-section-line"></span>
+    <h3>История коинов</h3>
+    <span class="cabinet-section-line"></span>
+   </div>
+   <div id="cabinetBonusHistory">Загрузка…</div>
+  </section>
+
+  <section class="cabinet-section">
+   <div class="cabinet-section-heading">
+    <span class="cabinet-section-line"></span>
+    <h3>История записей</h3>
+    <span class="cabinet-section-line"></span>
+   </div>
+   <div id="cabinetBookingHistory">Загрузка…</div>
+  </section>
+
+  <div class="cabinet-footer">WITH LOVE · ANDREEVA HAIR LAB</div>
+
  </div>
 </div>
+
 <div id="bookingSection">
  <div class="booking-inner">
   <button id="bookingBackButton" onclick="closeBooking()">← Назад</button>
@@ -835,11 +1098,21 @@ let appSettings={};
 function safeText(value){return String(value??"");}
 function setStatus(message){document.getElementById("status").textContent=message;}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-/* Неоновая палитра с чередованием четырёх оттенков */
-const NEON_COLORS=["#176BFF","#7B2CFF","#FF2DAA","#B65CFF"];
+
+/* Праздничная палитра Dark Luxury */
+const NEON_COLORS=[
+ "#35283F", // глубокая слива
+ "#554354", // пыльный аметист
+ "#302D32", // графит
+ "#514638", // тёплая бронза
+ "#293B35", // хвойный
+ "#493447"  // тёмная розовая слива
+];
+
 function sectorColor(color,index){
  return NEON_COLORS[index%NEON_COLORS.length];
 }
+
 /* Каждая подпись — строго одна строка вдоль радиуса сектора */
 function renderWheel(sectors){
  const group=document.getElementById("wheel");
@@ -1478,22 +1751,54 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 
 </script>
+<
 <nav class="bottom-nav" id="bottomNav">
   <button id="navHome" type="button" onclick="showHome()">
-    <span>⌂</span><span>Главная</span>
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"/>
+        <path d="M5.5 9.5V21h13V9.5"/>
+        <path d="M9 21v-7h6v7"/>
+      </svg>
+    </span>
+    <span>Главная</span>
   </button>
 
   <button class="active" id="navPrizes" type="button" onclick="showPrizes()">
-    <span>◇</span><span>Призы</span>
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="9" width="18" height="12" rx="1.5"/>
+        <path d="M2 9h20V6.5A1.5 1.5 0 0 0 20.5 5h-17A1.5 1.5 0 0 0 2 6.5V9Z"/>
+        <path d="M12 5v16M12 5c-5 0-5-5-2-5 2 0 2 3 2 5Zm0 0c5 0 5-5 2-5-2 0-2 3-2 5Z"/>
+      </svg>
+    </span>
+    <span>Призы</span>
   </button>
 
   <button id="navBooking" type="button" onclick="openBooking()">
-    <span>▦</span><span>Запись</span>
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M16 3v4M8 3v4M3 10h18"/>
+        <path d="m9 15 2 2 4-4"/>
+      </svg>
+    </span>
+    <span>Запись</span>
   </button>
 
   <button id="navCabinet" type="button" onclick="openClientCabinet()">
-    <span>♢</span><span>Мой кабинет</span>
+    <span class="nav-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="3.5"/>
+        <path d="M4.5 21c.5-4.2 3.2-6.5 7.5-6.5s7 2.3 7.5 6.5"/>
+        <path d="M18 4.5h3M19.5 3v3"/>
+      </svg>
+    </span>
+    <span>Мой кабинет</span>
   </button>
 </nav>
+</body>
+</html>
+
 </body>
 </html>
