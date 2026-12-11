@@ -500,10 +500,12 @@ def init_wheel_db():
                 updated_at TIMESTAMPTZ DEFAULT NOW()
             )
         """)
+
         conn.execute("""
             ALTER TABLE participants
             ADD COLUMN IF NOT EXISTS prize_sector_id INTEGER
         """)
+
         conn.execute("""
             CREATE TABLE IF NOT EXISTS app_settings (
                 setting_key TEXT PRIMARY KEY,
@@ -512,6 +514,7 @@ def init_wheel_db():
             )
         """)
 
+        # Добавляем стандартные призы, не перезаписывая существующие.
         for prize in DEFAULT_WHEEL_PRIZES:
             conn.execute("""
                 INSERT INTO wheel_prizes (
@@ -521,12 +524,16 @@ def init_wheel_db():
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (sector_index) DO NOTHING
             """, (
-                prize["sector_index"], prize["name"], prize["code"],
-                prize["weight"], prize["max_wins"],
-                prize["is_active"], prize["color"],
+                prize["sector_index"],
+                prize["name"],
+                prize["code"],
+                prize["weight"],
+                prize["max_wins"],
+                prize["is_active"],
+                prize["color"],
             ))
 
-        
+        # Исправляем испорченные названия первых шести призов.
         for prize in DEFAULT_WHEEL_PRIZES[:6]:
             conn.execute("""
                 UPDATE wheel_prizes
@@ -538,21 +545,17 @@ def init_wheel_db():
                 prize["sector_index"],
             ))
 
-
-            conn.execute("""
-                UPDATE wheel_prizes
-                SET name = %s
-                WHERE sector_index = %s
-            """, (fixed_name, row[0]))
-
-
+        # Добавляем настройки приложения, если их ещё нет.
         for key, value in DEFAULT_APP_SETTINGS.items():
             conn.execute("""
-                INSERT INTO app_settings (setting_key, setting_value)
+                INSERT INTO app_settings (
+                    setting_key, setting_value
+                )
                 VALUES (%s, %s::jsonb)
                 ON CONFLICT (setting_key) DO NOTHING
             """, (key, json.dumps(value)))
 
+        # Связываем старые выигрыши с номерами секторов.
         conn.execute("""
             UPDATE participants p
             SET prize_sector_id = w.sector_index
@@ -560,7 +563,6 @@ def init_wheel_db():
             WHERE p.prize = w.name
               AND p.prize_sector_id IS NULL
         """)
-
 
 def get_app_settings():
     settings = dict(DEFAULT_APP_SETTINGS)
