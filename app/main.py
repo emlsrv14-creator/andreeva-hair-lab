@@ -892,6 +892,7 @@ def wheel_public_config():
         rows = conn.execute("""
             SELECT sector_index, name, color, is_active
             FROM wheel_prizes
+            WHERE is_active = TRUE
             ORDER BY sector_index
         """).fetchall()
 
