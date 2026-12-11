@@ -937,7 +937,51 @@ function showPrizes(){
  document.getElementById("homeScreen").style.display="block";
  setActiveNav("navPrizes");
 }
+async function openClientCabinet(){
+ document.getElementById("homeScreen").style.display="none";
+ document.getElementById("bookingSection").style.display="none";
+ document.getElementById("clientCabinet").style.display="block";
+ setActiveNav("navCabinet");
 
+ const balance=document.getElementById("cabinetBalance");
+ const history=document.getElementById("cabinetBonusHistory");
+
+ balance.textContent="Загружаем баланс коинов…";
+ history.textContent="Загружаем историю…";
+
+ if(!tg || !tg.initData){
+  balance.textContent="Открой приложение через Telegram.";
+  return;
+ }
+
+ try{
+  const response=await fetch("/api/client/bonuses",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData})
+  });
+
+  if(!response.ok) throw new Error("Не удалось загрузить данные.");
+
+  const data=await response.json();
+  balance.textContent="💎 Доступно коинов: "+Number(data.balance||0);
+
+  if(!data.history || !data.history.length){
+   history.textContent="Пока операций с коинами нет.";
+  }else{
+   history.innerHTML=data.history.map(item=>
+    `<div class="notice">
+      ${escapeHtml(item.description||item.transaction_type||"Операция")}
+      — ${Number(item.amount||0)} коинов
+      <br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small>
+     </div>`
+   ).join("");
+  }
+ }catch(error){
+  balance.textContent=error.message||"Ошибка загрузки.";
+  history.textContent="";
+ }
+}
 function openBooking(){
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
