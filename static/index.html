@@ -1112,10 +1112,10 @@ async function openClientCabinet(){
 
  const balance=document.getElementById("cabinetBalance");
  const history=document.getElementById("cabinetBonusHistory");
-
+const bookingHistory=document.getElementById("cabinetBookingHistory");
  balance.textContent="Загружаем баланс коинов…";
  history.textContent="Загружаем историю…";
-
+bookingHistory.textContent="Загружаем историю записей…";
  if(!tg || !tg.initData){
   balance.textContent="Открой приложение через Telegram.";
   return;
@@ -1142,9 +1142,44 @@ async function openClientCabinet(){
       — ${Number(item.amount||0)} коинов
       <br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small>
      </div>`
-   ).join("");
+     ).join("");
   }
+
+  try{
+   const bookingResponse=await fetch("/api/client/history",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({init_data:tg.initData})
+   });
+
+   if(!bookingResponse.ok){
+    throw new Error("Не удалось загрузить записи");
+   }
+
+   const bookingData=await bookingResponse.json();
+   const appointments=bookingData.appointments||[];
+
+   if(!appointments.length){
+    bookingHistory.textContent="Пока записей нет.";
+   }else{
+    bookingHistory.innerHTML=appointments.map(item=>
+     `<div class="notice">
+       <strong>${item.starts_at?new Date(item.starts_at).toLocaleString("ru-RU"):"Дата не указана"}</strong>
+       <br>${escapeHtml(item.services||"Услуги не указаны")}
+       <br>Статус: ${escapeHtml(item.status||"не указан")}
+       <br>Оплачено: ${Number(item.actual_amount||0)} ₽
+      </div>`
+    ).join("");
+   }
+  }catch(bookingError){
+   bookingHistory.textContent="Не удалось загрузить историю записей.";
+  }
+
  }catch(error){
+  balance.textContent=error.message||"Ошибка загрузки.";
+  history.textContent="";
+ }
+}
   balance.textContent=error.message||"Ошибка загрузки.";
   history.textContent="";
  }
