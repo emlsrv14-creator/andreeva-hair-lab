@@ -62,7 +62,7 @@ ADMIN_TELEGRAM_ID = os.getenv("ADMIN_TELEGRAM_ID")
 ADMIN_TELEGRAM_IDS = os.getenv("ADMIN_TELEGRAM_IDS", "")
 EXTRA_ADMIN_IDS = {"1166841393"}
 CHANNEL_ID = os.getenv("CHANNEL_ID", "@andreevahairlab")
-WEBAPP_URL = "https://andreeva-hair-lab-production.up.railway.app/"
+WEBAPP_URL = "https://graceful-sparkle-production-573e5804.up.railway.app/"
 TIMEZONE = ZoneInfo("Europe/Moscow")
 
 DEFAULT_WHEEL_PRIZES = [
