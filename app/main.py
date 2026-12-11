@@ -533,35 +533,35 @@ def init_wheel_db():
                 prize["color"],
             ))
 
-        # Принудительно устанавливаем правильные названия первых шести призов.
-for prize in DEFAULT_WHEEL_PRIZES[:6]:
-    conn.execute("""
-        UPDATE wheel_prizes
-        SET name = %s
-        WHERE sector_index = %s
-    """, (
-        prize["name"],
-        prize["sector_index"],
-    ))
+                    # Принудительно устанавливаем правильные названия первых шести призов.
+            for prize in DEFAULT_WHEEL_PRIZES[:6]:
+                conn.execute("""
+                    UPDATE wheel_prizes
+                    SET name = %s
+                    WHERE sector_index = %s
+                """, (
+                    prize["name"],
+                    prize["sector_index"],
+                ))
 
-        # Добавляем настройки приложения, если их ещё нет.
-        for key, value in DEFAULT_APP_SETTINGS.items():
+            # Добавляем настройки приложения, если их ещё нет.
+            for key, value in DEFAULT_APP_SETTINGS.items():
+                conn.execute("""
+                    INSERT INTO app_settings (
+                        setting_key, setting_value
+                    )
+                    VALUES (%s, %s::jsonb)
+                    ON CONFLICT (setting_key) DO NOTHING
+                """, (key, json.dumps(value)))
+
+            # Связываем старые выигрыши с номерами секторов.
             conn.execute("""
-                INSERT INTO app_settings (
-                    setting_key, setting_value
-                )
-                VALUES (%s, %s::jsonb)
-                ON CONFLICT (setting_key) DO NOTHING
-            """, (key, json.dumps(value)))
-
-        # Связываем старые выигрыши с номерами секторов.
-        conn.execute("""
-            UPDATE participants p
-            SET prize_sector_id = w.sector_index
-            FROM wheel_prizes w
-            WHERE p.prize = w.name
-              AND p.prize_sector_id IS NULL
-        """)
+                UPDATE participants p
+                SET prize_sector_id = w.sector_index
+                FROM wheel_prizes w
+                WHERE p.prize = w.name
+                  AND p.prize_sector_id IS NULL
+            """)
 
 def get_app_settings():
     settings = dict(DEFAULT_APP_SETTINGS)
