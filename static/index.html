@@ -521,13 +521,12 @@ a{color:#f2d69e}
  height:100%;
  box-sizing:border-box;
  margin:0 auto;
- padding:5px 10px 100px;
+ padding:5px 10px 8px;
  display:flex;
  flex-direction:column;
  justify-content:flex-start;
  gap:3px;
- overflow-y:auto;
- overflow-x:hidden;
+ overflow:hidden;
 }
 #bookingSection h2,
 #bookingSection p{
@@ -721,8 +720,6 @@ a{color:#f2d69e}
  flex-wrap:wrap;
  justify-content:center;
  gap:7px;
- max-height:110px;
- overflow-y:auto;
  flex-shrink:0;
  padding:3px;
 }
@@ -732,11 +729,13 @@ a{color:#f2d69e}
  display:flex;
  flex-wrap:wrap;
  justify-content:center;
- gap:3px;
- max-height:none;
- overflow:visible;
- flex-shrink:0;
- padding:2px;
+ align-content:flex-start;
+ gap:5px;
+ flex:1 1 auto;
+ min-height:45px;
+ overflow-y:auto;
+ overflow-x:hidden;
+ padding:3px;
 }
 
 #bookingStatus{
@@ -746,6 +745,9 @@ a{color:#f2d69e}
  color:#f5dcff;
  font-size:10px;
  flex-shrink:0;
+margin-top:4px;
+position:relative;
+z-index:2;
 }
 
 /* Конфетти */
