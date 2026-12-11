@@ -44,11 +44,106 @@ body:before{
  from{background-position:0 -210px}
  to{background-position:80px 420px}
 }
+#mainHome{
+ position:relative;
+ z-index:2;
+ width:100%;
+ max-width:520px;
+ height:100dvh;
+ min-height:0;
+ margin:0 auto;
+ padding:calc(65px + env(safe-area-inset-top)) 16px calc(95px + env(safe-area-inset-bottom));
+ display:none;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ overflow-y:auto;
+}
+
+.main-home-content{
+ width:100%;
+ max-width:420px;
+ padding:clamp(20px,5vh,38px) 20px;
+ border:1px solid rgba(204,166,108,.35);
+ border-radius:24px;
+ background:linear-gradient(
+  145deg,
+  rgba(31,17,40,.88),
+  rgba(7,5,12,.94)
+ );
+ box-shadow:
+  0 0 35px rgba(111,47,150,.22),
+  inset 0 0 25px rgba(201,166,107,.04);
+}
+
+.main-home-mark{
+ color:#e4c58e;
+ font-size:29px;
+ letter-spacing:5px;
+ font-weight:300;
+}
+
+.main-home-subtitle{
+ margin-top:9px;
+ color:#c5a6d8;
+ font-size:12px;
+ letter-spacing:8px;
+}
+
+.main-home-line{
+ width:75px;
+ height:1px;
+ margin:28px auto;
+ background:linear-gradient(90deg,transparent,#d8b77c,transparent);
+}
+
+.main-home-content h2{
+ color:#f1dfc1;
+ font-size:25px;
+ line-height:1.4;
+ font-weight:400;
+}
+
+.main-home-content p{
+ color:#c8b9cf;
+ font-size:14px;
+ line-height:1.8;
+ margin:18px 0 30px;
+}
+
+.main-home-content button{
+ width:100%;
+ margin:9px 0;
+ padding:15px;
+ border:1px solid rgba(214,179,119,.55);
+ border-radius:14px;
+ background:linear-gradient(120deg,#30203e,#17101f);
+ color:#f0d7a2;
+ font-size:15px;
+ letter-spacing:.4px;
+ box-shadow:0 5px 18px rgba(0,0,0,.3);
+}
+
+.main-home-content button:active{
+ transform:scale(.98);
+}
 .page{
- position:relative;z-index:1;width:100%;max-width:520px;
- height:100%;height:100dvh;max-height:100%;margin:0 auto;
- display:flex;flex-direction:column;align-items:center;
- justify-content:space-evenly;gap:3px;padding:4px 0 8px;
+ position:relative;
+ z-index:1;
+ width:100%;
+ max-width:520px;
+ height:100dvh;
+ max-height:100dvh;
+ margin:0 auto;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:space-evenly;
+ gap:3px;
+ padding:4px 0 calc(82px + env(safe-area-inset-bottom));
+ overflow-y:auto;
+ overflow-x:hidden;
 }
 h1{
  font-size:clamp(17px,4.8vw,23px);letter-spacing:1.5px;
@@ -224,13 +319,17 @@ a{color:#f2d69e}
 .booking-inner{
  width:100%;
  max-width:440px;
+ min-height:0;
  height:100%;
  margin:0 auto;
+ padding:8px 12px calc(100px + env(safe-area-inset-bottom));
  display:flex;
  flex-direction:column;
  justify-content:flex-start;
- gap:1px;
- overflow:hidden;
+ gap:6px;
+ overflow-y:auto;
+ overflow-x:hidden;
+ -webkit-overflow-scrolling:touch;
 }
 
 #bookingSection h2,
@@ -325,13 +424,16 @@ a{color:#f2d69e}
 }
 
 #sendBookingButton{
- background:linear-gradient(135deg,#ffe0ec,#ffacd0,#e879ae);
- color:#4b173c;
- border:1px solid #ffe4ef;
- box-shadow:0 0 12px #ff9acb66;
- min-height:34px;
- padding:6px;
- font-size:12px;
+ background:linear-gradient(135deg,#d9bd86,#b58a54);
+ color:#1b1020;
+ border:1px solid #f1d9a8;
+ border-radius:12px;
+ box-shadow:0 4px 16px rgba(205,166,103,.22);
+ min-height:46px;
+ padding:11px 14px;
+ font-size:13px;
+ font-weight:600;
+ letter-spacing:.3px;
  flex-shrink:0;
 }
 
@@ -349,23 +451,24 @@ a{color:#f2d69e}
 
 .calendar-header{
  display:grid;
- grid-template-columns:27px 1fr 27px;
+ grid-template-columns:34px minmax(0,1fr) 34px;
  align-items:center;
- gap:4px;
- margin-bottom:3px;
+ gap:6px;
+ margin-bottom:6px;
+ flex-shrink:0;
 }
 
 .calendar-header button{
- width:26px!important;
- height:23px;
+ width:32px!important;
+ height:30px;
  margin:0!important;
  padding:0!important;
- border-radius:6px;
- background:#ffffff18;
- color:#f5dcff;
- border:1px solid #bd8be0;
+ border-radius:9px;
+ background:rgba(35,22,44,.9);
+ color:#e4c58e;
+ border:1px solid rgba(212,177,112,.55);
  box-shadow:none;
- font-size:17px;
+ font-size:19px;
 }
 
 #calendarMonth{
@@ -379,46 +482,46 @@ a{color:#f2d69e}
 .calendar-days{
  display:grid;
  grid-template-columns:repeat(7,minmax(0,1fr));
- gap:2px;
+ gap:4px;
  text-align:center;
 }
 
 .calendar-weekdays{
- margin-bottom:3px;
- color:#cdb4e5;
- font-size:9px;
+ margin-bottom:5px;
+ color:#d5bd91;
+ font-size:11px;
 }
 
 .calendar-day{
  width:100%!important;
  min-width:0!important;
- height:19px;
+ height:32px;
  margin:0!important;
  padding:0!important;
- border-radius:5px!important;
- background:#ffffff0c;
- color:#d9c8e8;
- border:1px solid transparent;
+ border-radius:8px!important;
+ background:rgba(255,255,255,.035);
+ color:#e4d8e9;
+ border:1px solid rgba(201,166,107,.13);
  box-shadow:none;
- font-size:9px;
+ font-size:12px;
 }
 
 .calendar-day.available{
- background:#145c36;
- color:#baffd1;
- border:1px solid #4dff91;
- box-shadow:0 0 6px #26ff7955;
+ background:rgba(91,52,115,.35);
+ color:#f0d7a2;
+ border:1px solid rgba(201,166,107,.55);
+ box-shadow:0 0 8px rgba(135,79,165,.16);
 }
 
 .calendar-day.selected{
- background:#35d879;
- color:#102b1b;
- border:2px solid #c0ffda;
- box-shadow:0 0 8px #35ff8b;
+ background:linear-gradient(135deg,#d9bd86,#a77b45);
+ color:#160e19;
+ border:1px solid #f4dfb2;
+ box-shadow:0 0 12px rgba(218,184,124,.35);
 }
 
 .calendar-day:disabled{
- opacity:.25;
+ opacity:.22;
 }
 
 .calendar-day.empty{
@@ -427,25 +530,29 @@ a{color:#f2d69e}
 
 /* Свободное время */
 #bookingSlots{
- margin-top:3px;
+ margin-top:5px;
  display:flex;
  flex-wrap:wrap;
  justify-content:center;
- gap:4px;
- max-height:55px;
+ gap:7px;
+ max-height:110px;
  overflow-y:auto;
- flex-shrink:1;
+ flex-shrink:0;
+ padding:3px;
 }
 
 #bookingSlots button{
  width:auto;
- min-width:70px;
- padding:5px 7px;
+ min-width:76px;
+ min-height:38px;
+ padding:8px 12px;
  margin:0;
- font-size:11px;
- background:linear-gradient(135deg,#e9d5ff,#bd8ce5);
- color:#32164b;
- border:1px solid #f0d5ff;
+ font-size:12px;
+ background:linear-gradient(135deg,#30203e,#191020);
+ color:#e8c98f;
+ border:1px solid rgba(212,177,112,.55);
+ border-radius:10px;
+ box-shadow:0 3px 10px rgba(0,0,0,.25);
 }
 
 #bookingStatus{
@@ -504,33 +611,49 @@ a{color:#f2d69e}
  bottom:0;
  left:0;
  right:0;
- z-index:9;
+ z-index:20;
  display:grid;
- grid-template-columns:repeat(3,1fr);
- padding:9px 12px calc(9px + env(safe-area-inset-bottom));
- background:rgba(5,3,10,.96);
- border-top:1px solid #7136a0;
- box-shadow:0 -5px 25px #8b35d955;
- backdrop-filter:blur(15px);
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+ background:rgba(7,5,10,.96);
+ border-top:1px solid rgba(212,177,112,.55);
+ box-shadow:0 -5px 28px rgba(111,55,150,.22);
+ backdrop-filter:blur(18px);
 }
 
 .bottom-nav button{
+ min-width:0;
+ width:100%;
  background:transparent;
  border:0;
  box-shadow:none;
- color:#bda9ce;
+ color:#a99daf;
  border-radius:12px;
- padding:7px 3px;
+ padding:9px 0;
+min-height:54px;
  margin:0;
- font-size:12px;
+ font-size:clamp(9px,2.8vw,11px);
  display:flex;
  flex-direction:column;
  align-items:center;
- gap:4px;
+ justify-content:center;
+ gap:5px;
+ white-space:nowrap;
 }
 
 .bottom-nav button span:first-child{
- font-size:22px;
+ font-size:23px;
+ color:#c9a66b;
+}
+
+.bottom-nav button.active{
+ color:#f0d7a2;
+ background:rgba(174,130,75,.10);
+ text-shadow:0 0 12px rgba(190,145,90,.45);
+}
+
+.bottom-nav button.active span:first-child{
+ color:#e7c58c;
 }
 
 .bottom-nav button.active{
@@ -538,7 +661,14 @@ a{color:#f2d69e}
  text-shadow:0 0 12px #a84cff;
  background:#7228a522;
 }
-
+#clientCabinet{
+ position:relative;
+ width:100%;
+ height:100dvh;
+ min-height:0;
+ overflow:hidden;
+ padding-bottom:calc(68px + env(safe-area-inset-bottom));
+}
 </style>
 </head>
 <body>
@@ -548,6 +678,29 @@ a{color:#f2d69e}
 <div class="decor d4">🔮</div>
 <div class="decor d5">❄️</div>
 <div class="decor d6">🍬</div>
+<div id="mainHome" style="display:none;">
+  <div class="garland">
+    <span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <div class="main-home-content">
+    <div class="main-home-mark">ANDREEVA</div>
+    <div class="main-home-subtitle">HAIR LAB</div>
+
+    <div class="main-home-line"></div>
+
+    <h2>Красота начинается<br>с заботы о себе</h2>
+
+    <p>Профессиональный уход за волосами<br>и особенные подарки для тебя</p>
+
+    <button type="button" onclick="showPrizes()">Колесо подарков</button>
+    <button type="button" onclick="openBooking()">Онлайн-запись</button>
+    <button type="button" onclick="openClientCabinet()">Мой кабинет</button>
+  </div>
+</div>
 <div class="page" id="homeScreen">
  <div class="garland">
   <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -926,20 +1079,32 @@ function book(){
  if(tg)tg.openTelegramLink(url);else window.location.href=url;
 }
 function setActiveNav(activeId){
- ["navPrizes","navBooking","navCabinet"].forEach(id=>{
+ ["navHome","navPrizes","navBooking","navCabinet"].forEach(id=>{
   const button=document.getElementById(id);
   if(button) button.classList.toggle("active",id===activeId);
  });
 }
+function showHome(){
+ document.getElementById("mainHome").style.display="flex";
+ document.getElementById("homeScreen").style.display="none";
+ document.getElementById("bookingSection").style.display="none";
+ document.getElementById("clientCabinet").style.display="none";
+ document.getElementById("overlay").style.display="none";
 
+ setActiveNav("navHome");
+}
 function showPrizes(){
+ document.getElementById("mainHome").style.display="none";
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="block";
+
  setActiveNav("navPrizes");
 }
 async function openClientCabinet(){
+    document.getElementById("mainHome").style.display="none";
+ document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("clientCabinet").style.display="block";
@@ -985,10 +1150,15 @@ async function openClientCabinet(){
  }
 }
 function openBooking(){
+ document.getElementById("mainHome").style.display="none";
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
+ document.getElementById("clientCabinet").style.display="none";
  document.getElementById("bookingSection").style.display="block";
- document.getElementById("bookingBackButton").textContent=wheelEnabled?"← Назад к колесу":"← Назад";
+
+ document.getElementById("bookingBackButton").textContent=
+  wheelEnabled?"← Назад к колесу":"← Назад";
+
  setActiveNav("navBooking");
 }
 
@@ -1276,14 +1446,20 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 </script>
 <nav class="bottom-nav" id="bottomNav">
+  <button id="navHome" type="button" onclick="showHome()">
+    <span>⌂</span><span>Главная</span>
+  </button>
+
   <button class="active" id="navPrizes" type="button" onclick="showPrizes()">
-    <span>🪎</span><span>Призы</span>
+    <span>◇</span><span>Призы</span>
   </button>
+
   <button id="navBooking" type="button" onclick="openBooking()">
-    <span>🗓️</span><span>Запись</span>
+    <span>▦</span><span>Запись</span>
   </button>
+
   <button id="navCabinet" type="button" onclick="openClientCabinet()">
-    <span>🌃</span><span>Мой ЛК</span>
+    <span>♢</span><span>Мой кабинет</span>
   </button>
 </nav>
 </body>
