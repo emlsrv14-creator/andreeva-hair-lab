@@ -1509,7 +1509,12 @@ bookingHistory.textContent="Загружаем историю записей…"
   if(!response.ok) throw new Error("Не удалось загрузить данные.");
 
   const data=await response.json();
-  balance.textContent="💎 Доступно коинов: "+Number(data.balance||0);
+  const coins = Number(data.balance || 0);
+
+balance.textContent = "💎 Доступно коинов: " + coins;
+
+document.getElementById("cabinetCoinIcon").innerHTML =
+  "<span>" + coins + "</span>";
 
   if(!data.history || !data.history.length){
    history.textContent="Пока операций с коинами нет.";
