@@ -484,6 +484,7 @@ class AdminMarketingListRequest(BaseModel):
 # ---------------------------------------------------------
 
 def init_wheel_db():
+    print("WHEEL DEFAULT CHECK:", repr(DEFAULT_WHEEL_PRIZES[0]["name"]))
     if not DATABASE_URL:
         return
 
