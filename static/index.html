@@ -140,8 +140,8 @@ padding-top:calc(27px + env(safe-area-inset-top));
  display:flex;
  flex-direction:column;
  align-items:center;
- justify-content:space-evenly;
- gap:3px;
+ justify-content:center;
+ gap:10px;
  padding:4px 0 calc(82px + env(safe-area-inset-bottom));
  overflow-y:auto;
  overflow-x:hidden;
@@ -215,13 +215,36 @@ h1{
 
 .wheel-wrap{
  position:relative;
- width:min(82vw,40dvh,370px);
- max-width:370px;
- margin:8px auto 2px;
+ width:min(86vw,43dvh,390px);
+ max-width:390px;
+ margin:6px auto 2px;
  flex-shrink:1;
  filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));
 }
+.wheel-wrap::before,
+.wheel-wrap::after{
+ content:"✦  ❄  ✧";
+ position:absolute;
+ color:#e8c98f;
+ font-size:19px;
+ letter-spacing:13px;
+ text-shadow:0 0 10px rgba(232,201,143,.8);
+ pointer-events:none;
+ z-index:3;
+ white-space:nowrap;
+}
 
+.wheel-wrap::before{
+ top:5%;
+ left:-8%;
+ transform:rotate(-18deg);
+}
+
+.wheel-wrap::after{
+ bottom:5%;
+ right:-8%;
+ transform:rotate(18deg);
+}
 .wheel-frame{
  border:5px solid transparent;
  border-radius:50%;
@@ -300,21 +323,18 @@ button{
 }
 button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:default}
-#spinButton,#openBookingButton{width:min(88%,340px);flex-shrink:0}
-#spinButton{
- background:linear-gradient(135deg,#d9c4ff,#a77bff,#6d48db);
- color:#fff;border-color:#e4d3ff;
- box-shadow:0 0 15px #884cff99,0 0 25px #287bff55,inset 0 1px 3px #fff;
-}
-#openBookingButton{
- background:linear-gradient(135deg,#ffe0ec,#ffacd0,#e879ae);
- color:#4b173c;border:1px solid #ffe4ef;
- box-shadow:0 0 18px #ff9acb88,inset 0 1px 3px #fff;
-}
-#shareButton{
- background:transparent;border:1px solid #b99bcf;
- color:#ead8ff;box-shadow:none;font-size:12px;font-weight:normal;
- padding:7px 15px;width:auto;min-width:0;opacity:.82;flex-shrink:0;
+#spinButton,#openBookingButton,#shareButton{
+ width:min(88%,340px);
+ min-width:0;
+ flex-shrink:0;
+ padding:11px 16px;
+ border:1px solid #d8c3ed;
+ border-radius:18px;
+ background:linear-gradient(135deg,#eadcf7,#c5a6e8,#9873c7);
+ color:#38234d;
+ box-shadow:0 3px 12px rgba(170,125,210,.25),inset 0 1px 3px #fff;
+ font-size:14px;
+ font-weight:600;
 }
 .note{color:#d8c1ed;font-size:10px;margin:0;flex-shrink:0}
 #status{min-height:16px;color:#f0d5ff;font-size:12px;margin:0;flex-shrink:0}
@@ -378,17 +398,15 @@ a{color:#f2d69e}
  max-width:440px;
  min-height:0;
  height:100%;
+ box-sizing:border-box;
  margin:0 auto;
- padding:8px 12px calc(100px + env(safe-area-inset-bottom));
+ padding:5px 10px;
  display:flex;
  flex-direction:column;
  justify-content:flex-start;
- gap:6px;
- overflow-y:auto;
- overflow-x:hidden;
- -webkit-overflow-scrolling:touch;
+ gap:3px;
+ overflow:hidden;
 }
-
 #bookingSection h2,
 #bookingSection p{
  text-align:center;
@@ -451,7 +469,7 @@ a{color:#f2d69e}
 #bookingSection select,
 #bookingSection input[type="date"]{
  width:100%;
- min-height:30px;
+ min-height:27px;
  box-sizing:border-box;
  padding:5px 8px;
  margin:1px 0;
@@ -486,9 +504,9 @@ a{color:#f2d69e}
  border:1px solid #f1d9a8;
  border-radius:12px;
  box-shadow:0 4px 16px rgba(205,166,103,.22);
- min-height:46px;
- padding:11px 14px;
- font-size:13px;
+ min-height:36px;
+ padding:7px 12px;
+ font-size:12px;
  font-weight:600;
  letter-spacing:.3px;
  flex-shrink:0;
@@ -552,15 +570,15 @@ a{color:#f2d69e}
 .calendar-day{
  width:100%!important;
  min-width:0!important;
- height:32px;
+ height:27px;
  margin:0!important;
  padding:0!important;
- border-radius:8px!important;
+ border-radius:7px!important;
  background:rgba(255,255,255,.035);
  color:#e4d8e9;
  border:1px solid rgba(201,166,107,.13);
  box-shadow:none;
- font-size:12px;
+ font-size:11px;
 }
 
 .calendar-day.available{
@@ -598,18 +616,16 @@ a{color:#f2d69e}
  padding:3px;
 }
 
-#bookingSlots button{
- width:auto;
- min-width:76px;
- min-height:38px;
- padding:8px 12px;
- margin:0;
- font-size:12px;
- background:linear-gradient(135deg,#30203e,#191020);
- color:#e8c98f;
- border:1px solid rgba(212,177,112,.55);
- border-radius:10px;
- box-shadow:0 3px 10px rgba(0,0,0,.25);
+#bookingSlots{
+ margin-top:2px;
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:5px;
+ max-height:72px;
+ overflow-y:auto;
+ flex-shrink:1;
+ padding:2px;
 }
 
 #bookingStatus{
@@ -977,13 +993,13 @@ min-height:54px;
   <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
   <span class="bulb"></span>
  </div>
- <div class="ornaments">❄️ ✨ 🎄 ✨ ❄️</div>
+<div class="ornaments">✦ · ✧ · ✦</div>
  <h1>ANDREEVA HAIR LAB</h1>
  <div class="subtitle">
   Приветики, это колесо удачи от Насти Андреевой!<br>
   Ну что, готова узнать, какой подарок тебя ждёт? ✨
  </div>
- <div class="ornaments">🎀 🔮 ⭐ 🔮 🎀</div>
+<div class="ornaments">✧ · ✦ · ✧</div>
  <div class="wheel-wrap" id="wheelWrap">
   <div class="pointer"></div>
   <div class="wheel-frame">
@@ -994,10 +1010,10 @@ min-height:54px;
    </svg>
   </div>
  </div>
- <div class="ornaments" id="wheelDecor">🍭 ⭐ ❄️ 🎁 ⭐ 🍭</div>
+<div class="ornaments" id="wheelDecor">✦ · ✧ · ✦ · ✧</div>
  <button id="spinButton" onclick="spin()">Крутить колесо!</button>
  <div id="status"></div>
- <div class="note" id="wheelNote">Один Telegram-аккаунт — один подарок 💛</div>
+ <div class="note" id="wheelNote">Один Telegram-аккаунт — один подарок </div>
  <button id="openBookingButton" onclick="openBooking()">Записаться онлайн 💜</button>
  <button id="shareButton" onclick="shareWheel()">↗ Поделиться с подругой</button>
 </div>
@@ -1018,17 +1034,14 @@ min-height:54px;
 
   <section class="cabinet-balance-card">
    <div class="cabinet-card-label">БОНУСНЫЙ БАЛАНС</div>
-   <div class="cabinet-balance-icon">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-     <path d="M12 2.8 19.2 7v10L12 21.2 4.8 17V7L12 2.8Z"/>
-     <path d="m8.5 12 2.2 2.2 4.8-5"/>
-    </svg>
-   </div>
+<div class="cabinet-balance-icon" id="cabinetCoinIcon">
+ <span>COIN</span>
+</div>
    <div class="cabinet-balance-value" id="cabinetBalance">
     Загружаем баланс коинов…
    </div>
    <div class="cabinet-balance-caption">коины ANDREEVA</div>
-   <div class="cabinet-card-footnote">1 коин = 1 ₽</div>
+  <div class="cabinet-card-footnote">1 коин = 1 рубль</div>
   </section>
 
   <section class="cabinet-section">
@@ -1043,7 +1056,7 @@ min-height:54px;
   <section class="cabinet-section">
    <div class="cabinet-section-heading">
     <span class="cabinet-section-line"></span>
-    <h3>История записей</h3>
+    <h3>История посещений</h3>
     <span class="cabinet-section-line"></span>
    </div>
    <div id="cabinetBookingHistory">Загрузка…</div>
@@ -1066,6 +1079,10 @@ min-height:54px;
    <label class="service-option"><input type="checkbox" value="spa">SPA-уход</label>
    <label class="service-option"><input type="checkbox" value="consultation">Консультация</label>
    <label class="service-option"><input type="checkbox" value="trimming">Подравнивание кончиков</label>
+   <label class="service-option">
+ <input type="checkbox" value="total_reconstruction">
+ Тотальная реконструкция волос
+</label>
   </div>
   <label>Длина волос</label>
   <select id="hairLength">
