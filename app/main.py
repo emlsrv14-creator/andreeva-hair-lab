@@ -532,7 +532,6 @@ def init_wheel_db():
                 prize["is_active"],
                 prize["color"],
             ))
-
                     # Принудительно устанавливаем правильные названия первых шести призов.
             for prize in DEFAULT_WHEEL_PRIZES[:6]:
                 conn.execute("""
