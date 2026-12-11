@@ -908,6 +908,24 @@ def db_health():
 
 @app.get("/api/wheel/config")
 def wheel_public_config():
+    @app.get("/api/admin/debug-wheel")
+def debug_wheel():
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("""
+            SELECT sector_index, name
+            FROM wheel_prizes
+            ORDER BY sector_index
+        """).fetchall()
+
+    return {
+        "sectors": [
+            {"sector_index": row[0], "name": row[1]}
+            for row in rows
+        ]
+    }
     if not DATABASE_URL:
         raise HTTPException(status_code=503, detail="Database unavailable")
 
