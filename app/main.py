@@ -906,9 +906,57 @@ def db_health():
 # PUBLIC APP CONFIG
 # ---------------------------------------------------------
 
+
 @app.get("/api/wheel/config")
 def wheel_public_config():
-    @app.get("/api/admin/debug-wheel")
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("""
+            SELECT sector_index, name, color, is_active
+            FROM wheel_prizes
+            WHERE is_active = TRUE
+            ORDER BY sector_index
+        """).fetchall()
+
+    settings = get_app_settings()
+    return {
+        "wheel_enabled": bool(settings["wheel_enabled"]),
+        "wheel_background": settings["wheel_background"],
+        "app_background": settings["app_background"],
+        "wheel_text_color": settings["wheel_text_color"],
+        "sectors": [
+            {
+                "sector_index": row[0],
+                "name": row[1],
+                "color": row[2],
+                "is_active": row[3],
+            }
+            for row in rows
+        ],
+    }
+
+
+@app.get("/api/admin/debug-wheel")
+def debug_wheel():
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("""
+            SELECT sector_index, name
+            FROM wheel_prizes
+            ORDER BY sector_index
+        """).fetchall()
+
+    return {
+        "sectors": [
+            {"sector_index": row[0], "name": row[1]}
+            for row in rows
+        ]
+    }
+
 def debug_wheel():
     if not DATABASE_URL:
         raise HTTPException(status_code=503, detail="Database unavailable")
