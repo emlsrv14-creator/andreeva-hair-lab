@@ -1164,9 +1164,7 @@ bookingHistory.textContent="Загружаем историю записей…"
    }else{
     bookingHistory.innerHTML=appointments.map(item=>
      `<div class="notice">
-       <strong>${item.starts_at?(item.starts_at && !isNaN(new Date(item.starts_at).getTime()))
- ? new Date(item.starts_at).toLocaleString("ru-RU")
- : "Дата не указана"}</strong>
+     <strong>${item.starts_at && !isNaN(new Date(item.starts_at).getTime()) ? new Date(item.starts_at).toLocaleString("ru-RU") : "Дата не указана"}</strong>
        <br>${escapeHtml(item.services||"Услуги не указаны")}
        <br>Статус: ${escapeHtml(item.status||"не указан")}
        <br>Оплачено: ${Number(item.actual_amount||0)} ₽
