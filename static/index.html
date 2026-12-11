@@ -699,18 +699,33 @@ min-height:54px;
 }
 
 .bottom-nav button .nav-icon{
-  width:25px;
-  height:25px;
+  width:27px;
+  height:27px;
   display:flex;
   align-items:center;
   justify-content:center;
-  color:#c9a66b;
+  color:#e4bd79;
+  filter:drop-shadow(0 0 5px rgba(228,189,121,.3));
 }
 
 .bottom-nav button .nav-icon svg{
   width:100%;
   height:100%;
   display:block;
+}
+
+#navPrizes .nav-icon,
+#navCabinet .nav-icon{
+  color:#c69be8;
+  filter:drop-shadow(0 0 6px rgba(198,155,232,.4));
+}
+
+.bottom-nav button.active{
+  color:#fff0d2;
+}
+
+.bottom-nav button.active .nav-icon{
+  filter:drop-shadow(0 0 8px currentColor);
 }
 
 .bottom-nav button.active .nav-icon{
@@ -1822,7 +1837,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         <path d="M18 4.5h3M19.5 3v3"/>
       </svg>
     </span>
-    <span>Мой кабинет</span>
+    <span>Мои бонусы</span>
   </button>
 </nav>
 </body>
