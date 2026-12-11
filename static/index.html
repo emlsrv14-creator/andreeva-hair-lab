@@ -942,7 +942,28 @@ min-height:54px;
 .main-home-line{
   margin:clamp(10px,1.8vh,18px) auto;
 }
+.main-home-decor{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  width:90%;
+  max-width:340px;
+  margin:0 auto 8px;
+  color:#e8c879;
+  font-size:23px;
+  text-shadow:0 0 8px rgba(255,215,140,.8);
+  animation:decorGlow 3s ease-in-out infinite alternate;
+}
 
+.main-home-decor span:nth-child(even){
+  color:#f5e5ff;
+  font-size:18px;
+}
+
+@keyframes decorGlow{
+  from{opacity:.65;filter:brightness(.85)}
+  to{opacity:1;filter:brightness(1.35)}
+}
 .main-home-content p{
   margin:10px 0 16px;
 }
@@ -961,6 +982,14 @@ min-height:54px;
 <div class="decor d5">❄️</div>
 <div class="decor d6">🍬</div>
 <div id="mainHome" style="display:none;">
+   <div class="main-home-decor">
+  <span>✦</span>
+  <span>❄</span>
+  <span>✨</span>
+  <span>✧</span>
+  <span>❄</span>
+  <span>✦</span>
+</div>
   <div class="garland">
     <span class="bulb"></span><span class="bulb"></span>
     <span class="bulb"></span><span class="bulb"></span>
