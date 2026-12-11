@@ -527,27 +527,6 @@ def init_wheel_db():
             ))
 
         
-            broken_code = prize["code"].encode("utf-8").decode("cp1251")
-
-            conn.execute("""
-                UPDATE wheel_prizes
-                SET name = %s
-                WHERE sector_index = %s AND name = %s
-            """, (
-                prize["name"],
-                prize["sector_index"],
-                broken_name,
-            ))
-
-            conn.execute("""
-                UPDATE wheel_prizes
-                SET code = %s
-                WHERE sector_index = %s AND code = %s
-            """, (
-                prize["code"],
-                prize["sector_index"],
-                broken_code,
-            ))
 
         for key, value in DEFAULT_APP_SETTINGS.items():
             conn.execute("""
