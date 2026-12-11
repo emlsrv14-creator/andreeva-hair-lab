@@ -526,8 +526,7 @@ def init_wheel_db():
                 prize["is_active"], prize["color"],
             ))
 
-        for prize in DEFAULT_WHEEL_PRIZES:
-            broken_name = prize["name"].encode("utf-8").decode("cp1251")
+        
             broken_code = prize["code"].encode("utf-8").decode("cp1251")
 
             conn.execute("""
