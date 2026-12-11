@@ -1495,6 +1495,66 @@ bookingHistory.textContent="Загружаем историю записей…"
    if(!appointments.length){
     bookingHistory.textContent="Пока записей нет.";
    }else{
+    async function openClientCabinet(){
+    document.getElementById("mainHome").style.display="none";
+ document.getElementById("overlay").style.display="none";
+ document.getElementById("homeScreen").style.display="none";
+ document.getElementById("bookingSection").style.display="none";
+ document.getElementById("clientCabinet").style.display="block";
+ setActiveNav("navCabinet");
+
+ const balance=document.getElementById("cabinetBalance");
+ const history=document.getElementById("cabinetBonusHistory");
+const bookingHistory=document.getElementById("cabinetBookingHistory");
+ balance.textContent="Загружаем баланс коинов…";
+ history.textContent="Загружаем историю…";
+bookingHistory.textContent="Загружаем историю записей…";
+ if(!tg || !tg.initData){
+  balance.textContent="Открой приложение через Telegram.";
+  return;
+ }
+
+ try{
+  const response=await fetch("/api/client/bonuses",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData})
+  });
+
+  if(!response.ok) throw new Error("Не удалось загрузить данные.");
+
+  const data=await response.json();
+  balance.textContent="💎 Доступно коинов: "+Number(data.balance||0);
+
+  if(!data.history || !data.history.length){
+   history.textContent="Пока операций с коинами нет.";
+  }else{
+   history.innerHTML=data.history.map(item=>
+    `<div class="notice">
+      ${escapeHtml(item.description||item.transaction_type||"Операция")}
+      — ${Number(item.amount||0)} коинов
+      <br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small>
+     </div>`
+     ).join("");
+  }
+
+  try{
+   const bookingResponse=await fetch("/api/client/history",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({init_data:tg.initData})
+   });
+
+   if(!bookingResponse.ok){
+    throw new Error("Не удалось загрузить записи");
+   }
+
+   const bookingData=await bookingResponse.json();
+   const appointments=bookingData.appointments||[];
+
+   if(!appointments.length){
+    bookingHistory.textContent="Пока записей нет.";
+   }else{
     bookingHistory.innerHTML=appointments.map(item=>
      `<div class="notice">
      <strong>${item.starts_at && !isNaN(new Date(item.starts_at).getTime()) ? new Date(item.starts_at).toLocaleString("ru-RU") : "Дата не указана"}</strong>
@@ -1503,6 +1563,17 @@ bookingHistory.textContent="Загружаем историю записей…"
        <br>Оплачено: ${Number(item.actual_amount||0)} ₽
       </div>`
     ).join("");
+   }
+  }catch(bookingError){
+   bookingHistory.textContent="Не удалось загрузить историю записей.";
+  }
+
+ }catch(error){
+  balance.textContent=error.message||"Ошибка загрузки.";
+  history.textContent="";
+ }
+  
+}
    }
   }catch(bookingError){
    bookingHistory.textContent="Не удалось загрузить историю записей.";
