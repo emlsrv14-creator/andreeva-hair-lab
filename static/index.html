@@ -10,12 +10,14 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0}
 
+
 body{
  background:
-   radial-gradient(ellipse at 50% 45%,rgba(105,20,180,.28) 0%,transparent 48%),
-   radial-gradient(ellipse at 0% 10%,rgba(95,0,160,.22),transparent 42%),
-   radial-gradient(ellipse at 100% 85%,rgba(120,0,190,.20),transparent 40%),
-   linear-gradient(145deg,#050308 0%,#100719 48%,#030205 100%);
+   radial-gradient(ellipse at 50% 42%,rgba(145,20,220,.30) 0%,transparent 48%),
+   radial-gradient(ellipse at 0% 12%,rgba(255,35,180,.20),transparent 42%),
+   radial-gradient(ellipse at 100% 85%,rgba(20,100,255,.22),transparent 42%),
+   radial-gradient(ellipse at 50% 100%,rgba(100,20,180,.18),transparent 45%),
+   linear-gradient(145deg,#05020c 0%,#10051e 48%,#030612 100%);
  color:#fff5ff;
  font-family:Arial,sans-serif;
  text-align:center;
@@ -23,6 +25,7 @@ body{
  position:relative;
  padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
 }
+
 
 body:before{
  content:"";
@@ -185,12 +188,31 @@ padding-top:calc(27px + env(safe-area-inset-top));
  overflow-x:hidden;
  overflow-y:auto;
 }
+
 h1{
- font-size:clamp(17px,4.8vw,23px);letter-spacing:1.5px;
- margin:2px 0;color:#fff1ff;
- text-shadow:0 0 15px #d9a8ff,0 0 30px #a45bdf;flex-shrink:0;
+ font-size:clamp(17px,4.8vw,23px);
+ letter-spacing:1.5px;
+ margin:2px 0;
+ color:#fff0ff;
+ text-shadow:
+  0 0 5px #ff8be5,
+  0 0 14px #ff38bd,
+  0 0 27px #a52bff,
+  0 0 38px rgba(36,140,255,.55);
+ flex-shrink:0;
 }
-.subtitle{color:#ead8ff;font-size:clamp(11px,3vw,14px);line-height:1.3;flex-shrink:0}
+
+
+.subtitle{
+ color:#f0dfff;
+ font-size:clamp(11px,3vw,14px);
+ line-height:1.3;
+ flex-shrink:0;
+ text-shadow:
+  0 0 6px rgba(255,75,210,.55),
+  0 0 12px rgba(125,90,255,.4);
+}
+
 
 .garland{
  display:flex;
@@ -284,25 +306,29 @@ h1{
  right:-8%;
  transform:rotate(18deg);
 }
+
 .wheel-frame{
  border:5px solid transparent;
  border-radius:50%;
  padding:5px;
  background:
-  linear-gradient(#17111d,#17111d) padding-box,
+  linear-gradient(#10091d,#10091d) padding-box,
   conic-gradient(
    from 0deg,
-   #9d8058,
-   #f0d9a8,
-   #80613f,
-   #e6c58e,
-   #9d8058
+   #ff38bd,
+   #8c35ff,
+   #24c8ff,
+   #a52bff,
+   #ff38bd
   ) border-box;
  box-shadow:
-  0 0 0 2px #302438,
-  0 0 0 5px rgba(201,166,107,.2),
-  0 8px 24px rgba(0,0,0,.45);
+  0 0 0 2px #211034,
+  0 0 9px rgba(255,56,189,.65),
+  0 0 19px rgba(140,53,255,.55),
+  0 0 30px rgba(36,200,255,.25),
+  0 8px 24px rgba(0,0,0,.5);
 }
+
 
 svg{
  width:100%;
@@ -315,30 +341,38 @@ svg{
  transition:transform 10.5s cubic-bezier(.12,.78,.15,1);
 }
 
+
 #wheel .sector{
- stroke:#c9ad80;
+ stroke:#b94dff;
  stroke-width:1.8;
- filter:none;
+ filter:drop-shadow(0 0 3px rgba(190,65,255,.65));
 }
 
+
+
 #wheel .prize-label{
- fill:#f5e9d5;
+ fill:#fff0ff;
  text-anchor:middle;
  font-family:Georgia,serif;
  font-weight:600;
  letter-spacing:.2px;
- stroke:#211927;
+ stroke:#28103d;
  stroke-width:1.2px;
  paint-order:stroke fill;
- filter:none;
+ filter:drop-shadow(0 0 4px rgba(255,90,220,.65));
 }
 
+
+
 #wheel .center{
- fill:#241a2c;
- stroke:#d9bd86;
+ fill:#160d25;
+ stroke:#e83dce;
  stroke-width:3;
- filter:drop-shadow(0 2px 5px rgba(0,0,0,.45));
+ filter:
+  drop-shadow(0 0 5px rgba(255,55,195,.8))
+  drop-shadow(0 0 10px rgba(137,55,255,.65));
 }
+
 
 .pointer{
  position:absolute;
@@ -362,6 +396,7 @@ button{
 }
 button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:default}
+
 #spinButton,#openBookingButton,#shareButton{
  display:block;
  width:min(78%,290px);
@@ -373,14 +408,18 @@ button:disabled{opacity:.55;cursor:default}
  padding:7px 12px;
  flex-shrink:0;
  align-self:center;
- border:1px solid #d8c3ed;
+ border:1px solid rgba(255,160,245,.8);
  border-radius:14px;
- background:linear-gradient(135deg,#eadcf7,#c5a6e8,#9873c7);
- color:#38234d;
- box-shadow:0 3px 10px rgba(170,125,210,.22),inset 0 1px 3px #fff;
+ background:linear-gradient(110deg,#ff36b8 0%,#a52bff 52%,#287dff 100%);
+ color:#ffffff;
+ box-shadow:
+  0 0 8px rgba(255,54,184,.45),
+  0 0 18px rgba(165,43,255,.35),
+  inset 0 1px 3px rgba(255,255,255,.35);
  font-size:12px;
- font-weight:600;
+ font-weight:700;
 }
+
 .note{color:#d8c1ed;font-size:10px;margin:0;flex-shrink:0}
 #status{min-height:16px;color:#f0d5ff;font-size:12px;margin:0;flex-shrink:0}
 .overlay{
