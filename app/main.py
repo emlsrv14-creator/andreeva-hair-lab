@@ -532,7 +532,7 @@ def init_wheel_db():
                 UPDATE wheel_prizes
                 SET name = %s
                 WHERE sector_index = %s
-                  AND name LIKE 'Р%'
+                  AND LEFT(name, 1) = 'Р'
             """, (
                 prize["name"],
                 prize["sector_index"],
