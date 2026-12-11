@@ -894,7 +894,35 @@ min-height:54px;
  letter-spacing:3px;
  padding:12px 0 20px;
 }
+/* Главная: всё помещается в один экран */
+#mainHome{
+  box-sizing:border-box;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  padding:calc(18px + env(safe-area-inset-top)) 12px
+          calc(76px + env(safe-area-inset-bottom));
+  justify-content:center;
+}
 
+.main-home-content{
+  box-sizing:border-box;
+  flex-shrink:1;
+  padding:clamp(12px,2.2vh,22px) 16px;
+}
+
+.main-home-line{
+  margin:clamp(10px,1.8vh,18px) auto;
+}
+
+.main-home-content p{
+  margin:10px 0 16px;
+}
+
+.main-home-content button{
+  padding:12px;
+  margin:6px 0;
+}
 </style>
 </head>
 <body>
