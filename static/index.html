@@ -1891,6 +1891,133 @@ body{
  #homeScreen .pointer{top:10%;height:40%}
 }
 
+
+
+/* ===== ДОРАБОТКА ПО НОВОМУ ЗАПРОСУ ===== */
+/* Мягкий радиальный градиент: бирюзовый центр и пудрово-розовые края */
+body{
+ background-color:#c8b7c3!important;
+ background-image:
+  radial-gradient(ellipse at 50% 48%,rgba(104,177,177,.78) 0%,rgba(130,183,181,.52) 24%,rgba(198,166,184,.62) 57%,rgba(215,176,194,.86) 100%),
+  radial-gradient(ellipse at 50% 0%,rgba(246,220,231,.42),transparent 58%),
+  linear-gradient(145deg,#b7d0cd 0%,#c9b4c3 55%,#e0c1cc 100%)!important;
+ color:#405c64;
+}
+/* Панель с приветствием: текст целиком внутри, без обрезания */
+#homeScreen .subtitle{
+ width:min(94%,430px);
+ max-width:430px;
+ flex:0 0 auto;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ padding:8px 13px;
+ margin:2px auto;
+ border:1px solid rgba(75,139,143,.42);
+ border-radius:14px;
+ background:linear-gradient(135deg,rgba(236,249,245,.78),rgba(247,220,232,.72));
+ box-shadow:inset 0 1px 5px rgba(255,255,255,.72),0 4px 12px rgba(70,91,99,.12);
+}
+#homeScreen .subtitle-main,
+#homeScreen .subtitle-prompt{
+ display:block;width:100%;margin:0;padding:0;
+ color:#3e6268;font-family:Arial,sans-serif;font-weight:600;
+ font-size:clamp(12px,3.35vw,15px);line-height:1.28;
+ letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere;
+ text-shadow:0 1px 1px rgba(255,255,255,.55);
+}
+#homeScreen .subtitle-prompt{font-size:clamp(12px,3.35vw,15px)}
+/* Указатель — только короткая стрелка внутри центра, остриём вверх */
+#homeScreen .pointer{display:none!important}
+#homeScreen .center-pointer{pointer-events:none}
+#homeScreen .center-pointer-shaft{
+ fill:none;stroke:#254c53;stroke-width:7;stroke-linecap:round;
+ filter:drop-shadow(0 1px 1px rgba(15,35,39,.32));
+}
+#homeScreen .center-pointer-head{
+ fill:#254c53;stroke:#d9ece8;stroke-width:1.1;stroke-linejoin:round;
+ filter:drop-shadow(0 2px 2px rgba(20,35,40,.34));
+}
+#homeScreen #wheel .center{fill:url(#wheelHubGradient);stroke:#76528e;stroke-width:4}
+/* Уведомление «один аккаунт — один приз» */
+#homeScreen #wheelNote{
+ flex:0 0 auto;width:min(84%,320px);margin:3px auto 4px;padding:6px 12px;
+ border:1px solid rgba(219,249,244,.95);border-radius:12px;
+ background:linear-gradient(110deg,#8fc4c4 0%,#62a9ad 48%,#438b94 100%);
+ color:#fff;font-size:clamp(11px,3vw,13px);font-weight:700;line-height:1.2;
+ text-shadow:0 1px 1px rgba(35,75,79,.28);
+ box-shadow:0 3px 8px rgba(42,79,83,.20),inset 0 1px 4px rgba(255,255,255,.45);
+}
+/* Новогодний декор становится контрастнее */
+.christmas-item{
+ opacity:.92!important;
+ filter:drop-shadow(0 0 5px rgba(255,255,255,.92))
+        drop-shadow(0 0 11px rgba(94,187,190,.78))
+        drop-shadow(0 0 16px rgba(235,153,194,.62))!important;
+}
+/* Отдельный слой падающих снежинок, без тяжёлых DOM-анимаций */
+body:after{
+ content:"";position:fixed;inset:-220px 0 0;z-index:0;pointer-events:none;
+ background-image:
+  radial-gradient(3px 3px at 18px 30px,rgba(255,255,255,.98) 98%,transparent),
+  radial-gradient(2px 2px at 92px 110px,rgba(255,255,255,.92) 98%,transparent),
+  radial-gradient(3px 3px at 178px 65px,rgba(232,255,255,.98) 98%,transparent),
+  radial-gradient(2px 2px at 236px 165px,rgba(255,255,255,.95) 98%,transparent),
+  radial-gradient(2px 2px at 145px 205px,rgba(236,250,255,.9) 98%,transparent);
+ background-size:260px 250px;
+ animation:brightSnowFall 10s linear infinite;
+ opacity:.92;
+ filter:drop-shadow(0 0 4px rgba(255,255,255,.9));
+}
+@keyframes brightSnowFall{from{transform:translate3d(0,-230px,0)}to{transform:translate3d(18px,260px,0)}}
+/* Плавное вращение без лишних SVG-фильтров и подрагивания */
+#homeScreen .wheel-wrap{filter:drop-shadow(0 10px 12px rgba(43,34,52,.24));}
+#homeScreen .wheel-frame{transform:translateZ(0);backface-visibility:hidden;}
+#homeScreen #wheel{
+ transform-origin:200px 200px;transform-box:view-box;
+ transition:transform 15s cubic-bezier(.12,.72,.16,1);
+ will-change:transform;backface-visibility:hidden;
+}
+#homeScreen #wheel .sector{filter:none!important;stroke-width:2.2}
+#homeScreen #wheel .prize-label{filter:none!important;}
+/* Кабинет: единая бирюзово-розовая гамма и удобная прокрутка истории */
+#clientCabinet{
+ background:radial-gradient(ellipse at 50% 12%,rgba(111,183,181,.34),transparent 48%),
+ linear-gradient(145deg,#d9c4d0,#b8c9c6 58%,#d9b8c8)!important;
+}
+#clientCabinet .cabinet-back{
+ background:linear-gradient(110deg,#8fc4c4,#62a9ad)!important;color:#fff!important;
+ border:1px solid rgba(235,255,250,.9)!important;
+}
+#clientCabinet .cabinet-heading h2{color:#365f66;text-shadow:0 1px 1px rgba(255,255,255,.55)}
+#clientCabinet .cabinet-eyebrow{color:#477c81}
+#clientCabinet .cabinet-divider{background:linear-gradient(90deg,transparent,#57999b,transparent)}
+#clientCabinet .cabinet-heading p{color:#526b70}
+#clientCabinet .cabinet-balance-card{
+ border:1px solid rgba(255,255,255,.85);
+ background:linear-gradient(145deg,rgba(102,169,169,.92),rgba(198,151,177,.92));
+ box-shadow:0 8px 22px rgba(61,80,87,.18),inset 0 1px 5px rgba(255,255,255,.48);
+}
+#clientCabinet .cabinet-card-label,#clientCabinet .cabinet-card-footnote,
+#clientCabinet .cabinet-balance-caption{color:#fff}
+#clientCabinet .cabinet-balance-value{color:#fff;font-family:Arial,sans-serif;text-shadow:0 1px 2px rgba(35,65,68,.25)}
+#clientCabinet .cabinet-section-heading h3{color:#365f66;font-family:Arial,sans-serif;font-weight:700}
+#clientCabinet .cabinet-section-line{background:linear-gradient(90deg,transparent,rgba(67,132,137,.6))}
+#clientCabinet #cabinetBonusHistory .notice,#clientCabinet #cabinetBookingHistory .notice{
+ border:1px solid rgba(255,255,255,.78);
+ background:linear-gradient(120deg,rgba(241,225,234,.94),rgba(221,239,235,.96));
+ color:#405e64;box-shadow:0 3px 9px rgba(57,78,83,.10);
+}
+#clientCabinet #cabinetBonusHistory small{color:#477c81}
+#clientCabinet .cabinet-footer{color:#54787c}
+@media(max-height:700px){
+ #homeScreen .subtitle{padding:6px 10px;gap:3px}
+ #homeScreen .subtitle-main,#homeScreen .subtitle-prompt{font-size:clamp(11px,3vw,13px)}
+}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1930,10 +2057,13 @@ body{
  </div>
 <div class="ornaments">✧ · ✦ · ✧</div>
  <div class="wheel-wrap" id="wheelWrap">
-  <div class="pointer" aria-hidden="true"><span class="pointer-shaft"></span><span class="pointer-tip"></span></div>
   <div class="wheel-frame">
    <svg viewBox="0 0 400 400">
     <g id="wheel"></g>
+    <g class="center-pointer" aria-hidden="true">
+     <path class="center-pointer-shaft" d="M200 198 L200 170"/>
+     <path class="center-pointer-head" d="M200 158 L184 178 L194 178 L194 185 L206 185 L206 178 L216 178 Z"/>
+    </g>
     <circle class="center" cx="200" cy="200" r="32"/>
     <text x="200" y="205" fill="#f3d8ff" font-size="15" text-anchor="middle">★</text>
    </svg>
