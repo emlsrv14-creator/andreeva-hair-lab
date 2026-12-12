@@ -1681,6 +1681,40 @@ body:before{
  #homeScreen #wheel{transition:none!important}
 }
 
+
+/* ===== Настройка по последним пожеланиям ===== */
+#homeScreen .subtitle-main{
+ display:block;padding:2px 6px;margin:0 0 1px;border:0;background:transparent;
+ box-shadow:none;border-radius:0;color:#eadcff;font-size:clamp(11px,3vw,13px);
+ font-weight:500;line-height:1.2;letter-spacing:.1px;text-shadow:0 0 5px rgba(205,166,255,.32);
+}
+#homeScreen .subtitle-prompt{font-size:clamp(13px,3.5vw,16px);font-weight:700;line-height:1.22}
+#homeScreen .pointer{
+ border-top-color:#e4d8ec;
+ filter:drop-shadow(0 0 2px rgba(235,224,245,.45)) drop-shadow(0 0 4px rgba(191,165,210,.28));
+}
+#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
+ background:linear-gradient(105deg,rgba(255,190,224,.78),rgba(255,145,205,.72),rgba(244,205,255,.78));
+ border:1.5px solid rgba(255,231,245,.96);color:#fffaff;
+ box-shadow:0 0 6px rgba(255,183,222,.58),0 0 13px rgba(255,130,200,.38),
+ inset 0 1px 5px rgba(255,255,255,.48);
+}
+#homeScreen .wheel-wrap{
+ filter:drop-shadow(0 0 12px rgba(255,174,111,.48))
+        drop-shadow(0 0 23px rgba(255,129,174,.32))
+        drop-shadow(0 0 34px rgba(197,119,255,.24));
+}
+#homeScreen #wheel .sector{
+ stroke:#bd8cff;stroke-width:3.4;stroke-linejoin:round;paint-order:stroke fill;
+ /* Не используем тяжёлые SVG-фильтры на каждом секторе — вращение плавнее. */
+ filter:none;
+}
+#homeScreen #wheel{
+ transition:transform 15s cubic-bezier(.10,.72,.12,1);
+ will-change:transform;backface-visibility:hidden;
+}
+#homeScreen #status{min-height:14px;line-height:1.25;font-size:10px}
+@media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1715,6 +1749,7 @@ body:before{
 <div class="ornaments">✦ · ✧ · ✦</div>
  <h1>ANDREEVA HAIR LAB</h1>
  <div class="subtitle">
+  <span class="subtitle-main">Приветик! Это колесо удачи от Насти Андреевой</span>
   <span class="subtitle-prompt">Готова узнать, какой подарок тебя ждёт?</span>
  </div>
 <div class="ornaments">✧ · ✦ · ✧</div>
@@ -1879,12 +1914,12 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 /* Ночной неон — праздничная палитра */
 const NEON_COLORS=[
- "#244A9A", // насыщенный синий
- "#9B356F", // неоновый розовый
- "#6036A0", // глубокий фиолетовый
- "#8055B8", // сиреневый
- "#235E83", // холодный сине-голубой
- "#A04491"  // яркая фуксия
+ "#1B3675", // глубокий синий
+ "#76264F", // тёмный розовый
+ "#482875", // глубокий фиолетовый
+ "#63418F", // тёмная сирень
+ "#19445F", // глубокий сине-голубой
+ "#79366E"  // приглушённая фуксия
 ];
 
 function sectorColor(color,index){
@@ -2087,7 +2122,7 @@ async function spin(){
   button.textContent="Колесо вращается…";
   setStatus("✨ Удача уже рядом…");
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
-  await wait(9200);
+  await wait(15200);
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
