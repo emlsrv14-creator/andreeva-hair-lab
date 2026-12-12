@@ -1681,216 +1681,6 @@ body:before{
  #homeScreen #wheel{transition:none!important}
 }
 
-
-/* ===== Настройка по последним пожеланиям ===== */
-#homeScreen .subtitle-main{
- display:block;padding:2px 6px;margin:0 0 1px;border:0;background:transparent;
- box-shadow:none;border-radius:0;color:#eadcff;font-size:clamp(11px,3vw,13px);
- font-weight:500;line-height:1.2;letter-spacing:.1px;text-shadow:0 0 5px rgba(205,166,255,.32);
-}
-#homeScreen .subtitle-prompt{font-size:clamp(13px,3.5vw,16px);font-weight:700;line-height:1.22}
-#homeScreen .pointer{
- border-top-color:#e4d8ec;
- filter:drop-shadow(0 0 2px rgba(235,224,245,.45)) drop-shadow(0 0 4px rgba(191,165,210,.28));
-}
-#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
- background:linear-gradient(105deg,rgba(255,190,224,.78),rgba(255,145,205,.72),rgba(244,205,255,.78));
- border:1.5px solid rgba(255,231,245,.96);color:#fffaff;
- box-shadow:0 0 6px rgba(255,183,222,.58),0 0 13px rgba(255,130,200,.38),
- inset 0 1px 5px rgba(255,255,255,.48);
-}
-#homeScreen .wheel-wrap{
- filter:drop-shadow(0 0 12px rgba(255,174,111,.48))
-        drop-shadow(0 0 23px rgba(255,129,174,.32))
-        drop-shadow(0 0 34px rgba(197,119,255,.24));
-}
-#homeScreen #wheel .sector{
- stroke:#bd8cff;stroke-width:3.4;stroke-linejoin:round;paint-order:stroke fill;
- /* Не используем тяжёлые SVG-фильтры на каждом секторе — вращение плавнее. */
- filter:none;
-}
-#homeScreen #wheel{
- transition:transform 15s cubic-bezier(.10,.72,.12,1);
- will-change:transform;backface-visibility:hidden;
-}
-#homeScreen #status{min-height:14px;line-height:1.25;font-size:10px}
-@media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:none!important}}
-
-
-/* ===== НОВЫЙ СТИЛЬ: ФАКТУРНЫЙ СВЕТЛЫЙ ФОН И ОБЪЁМНОЕ КОЛЕСО ===== */
-body{
- background-color:#eee6e9!important;
- background-image:
-  radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.92),transparent 43%),
-  radial-gradient(ellipse at 82% 35%,rgba(218,199,216,.48),transparent 48%),
-  radial-gradient(ellipse at 35% 82%,rgba(246,225,226,.78),transparent 46%),
-  repeating-linear-gradient(7deg,rgba(130,105,125,.025) 0,transparent 2px,transparent 7px),
-  repeating-linear-gradient(96deg,rgba(255,255,255,.2) 0,transparent 1px,transparent 5px),
-  linear-gradient(135deg,#f8f1f1,#e9e0e9 55%,#f6eeee)!important;
- color:#405c64;
-}
-body:before{opacity:.12;filter:blur(.3px)}
-.christmas-item{opacity:.65;filter:drop-shadow(0 2px 3px rgba(91,105,120,.2))!important}
-#homeScreen h1{
- color:#527d89;border:1px solid rgba(89,130,142,.3);
- background:linear-gradient(120deg,rgba(255,255,255,.52),rgba(213,230,232,.34));
- box-shadow:inset 0 1px 5px rgba(255,255,255,.72);
- text-shadow:0 1px 2px rgba(60,95,105,.18);
-}
-#homeScreen .subtitle-main{color:#526d75;text-shadow:none}
-#homeScreen .subtitle-prompt{color:#536b72;text-shadow:none}
-#homeScreen .wheel-wrap{
- isolation:isolate;
- filter:drop-shadow(0 9px 9px rgba(53,45,65,.24)) drop-shadow(0 17px 17px rgba(53,45,65,.14));
-}
-#homeScreen .wheel-frame{
- position:relative;border:8px solid transparent;border-radius:50%;padding:5px;outline:0;
- background:linear-gradient(#d5c6d4,#d5c6d4) padding-box,
- linear-gradient(145deg,#fbf2f7,#a99aaa,#e8d9e8,#9a8b9e,#fbf2f7) border-box;
- box-shadow:inset 0 3px 5px rgba(255,255,255,.88),inset 0 -5px 8px rgba(64,48,70,.22),
-  0 3px 0 #8e8292,0 6px 0 #c6b8c8,0 10px 15px rgba(50,40,58,.25);
-}
-#homeScreen #wheel .sector{stroke:#8f8297;stroke-width:2.6;stroke-linejoin:round;filter:none}
-#homeScreen #wheel .prize-label{
- fill:#fffaff;stroke:rgba(55,67,75,.65);stroke-width:1.3px;paint-order:stroke fill;
- filter:drop-shadow(0 1px 1px rgba(30,30,40,.35));font-family:Arial,sans-serif;font-weight:600;
-}
-#homeScreen #wheel .center{fill:url(#wheelHubGradient);stroke:#a99aaa;stroke-width:3;filter:drop-shadow(0 3px 3px rgba(30,25,40,.35))}
-#homeScreen .wheel-frame::before,#homeScreen .wheel-frame::after{display:none}
-#homeScreen .wheel-wrap::before,#homeScreen .wheel-wrap::after{color:#8d9da0;text-shadow:none;opacity:.5}
-/* Стрелка остаётся сверху, но теперь находится внутри колеса */
-#homeScreen .pointer{
- position:absolute;z-index:5;top:7%;left:50%;transform:translateX(-50%);
- width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;
- border-top:27px solid #536c70;
- filter:drop-shadow(0 2px 2px rgba(25,35,40,.42));
-}
-#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
- box-shadow:0 3px 8px rgba(90,65,90,.16),inset 0 1px 5px rgba(255,255,255,.55);
-}
-#homeScreen #wheel{transition:transform 15s cubic-bezier(.10,.72,.12,1);will-change:transform}
-@media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:none!important}}
-
-
-
-/* ===== ДОРАБОТКА ПО ОТЗЫВУ: более глубокий фон, выпуклое колесо и бирюзовые кнопки ===== */
-body{
- background-color:#cfc2ce!important;
- background-image:
-  radial-gradient(ellipse at 50% 8%,rgba(235,222,232,.48),transparent 42%),
-  radial-gradient(ellipse at 12% 70%,rgba(163,145,166,.26),transparent 48%),
-  radial-gradient(ellipse at 88% 82%,rgba(176,157,179,.28),transparent 46%),
-  repeating-linear-gradient(8deg,rgba(65,49,72,.035) 0,transparent 2px,transparent 7px),
-  repeating-linear-gradient(97deg,rgba(255,255,255,.09) 0,transparent 1px,transparent 5px),
-  linear-gradient(135deg,#d9cbd6,#c6b7c7 54%,#d4c5d0)!important;
-}
-#homeScreen .subtitle-main,
-#homeScreen .subtitle-prompt{
- display:block;
- color:#435e66;
- font-family:Arial,sans-serif;
- font-size:clamp(13px,3.55vw,16px);
- font-weight:600;
- line-height:1.28;
- letter-spacing:0;
- text-shadow:0 1px 1px rgba(255,255,255,.28);
-}
-#homeScreen .subtitle-main{margin:0;padding:0}
-#homeScreen .subtitle-prompt{margin:0;padding:0}
-#homeScreen .subtitle{
- display:flex;
- flex-direction:column;
- align-items:center;
- gap:2px;
-}
-/* Глубокий многослойный обод и выпуклость */
-#homeScreen .wheel-wrap{
- filter:drop-shadow(0 12px 10px rgba(43,34,52,.30))
-        drop-shadow(0 20px 19px rgba(43,34,52,.18));
-}
-#homeScreen .wheel-frame{
- border:10px solid transparent;
- padding:5px;
- background:
-  linear-gradient(145deg,#cbb9cc,#88758f 48%,#e7dce8) padding-box,
-  linear-gradient(145deg,#f6edf4 0%,#8d7a94 23%,#e9ddea 48%,#76667f 76%,#f3e8f1 100%) border-box;
- box-shadow:
-  inset 0 4px 7px rgba(255,255,255,.82),
-  inset 0 -7px 10px rgba(43,30,52,.34),
-  0 2px 0 #796a80,
-  0 5px 0 #b5a5b8,
-  0 8px 0 #897991,
-  0 13px 18px rgba(43,34,52,.30);
-}
-#homeScreen #wheel .sector{
- stroke:rgba(91,75,103,.82);
- stroke-width:2.8;
- stroke-linejoin:round;
- filter:drop-shadow(0 2px 1px rgba(42,32,50,.22));
-}
-#homeScreen #wheel .prize-label{
- fill:#fffaff;
- stroke:rgba(57,48,66,.72);
- stroke-width:1.35px;
- paint-order:stroke fill;
- filter:drop-shadow(0 1px 1px rgba(35,25,42,.35));
-}
-/* Фиолетовая центральная втулка */
-#homeScreen #wheel .center{
- fill:url(#wheelHubGradient);
- stroke:#7c5a98;
- stroke-width:4;
- filter:drop-shadow(0 3px 3px rgba(34,22,47,.42));
-}
-/* Радиальная стрелка: начинается у центра и указывает на сектор сверху */
-#homeScreen .pointer{
- position:absolute;
- z-index:6;
- left:50%;
- top:10%;
- width:0;
- height:40%;
- transform:translateX(-50%);
- border:0;
- filter:drop-shadow(0 2px 2px rgba(32,23,42,.42));
- pointer-events:none;
-}
-#homeScreen .pointer-shaft{
- position:absolute;
- left:-2px;
- top:0;
- width:4px;
- height:100%;
- border-radius:5px;
- background:linear-gradient(90deg,#f4eaff 0%,#9a70bf 45%,#65427f 100%);
- box-shadow:inset 1px 0 1px rgba(255,255,255,.85),0 0 2px rgba(42,24,57,.35);
-}
-#homeScreen .pointer-tip{
- position:absolute;
- left:-8px;
- top:-2px;
- width:0;height:0;
- border-left:8px solid transparent;
- border-right:8px solid transparent;
- border-bottom:15px solid #8058a0;
- filter:drop-shadow(0 1px 1px rgba(255,255,255,.55));
-}
-#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
- background:linear-gradient(110deg,#8fc4c4 0%,#62a9ad 48%,#438b94 100%)!important;
- border:1.5px solid rgba(220,249,245,.92)!important;
- color:#fff!important;
- text-shadow:0 1px 1px rgba(35,75,79,.28);
- box-shadow:0 4px 9px rgba(42,79,83,.24),
-            inset 0 2px 4px rgba(255,255,255,.48),
-            inset 0 -2px 4px rgba(36,87,91,.18)!important;
-}
-#homeScreen #spinButton:active,#homeScreen #openBookingButton:active,#homeScreen #shareButton:active{
- filter:brightness(.96);
-}
-@media(max-height:740px){
- #homeScreen .pointer{top:10%;height:40%}
-}
-
 </style>
 </head>
 <body>
@@ -1925,12 +1715,11 @@ body{
 <div class="ornaments">✦ · ✧ · ✦</div>
  <h1>ANDREEVA HAIR LAB</h1>
  <div class="subtitle">
-  <span class="subtitle-main">Приветик! Это колесо удачи от Насти Андреевой</span>
   <span class="subtitle-prompt">Готова узнать, какой подарок тебя ждёт?</span>
  </div>
 <div class="ornaments">✧ · ✦ · ✧</div>
  <div class="wheel-wrap" id="wheelWrap">
-  <div class="pointer" aria-hidden="true"><span class="pointer-shaft"></span><span class="pointer-tip"></span></div>
+  <div class="pointer"></div>
   <div class="wheel-frame">
    <svg viewBox="0 0 400 400">
     <g id="wheel"></g>
@@ -2088,13 +1877,18 @@ function setStatus(message){document.getElementById("status").textContent=messag
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 
-/* Новая матовая палитра: бирюзовый и светло-сиреневый */
-const SECTOR_PALETTE=[
- {light:"#789FA4",mid:"#527D83",dark:"#365D65"},
- {light:"#EEE5F0",mid:"#D3C5D9",dark:"#B5A5BF"}
+/* Ночной неон — праздничная палитра */
+const NEON_COLORS=[
+ "#244A9A", // насыщенный синий
+ "#9B356F", // неоновый розовый
+ "#6036A0", // глубокий фиолетовый
+ "#8055B8", // сиреневый
+ "#235E83", // холодный сине-голубой
+ "#A04491"  // яркая фуксия
 ];
+
 function sectorColor(color,index){
- return SECTOR_PALETTE[index%2];
+ return NEON_COLORS[index%NEON_COLORS.length];
 }
 
 /* Каждая подпись — строго одна строка вдоль радиуса сектора */
@@ -2105,17 +1899,6 @@ function renderWheel(sectors){
  if(!count)return;
  const step=360/count;
  const ns="http://www.w3.org/2000/svg";
- const defs=document.createElementNS(ns,"defs");
- group.appendChild(defs);
- const hubGradient=document.createElementNS(ns,"radialGradient");
- hubGradient.setAttribute("id","wheelHubGradient");
- [["0%","#ffffff"],["48%","#d9cbdc"],["100%","#8d8095"]].forEach(([offset,color])=>{
-  const stop=document.createElementNS(ns,"stop");
-  stop.setAttribute("offset",offset);
-  stop.setAttribute("stop-color",color);
-  hubGradient.appendChild(stop);
- });
- defs.appendChild(hubGradient);
  const textColor=/^#[0-9a-f]{6}$/i.test(appSettings.wheel_text_color||"")
   ?appSettings.wheel_text_color:"#FFFFFF";
  sectors.forEach((sector,index)=>{
@@ -2127,22 +1910,7 @@ function renderWheel(sectors){
   const y2=200+200*Math.sin(end*Math.PI/180);
   const path=document.createElementNS(ns,"path");
   path.setAttribute("class","sector");
-  const palette=sectorColor(sector.color,index);
-  const gradient=document.createElementNS(ns,"linearGradient");
-  const gradientId="sectorGradient"+index;
-  gradient.setAttribute("id",gradientId);
-  gradient.setAttribute("x1","0%");
-  gradient.setAttribute("y1","0%");
-  gradient.setAttribute("x2","100%");
-  gradient.setAttribute("y2","100%");
-  [["0%",palette.light],["48%",palette.mid],["100%",palette.dark]].forEach(([offset,color])=>{
-   const stop=document.createElementNS(ns,"stop");
-   stop.setAttribute("offset",offset);
-   stop.setAttribute("stop-color",color);
-   gradient.appendChild(stop);
-  });
-  defs.appendChild(gradient);
-  path.setAttribute("fill",`url(#${gradientId})`);
+  path.setAttribute("fill",sectorColor(sector.color,index));
   path.setAttribute("d",`M 200 200 L ${x1} ${y1} A 200 200 0 ${step>180?1:0} 1 ${x2} ${y2} Z`);
   group.appendChild(path);
   const middle=start+step/2;
@@ -2319,7 +2087,7 @@ async function spin(){
   button.textContent="Колесо вращается…";
   setStatus("✨ Удача уже рядом…");
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
-  await wait(15200);
+  await wait(9200);
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
