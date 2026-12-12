@@ -1876,6 +1876,88 @@ body{
 }
 @media(prefers-reduced-motion:reduce){#homeScreen .bulb{animation:none!important}}
 
+
+
+/* ===== V8: НЕОНОВО-РОЗОВЫЙ ЦЕНТР КОЛЕСА ===== */
+#homeScreen .wheel-frame svg > .center{
+  fill:#ff3fae!important;
+  stroke:#ffd0eb!important;
+  stroke-width:3.5!important;
+  filter:
+    drop-shadow(0 0 3px rgba(255,255,255,.92))
+    drop-shadow(0 0 7px rgba(255,63,174,.98))
+    drop-shadow(0 0 15px rgba(255,35,153,.78))
+    drop-shadow(0 0 23px rgba(220,65,190,.42))!important;
+}
+#homeScreen .wheel-frame svg > text{
+  fill:#fffaff!important;
+  stroke:none!important;
+  filter:
+    drop-shadow(0 0 2px #ffffff)
+    drop-shadow(0 0 6px #ffb4df)
+    drop-shadow(0 0 11px rgba(255,65,174,.95))!important;
+}
+
+
+/* ===== V9: ЛЕДЯНО-ГОЛУБОЕ НЕОНОВОЕ СВЕЧЕНИЕ ТЕКСТА ===== */
+#homeScreen .subtitle-intro,
+#homeScreen .subtitle-prompt{
+  color:#d9f6ff!important;
+  /* Georgia, размер, насыщенность и интервалы сохраняются из предыдущей версии. */
+  text-shadow:
+    0 0 2px rgba(255,255,255,.92),
+    0 0 6px rgba(160,229,255,.82),
+    0 0 12px rgba(74,190,255,.68),
+    0 0 19px rgba(57,151,255,.34)!important;
+}
+
+
+/* ===== V10: РАВНОМЕРНОЕ ПЛАВАНИЕ ДЕКОРА ЗА КОЛЕСОМ ===== */
+.christmas-overlay{
+ position:fixed!important;
+ inset:0!important;
+ z-index:0!important;
+ overflow:hidden!important;
+ pointer-events:none!important;
+}
+.page{position:relative;z-index:1!important}
+.christmas-item{
+ position:absolute!important;
+ right:auto!important;
+ bottom:auto!important;
+ opacity:.58!important;
+ animation:christmasDriftSmooth 58s ease-in-out infinite alternate!important;
+ will-change:transform,opacity;
+}
+.christmas-item:nth-child(1){top:5%;left:7%;--drift-x:8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-0.00s!important}
+.christmas-item:nth-child(2){top:5%;left:32%;--drift-x:-7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-2.07s!important}
+.christmas-item:nth-child(3){top:5%;left:61%;--drift-x:7vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-4.14s!important}
+.christmas-item:nth-child(4){top:5%;left:86%;--drift-x:-8vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-6.21s!important}
+.christmas-item:nth-child(5){top:19%;left:7%;--drift-x:-7vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-8.28s!important}
+.christmas-item:nth-child(6){top:19%;left:32%;--drift-x:7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-10.35s!important}
+.christmas-item:nth-child(7){top:19%;left:61%;--drift-x:-8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-12.42s!important}
+.christmas-item:nth-child(8){top:19%;left:86%;--drift-x:8vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-14.49s!important}
+.christmas-item:nth-child(9){top:33%;left:7%;--drift-x:7vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-16.56s!important}
+.christmas-item:nth-child(10){top:33%;left:32%;--drift-x:-8vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-18.63s!important}
+.christmas-item:nth-child(11){top:33%;left:61%;--drift-x:8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-20.70s!important}
+.christmas-item:nth-child(12){top:33%;left:86%;--drift-x:-7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-22.77s!important}
+.christmas-item:nth-child(13){top:47%;left:7%;--drift-x:-8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-24.84s!important}
+.christmas-item:nth-child(14){top:47%;left:32%;--drift-x:8vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-26.91s!important}
+.christmas-item:nth-child(15){top:47%;left:61%;--drift-x:-7vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-28.98s!important}
+.christmas-item:nth-child(16){top:47%;left:86%;--drift-x:7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-31.05s!important}
+.christmas-item:nth-child(17){top:61%;left:7%;--drift-x:8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-33.12s!important}
+.christmas-item:nth-child(18){top:61%;left:32%;--drift-x:-7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-35.19s!important}
+.christmas-item:nth-child(19){top:61%;left:61%;--drift-x:7vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-37.26s!important}
+.christmas-item:nth-child(20){top:61%;left:86%;--drift-x:-8vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-39.33s!important}
+.christmas-item:nth-child(21){top:75%;left:7%;--drift-x:-7vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-41.40s!important}
+.christmas-item:nth-child(22){top:75%;left:32%;--drift-x:7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-43.47s!important}
+.christmas-item:nth-child(23){top:75%;left:61%;--drift-x:-8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-45.54s!important}
+.christmas-item:nth-child(24){top:75%;left:86%;--drift-x:8vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-47.61s!important}
+.christmas-item:nth-child(25){top:89%;left:7%;--drift-x:7vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-49.68s!important}
+.christmas-item:nth-child(26){top:89%;left:32%;--drift-x:-8vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-51.75s!important}
+.christmas-item:nth-child(27){top:89%;left:61%;--drift-x:8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-53.82s!important}
+.christmas-item:nth-child(28){top:89%;left:86%;--drift-x:-7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-55.89s!important}
+@media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
 </style>
 </head>
 <body>
