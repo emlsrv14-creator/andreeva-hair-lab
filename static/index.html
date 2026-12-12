@@ -1254,6 +1254,124 @@ html,body{
  #homeScreen .garland{flex-basis:9px;height:9px}
 }
 
+
+
+/* ===== DARK LUXURY: единый тёмный фон ===== */
+body{
+ background:
+  radial-gradient(ellipse at 50% 42%,rgba(83,35,125,.19) 0%,transparent 48%),
+  radial-gradient(ellipse at 0% 12%,rgba(104,35,112,.12),transparent 42%),
+  radial-gradient(ellipse at 100% 85%,rgba(48,55,126,.13),transparent 42%),
+  radial-gradient(ellipse at 50% 100%,rgba(67,30,104,.14),transparent 45%),
+  linear-gradient(145deg,#030208 0%,#090512 48%,#03040b 100%) !important;
+ color:#f5edff;
+}
+
+/* ===== Снег: бесшовный цикл без горизонтального скачка ===== */
+body:before{
+ background-size:250px 210px;
+ opacity:.24;
+ animation:snowfallSmooth 18s linear infinite;
+ will-change:background-position;
+}
+@keyframes snowfallSmooth{
+ from{background-position:0 0}
+ to{background-position:250px 420px}
+}
+
+/* ===== Праздничные элементы: одна плавная анимация ===== */
+.christmas-overlay{
+ position:fixed;
+ inset:0;
+ z-index:0;
+ overflow:hidden;
+ pointer-events:none;
+}
+.christmas-item{
+ opacity:.52;
+ will-change:transform,opacity;
+ filter:
+  drop-shadow(0 0 5px rgba(125,82,190,.9))
+  drop-shadow(0 0 12px rgba(91,74,170,.68))
+  drop-shadow(0 0 17px rgba(190,91,190,.34));
+ animation:christmasDriftSmooth var(--drift-duration,58s) ease-in-out infinite alternate;
+ animation-delay:var(--drift-delay,0s);
+}
+@keyframes christmasDriftSmooth{
+ 0%{transform:translate3d(0,0,0) rotate(-7deg) scale(.96);opacity:.42}
+ 25%{transform:translate3d(var(--drift-x,12vw),var(--drift-y,8vh),0) rotate(2deg) scale(1.02);opacity:.56}
+ 50%{transform:translate3d(calc(var(--drift-x,12vw)*-.45),calc(var(--drift-y,8vh)*.55),0) rotate(7deg) scale(1.04);opacity:.48}
+ 75%{transform:translate3d(calc(var(--drift-x,12vw)*.35),calc(var(--drift-y,8vh)*-.5),0) rotate(-2deg) scale(1);opacity:.58}
+ 100%{transform:translate3d(0,0,0) rotate(-7deg) scale(.96);opacity:.42}
+}
+.christmas-item:nth-child(1){--drift-x:13vw;--drift-y:10vh;--drift-duration:58s}
+.christmas-item:nth-child(2){--drift-x:-12vw;--drift-y:9vh;--drift-duration:53s}
+.christmas-item:nth-child(3){--drift-x:15vw;--drift-y:-9vh;--drift-duration:64s}
+.christmas-item:nth-child(4){--drift-x:-13vw;--drift-y:-10vh;--drift-duration:56s}
+.christmas-item:nth-child(5){--drift-x:-14vw;--drift-y:11vh;--drift-duration:62s}
+.christmas-item:nth-child(6){--drift-x:12vw;--drift-y:-9vh;--drift-duration:55s}
+.christmas-item:nth-child(7){--drift-x:14vw;--drift-y:10vh;--drift-duration:61s}
+.christmas-item:nth-child(8){--drift-x:-13vw;--drift-y:9vh;--drift-duration:57s}
+.christmas-item:nth-child(9){--drift-x:11vw;--drift-y:12vh;--drift-duration:66s}
+.christmas-item:nth-child(10){--drift-x:-14vw;--drift-y:-9vh;--drift-duration:55s}
+.christmas-item:nth-child(11){--drift-x:13vw;--drift-y:9vh;--drift-duration:63s}
+.christmas-item:nth-child(12){--drift-x:12vw;--drift-y:-11vh;--drift-duration:56s}
+.christmas-item:nth-child(13){--drift-x:-14vw;--drift-y:10vh;--drift-duration:65s}
+.christmas-item:nth-child(14){--drift-x:14vw;--drift-y:-10vh;--drift-duration:59s}
+.christmas-item:nth-child(15){--drift-x:-11vw;--drift-y:11vh;--drift-duration:55s}
+.christmas-item:nth-child(16){--drift-x:13vw;--drift-y:-10vh;--drift-duration:64s}
+.christmas-item:nth-child(17){--drift-x:-12vw;--drift-y:-9vh;--drift-duration:58s}
+.christmas-item:nth-child(18){--drift-x:12vw;--drift-y:10vh;--drift-duration:62s}
+
+/* ===== Колесо: тёмная фиолетовая рамка и границы ===== */
+.wheel-wrap{
+ filter:drop-shadow(0 8px 18px rgba(0,0,0,.62)) drop-shadow(0 0 13px rgba(93,49,139,.17));
+}
+.wheel-frame{
+ border:5px solid transparent;
+ padding:4px;
+ background:
+  linear-gradient(#080510,#080510) padding-box,
+  conic-gradient(from 0deg,#392052,#69418b,#3d285d,#76509a,#332047,#392052) border-box;
+ box-shadow:
+  0 0 0 2px #10091b,
+  0 0 7px rgba(112,67,157,.68),
+  0 0 16px rgba(91,53,137,.42),
+  0 0 27px rgba(67,43,104,.24),
+  0 8px 24px rgba(0,0,0,.62);
+}
+#wheel .sector{
+ stroke:#69468a;
+ stroke-width:2;
+ stroke-linejoin:round;
+ filter:drop-shadow(0 0 2px rgba(117,76,157,.72)) drop-shadow(0 0 5px rgba(83,52,124,.48));
+}
+#wheel .prize-label{
+ fill:#f3eaff;
+ stroke:#160d21;
+ stroke-width:1.6px;
+ paint-order:stroke fill;
+ filter:drop-shadow(0 0 3px rgba(169,130,207,.38));
+}
+#wheel .center{
+ fill:#0d0716;
+ stroke:#704894;
+ stroke-width:3;
+ filter:drop-shadow(0 0 5px rgba(126,79,170,.72)) drop-shadow(0 0 11px rgba(82,52,127,.5));
+}
+.pointer{
+ border-top-color:#79549b;
+ filter:drop-shadow(0 0 4px rgba(137,91,181,.8)) drop-shadow(0 0 8px rgba(82,52,127,.5));
+}
+.wheel-wrap::before,.wheel-wrap::after{
+ color:#a98bc8;
+ text-shadow:0 0 7px rgba(133,91,174,.65);
+ opacity:.65;
+}
+@media(prefers-reduced-motion:reduce){
+ body:before,.christmas-item{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1453,14 +1571,13 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 /* Ночной неон — праздничная палитра */
 const NEON_COLORS=[
- "#542080", // глубокий фиолетовый
- "#76519D", // тёмная сирень
- "#87366F", // сливово-розовый
- "#285D86", // глубокий синий
- "#45206F", // пурпурный
- "#70458A"  // лавандовый
+ "#24152F", // глубокий сливовый
+ "#302044", // тёмный фиолетовый
+ "#3A1D38", // тёмная слива
+ "#1D2940", // графитово-синий
+ "#291A3B", // ночной пурпурный
+ "#382449"  // тёмная лаванда
 ];
-
 
 function sectorColor(color,index){
  return NEON_COLORS[index%NEON_COLORS.length];
