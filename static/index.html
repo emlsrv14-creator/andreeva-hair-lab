@@ -1761,6 +1761,58 @@ body{
 .extra-bauble-c{top:7%;left:65%;font-size:16px;animation-delay:1.8s}
 .extra-star-b{top:63%;left:5%;font-size:19px;animation-delay:3.4s}
 
+
+
+/* ===== DARK LUXURY VIOLET: единый стиль колеса ===== */
+#homeScreen .wheel-wrap{
+ filter:drop-shadow(0 8px 18px rgba(0,0,0,.52))
+        drop-shadow(0 0 11px rgba(105,75,139,.18))!important;
+}
+#homeScreen .wheel-frame{
+ border:5px solid transparent!important;
+ padding:4px!important;
+ background:
+  linear-gradient(#100a18,#100a18) padding-box,
+  conic-gradient(from 0deg,#39284b,#755c91,#49345f,#8b70a4,#39284b) border-box!important;
+ box-shadow:
+  0 0 0 2px rgba(12,7,19,.96),
+  0 0 7px rgba(135,103,166,.38),
+  0 0 17px rgba(92,64,124,.22),
+  0 8px 24px rgba(0,0,0,.56)!important;
+}
+#homeScreen #wheel .sector{
+ stroke:rgba(190,166,214,.48)!important;
+ stroke-width:1.7!important;
+ stroke-linejoin:round!important;
+ paint-order:stroke fill!important;
+ filter:drop-shadow(0 0 2px rgba(165,132,195,.20))!important;
+}
+#homeScreen #wheel .prize-label{
+ fill:#f5effb!important;
+ stroke:rgba(18,10,27,.88)!important;
+ stroke-width:2px!important;
+ paint-order:stroke fill!important;
+ filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))!important;
+ font-weight:600!important;
+}
+#homeScreen #wheel .center{
+ fill:#1b1127!important;
+ stroke:#a58abb!important;
+ stroke-width:3!important;
+ filter:drop-shadow(0 0 3px rgba(165,138,187,.42))
+        drop-shadow(0 0 8px rgba(116,82,145,.24))!important;
+}
+#homeScreen #wheel text:not(.prize-label){
+ fill:#fffaff!important;
+ stroke:none!important;
+ filter:drop-shadow(0 0 3px rgba(225,210,241,.62))!important;
+}
+#homeScreen .pointer{
+ border-top-color:#c5afd9!important;
+ filter:drop-shadow(0 1px 2px rgba(0,0,0,.72))
+        drop-shadow(0 0 4px rgba(173,143,199,.42))!important;
+}
+
 </style>
 </head>
 <body>
@@ -1969,11 +2021,12 @@ function setStatus(message){document.getElementById("status").textContent=messag
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 
-/* Cyber Glow — светлая неоновая палитра */
+/* Dark Luxury Violet — спокойная сливово-фиолетовая палитра */
 const NEON_COLORS=[
- "#83C9E8", // неоновый голубой
- "#B49AEF", // мягкий фиолетовый
- "#E69ACB"  // холодный розовый
+ "#241632", // глубокая слива
+ "#302044", // тёмный фиолетовый
+ "#3B2854", // аметист
+ "#493365"  // приглушённая лаванда
 ];
 
 function sectorColor(color,index){
