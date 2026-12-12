@@ -1771,6 +1771,126 @@ body:before{opacity:.12;filter:blur(.3px)}
 #homeScreen #wheel{transition:transform 15s cubic-bezier(.10,.72,.12,1);will-change:transform}
 @media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:none!important}}
 
+
+
+/* ===== ДОРАБОТКА ПО ОТЗЫВУ: более глубокий фон, выпуклое колесо и бирюзовые кнопки ===== */
+body{
+ background-color:#cfc2ce!important;
+ background-image:
+  radial-gradient(ellipse at 50% 8%,rgba(235,222,232,.48),transparent 42%),
+  radial-gradient(ellipse at 12% 70%,rgba(163,145,166,.26),transparent 48%),
+  radial-gradient(ellipse at 88% 82%,rgba(176,157,179,.28),transparent 46%),
+  repeating-linear-gradient(8deg,rgba(65,49,72,.035) 0,transparent 2px,transparent 7px),
+  repeating-linear-gradient(97deg,rgba(255,255,255,.09) 0,transparent 1px,transparent 5px),
+  linear-gradient(135deg,#d9cbd6,#c6b7c7 54%,#d4c5d0)!important;
+}
+#homeScreen .subtitle-main,
+#homeScreen .subtitle-prompt{
+ display:block;
+ color:#435e66;
+ font-family:Arial,sans-serif;
+ font-size:clamp(13px,3.55vw,16px);
+ font-weight:600;
+ line-height:1.28;
+ letter-spacing:0;
+ text-shadow:0 1px 1px rgba(255,255,255,.28);
+}
+#homeScreen .subtitle-main{margin:0;padding:0}
+#homeScreen .subtitle-prompt{margin:0;padding:0}
+#homeScreen .subtitle{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:2px;
+}
+/* Глубокий многослойный обод и выпуклость */
+#homeScreen .wheel-wrap{
+ filter:drop-shadow(0 12px 10px rgba(43,34,52,.30))
+        drop-shadow(0 20px 19px rgba(43,34,52,.18));
+}
+#homeScreen .wheel-frame{
+ border:10px solid transparent;
+ padding:5px;
+ background:
+  linear-gradient(145deg,#cbb9cc,#88758f 48%,#e7dce8) padding-box,
+  linear-gradient(145deg,#f6edf4 0%,#8d7a94 23%,#e9ddea 48%,#76667f 76%,#f3e8f1 100%) border-box;
+ box-shadow:
+  inset 0 4px 7px rgba(255,255,255,.82),
+  inset 0 -7px 10px rgba(43,30,52,.34),
+  0 2px 0 #796a80,
+  0 5px 0 #b5a5b8,
+  0 8px 0 #897991,
+  0 13px 18px rgba(43,34,52,.30);
+}
+#homeScreen #wheel .sector{
+ stroke:rgba(91,75,103,.82);
+ stroke-width:2.8;
+ stroke-linejoin:round;
+ filter:drop-shadow(0 2px 1px rgba(42,32,50,.22));
+}
+#homeScreen #wheel .prize-label{
+ fill:#fffaff;
+ stroke:rgba(57,48,66,.72);
+ stroke-width:1.35px;
+ paint-order:stroke fill;
+ filter:drop-shadow(0 1px 1px rgba(35,25,42,.35));
+}
+/* Фиолетовая центральная втулка */
+#homeScreen #wheel .center{
+ fill:url(#wheelHubGradient);
+ stroke:#7c5a98;
+ stroke-width:4;
+ filter:drop-shadow(0 3px 3px rgba(34,22,47,.42));
+}
+/* Радиальная стрелка: начинается у центра и указывает на сектор сверху */
+#homeScreen .pointer{
+ position:absolute;
+ z-index:6;
+ left:50%;
+ top:10%;
+ width:0;
+ height:40%;
+ transform:translateX(-50%);
+ border:0;
+ filter:drop-shadow(0 2px 2px rgba(32,23,42,.42));
+ pointer-events:none;
+}
+#homeScreen .pointer-shaft{
+ position:absolute;
+ left:-2px;
+ top:0;
+ width:4px;
+ height:100%;
+ border-radius:5px;
+ background:linear-gradient(90deg,#f4eaff 0%,#9a70bf 45%,#65427f 100%);
+ box-shadow:inset 1px 0 1px rgba(255,255,255,.85),0 0 2px rgba(42,24,57,.35);
+}
+#homeScreen .pointer-tip{
+ position:absolute;
+ left:-8px;
+ top:-2px;
+ width:0;height:0;
+ border-left:8px solid transparent;
+ border-right:8px solid transparent;
+ border-bottom:15px solid #8058a0;
+ filter:drop-shadow(0 1px 1px rgba(255,255,255,.55));
+}
+#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
+ background:linear-gradient(110deg,#8fc4c4 0%,#62a9ad 48%,#438b94 100%)!important;
+ border:1.5px solid rgba(220,249,245,.92)!important;
+ color:#fff!important;
+ text-shadow:0 1px 1px rgba(35,75,79,.28);
+ box-shadow:0 4px 9px rgba(42,79,83,.24),
+            inset 0 2px 4px rgba(255,255,255,.48),
+            inset 0 -2px 4px rgba(36,87,91,.18)!important;
+}
+#homeScreen #spinButton:active,#homeScreen #openBookingButton:active,#homeScreen #shareButton:active{
+ filter:brightness(.96);
+}
+@media(max-height:740px){
+ #homeScreen .pointer{top:10%;height:40%}
+}
+
 </style>
 </head>
 <body>
@@ -1810,7 +1930,7 @@ body:before{opacity:.12;filter:blur(.3px)}
  </div>
 <div class="ornaments">✧ · ✦ · ✧</div>
  <div class="wheel-wrap" id="wheelWrap">
-  <div class="pointer"></div>
+  <div class="pointer" aria-hidden="true"><span class="pointer-shaft"></span><span class="pointer-tip"></span></div>
   <div class="wheel-frame">
    <svg viewBox="0 0 400 400">
     <g id="wheel"></g>
