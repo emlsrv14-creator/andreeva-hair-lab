@@ -1372,6 +1372,183 @@ body:before{
  body:before,.christmas-item{animation:none!important}
 }
 
+
+
+/* ===== ФИНАЛЬНАЯ ДОРАБОТКА: НЕОНОВОЕ КОЛЕСО И КОМПАКТНЫЙ ПРОФИЛЬ ===== */
+.wheel-wrap{
+  filter:
+    drop-shadow(0 0 8px rgba(183,72,255,.62))
+    drop-shadow(0 0 17px rgba(133,64,255,.48))
+    drop-shadow(0 0 25px rgba(255,66,205,.24));
+}
+.wheel-frame{
+  border:5px solid transparent;
+  background:
+    linear-gradient(#080510,#080510) padding-box,
+    conic-gradient(from 0deg,#9b42d7,#d34bd2,#7851df,#4d8fe8,#a34be0,#9b42d7) border-box;
+  box-shadow:
+    0 0 0 2px rgba(17,8,29,.98),
+    0 0 8px rgba(195,83,255,.92),
+    0 0 17px rgba(160,70,255,.82),
+    0 0 29px rgba(213,62,220,.48),
+    0 0 42px rgba(74,119,255,.28),
+    0 8px 24px rgba(0,0,0,.62);
+}
+#wheel .sector{
+  stroke:#bd83ed;
+  stroke-width:2.2;
+  stroke-linejoin:round;
+  filter:
+    drop-shadow(0 0 3px rgba(198,117,255,.95))
+    drop-shadow(0 0 7px rgba(156,91,255,.82))
+    drop-shadow(0 0 11px rgba(87,119,255,.35));
+}
+#wheel .center{
+  stroke:#d36bff;
+  stroke-width:3.2;
+  filter:
+    drop-shadow(0 0 6px rgba(211,91,255,.95))
+    drop-shadow(0 0 13px rgba(153,76,255,.82))
+    drop-shadow(0 0 20px rgba(76,132,255,.4));
+}
+
+/* Профиль занимает экран целиком; прокрутка остаётся только внутри списков. */
+#clientCabinet{
+  position:fixed;
+  inset:0;
+  z-index:4;
+  width:100%;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  padding:calc(env(safe-area-inset-top) + 7px) 12px
+          calc(66px + env(safe-area-inset-bottom));
+}
+#clientCabinet .cabinet-inner{
+  width:100%;
+  max-width:480px;
+  height:100%;
+  min-height:0;
+  margin:0 auto;
+  padding:2px 3px 4px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  overflow:hidden;
+}
+#clientCabinet .cabinet-back{
+  flex:0 0 auto;
+  min-height:30px;
+  padding:5px 11px;
+  font-size:11px;
+}
+#clientCabinet .cabinet-heading{
+  flex:0 0 auto;
+  padding:0;
+}
+#clientCabinet .cabinet-eyebrow{
+  font-size:8px;
+  letter-spacing:3px;
+}
+#clientCabinet .cabinet-heading h2{
+  margin:2px 0;
+  font-size:clamp(19px,5vw,23px);
+  line-height:1.12;
+}
+#clientCabinet .cabinet-divider{
+  width:48px;
+  margin:5px auto;
+}
+#clientCabinet .cabinet-heading p{
+  margin:2px 0 3px;
+  font-size:10px;
+}
+#clientCabinet .cabinet-balance-card{
+  flex:0 0 auto;
+  padding:9px 12px 8px;
+  border-radius:16px;
+}
+#clientCabinet .cabinet-card-label{
+  font-size:9px;
+  letter-spacing:2px;
+}
+#clientCabinet .cabinet-balance-icon{
+  width:27px;
+  height:27px;
+  margin:5px auto;
+  font-size:12px;
+}
+#clientCabinet .cabinet-balance-value{
+  font-size:clamp(17px,4.5vw,21px);
+  line-height:1.15;
+}
+#clientCabinet .cabinet-balance-caption{
+  margin-top:2px;
+  font-size:10px;
+}
+#clientCabinet .cabinet-card-footnote{
+  margin-top:4px;
+  font-size:10px;
+}
+#clientCabinet .cabinet-section{
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+#clientCabinet .cabinet-section-heading{
+  flex:0 0 auto;
+  gap:7px;
+  margin:3px 0 5px;
+}
+#clientCabinet .cabinet-section-heading h3{
+  margin:0;
+  font-size:14px;
+}
+#clientCabinet #cabinetBonusHistory,
+#clientCabinet #cabinetBookingHistory{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  gap:5px;
+  padding:1px 3px 4px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(177,117,255,.55) transparent;
+}
+#clientCabinet #cabinetBonusHistory .notice,
+#clientCabinet #cabinetBookingHistory .notice{
+  flex:0 0 auto;
+  padding:8px 10px;
+  border-radius:11px;
+  font-size:11px;
+  line-height:1.45;
+}
+#clientCabinet #cabinetBonusHistory small{
+  font-size:9px;
+}
+#clientCabinet .cabinet-footer{
+  flex:0 0 auto;
+  padding:2px 0 0;
+  font-size:8px;
+  letter-spacing:2px;
+}
+@media(max-height:700px){
+  #clientCabinet{padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  #clientCabinet .cabinet-inner{gap:4px}
+  #clientCabinet .cabinet-balance-card{padding:6px 10px}
+  #clientCabinet .cabinet-heading p{display:none}
+  #clientCabinet .cabinet-section-heading{margin:2px 0 3px}
+  #clientCabinet .cabinet-section-heading h3{font-size:12px}
+  #clientCabinet #cabinetBonusHistory .notice,
+  #clientCabinet #cabinetBookingHistory .notice{padding:6px 8px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wheel-wrap{filter:none}
+}
+
 </style>
 </head>
 <body>
