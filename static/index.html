@@ -1943,11 +1943,12 @@ body{
 #homeScreen #wheel .center{fill:url(#wheelHubGradient);stroke:#76528e;stroke-width:4}
 /* Уведомление «один аккаунт — один приз» */
 #homeScreen #wheelNote{
- display:block;flex:0 0 auto;width:100%;margin:5px auto 7px;padding:2px 8px;
- border:0;border-radius:0;background:transparent;box-shadow:none;
- color:#55aeb1;font-size:clamp(13px,3.5vw,16px);font-weight:800;
- line-height:1.25;text-align:center;letter-spacing:.15px;
- text-shadow:0 1px 1px rgba(255,255,255,.85),0 0 7px rgba(96,190,190,.25);
+ flex:0 0 auto;width:min(84%,320px);margin:3px auto 4px;padding:6px 12px;
+ border:1px solid rgba(219,249,244,.95);border-radius:12px;
+ background:linear-gradient(110deg,#8fc4c4 0%,#62a9ad 48%,#438b94 100%);
+ color:#fff;font-size:clamp(11px,3vw,13px);font-weight:700;line-height:1.2;
+ text-shadow:0 1px 1px rgba(35,75,79,.28);
+ box-shadow:0 3px 8px rgba(42,79,83,.20),inset 0 1px 4px rgba(255,255,255,.45);
 }
 /* Новогодний декор становится контрастнее */
 .christmas-item{
@@ -2016,125 +2017,6 @@ body:after{
  #homeScreen .subtitle-main,#homeScreen .subtitle-prompt{font-size:clamp(11px,3vw,13px)}
 }
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
-
-
-
-/* Последние пожелания: заметная подпись без панели, мягкие трёхцветные кнопки */
-#homeScreen #wheelNote{
- display:block!important;width:100%;margin:5px auto 7px;padding:2px 8px;
- background:transparent!important;border:0!important;border-radius:0!important;
- box-shadow:none!important;color:#4b9fa5!important;
- font-size:clamp(13px,3.6vw,16px)!important;font-weight:800!important;
- text-align:center;line-height:1.25;text-shadow:0 1px 2px rgba(255,255,255,.9)!important;
-}
-#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
- background:linear-gradient(110deg,#e9a9c8 0%,#8bc8c8 48%,#b9a2d8 100%)!important;
- border:1.5px solid rgba(255,239,250,.95)!important;
- color:#fff!important;text-shadow:0 1px 2px rgba(72,54,81,.32)!important;
- box-shadow:0 4px 11px rgba(105,91,127,.22),
- inset 0 2px 4px rgba(255,255,255,.55),inset 0 -2px 4px rgba(80,67,103,.12)!important;
-}
-
-
-
-/* ===== V6: КОНТРАСТНЫЙ ЧИСТЫЙ ДИЗАЙН БЕЗ ФОНОВОГО ШУМА ===== */
-body{
- background-color:#342b43!important;
- background-image:
-  radial-gradient(ellipse at 50% 42%,rgba(67,151,151,.48) 0%,rgba(67,151,151,.18) 30%,transparent 62%),
-  radial-gradient(ellipse at 50% 100%,rgba(174,104,145,.38) 0%,transparent 58%),
-  linear-gradient(145deg,#28283b 0%,#393047 52%,#493347 100%)!important;
-}
-/* Убираем текстуры и повторяющиеся полосы: фон остаётся чистым */
-body::before,body::after{background-image:none!important;opacity:0!important}
-/* Колесо и сектора — чёткие края, высокий контраст текста */
-#homeScreen .wheel-wrap{
- filter:drop-shadow(0 10px 16px rgba(8,7,17,.62))!important;
-}
-#homeScreen .wheel-frame{
- background:
-  linear-gradient(145deg,#59476a,#30283e 48%,#79617d) padding-box,
-  linear-gradient(145deg,#d9c6e7,#795c91 30%,#e6d6e8 55%,#584568 82%,#d9c6e7) border-box!important;
- box-shadow:
-  inset 0 3px 6px rgba(255,255,255,.55),
-  inset 0 -7px 10px rgba(10,7,20,.48),
-  0 3px 0 #493951,0 7px 0 #78627d,
-  0 12px 20px rgba(8,7,17,.55)!important;
-}
-#homeScreen #wheel .sector{
- stroke:rgba(31,43,51,.88)!important;
- stroke-width:2.5!important;
- filter:none!important;
-}
-#homeScreen #wheel .prize-label{
- fill:#fff!important;
- stroke:rgba(23,29,39,.96)!important;
- stroke-width:2px!important;
- paint-order:stroke fill!important;
- filter:drop-shadow(0 1px 2px rgba(0,0,0,.72))!important;
- font-weight:800!important;
-}
-#homeScreen #wheel .center{
- fill:#7650a0!important;
- stroke:#d4b8ed!important;
- stroke-width:4px!important;
- filter:drop-shadow(0 2px 3px rgba(0,0,0,.58))!important;
-}
-/* Кнопки — глубокий фиолетово-бирюзовый градиент */
-#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
- background:linear-gradient(112deg,#49376f 0%,#365f78 52%,#287f83 100%)!important;
- color:#fff!important;
- border:1.5px solid rgba(202,235,235,.78)!important;
- text-shadow:0 1px 2px rgba(0,0,0,.48)!important;
- box-shadow:0 5px 12px rgba(8,7,18,.38),
- inset 0 1px 3px rgba(255,255,255,.25),
- inset 0 -2px 4px rgba(10,22,34,.24)!important;
-}
-/* Надпись-напоминание: компактнее и спокойнее по цвету */
-#homeScreen #wheelNote{
- color:#a9d8d5!important;
- font-size:clamp(10px,2.7vw,12px)!important;
- font-weight:700!important;
- letter-spacing:.15px!important;
- text-shadow:0 1px 2px rgba(0,0,0,.5)!important;
-}
-/* Декор читается на тёмном фоне, но не спорит с колесом */
-.christmas-item{
- opacity:.9!important;
- filter:drop-shadow(0 0 5px rgba(202,241,239,.8))
-        drop-shadow(0 0 10px rgba(160,115,207,.48))!important;
-}
-.snowfall,.snow,.snowflake{
- opacity:.72!important;
- filter:drop-shadow(0 0 4px rgba(226,250,255,.95))!important;
-}
-/* Сохраняем движение декора, но убираем лишние тяжёлые фильтры с колеса */
-#homeScreen #wheel .sector,#homeScreen #wheel .prize-label{will-change:auto!important}
-
-
-
-/* ===== V7: ФОН КАК В ЛИЧНОМ КАБИНЕТЕ + КОНТРАСТНЫЙ БРЕНД ===== */
-body{
- background:
-  radial-gradient(ellipse at 50% 12%,rgba(111,183,181,.34),transparent 48%),
-  linear-gradient(145deg,#d9c4d0,#b8c9c6 58%,#d9b8c8)!important;
-}
-/* Название бренда на странице колеса — заметнее на пастельном фоне */
-#homeScreen h1,
-#homeScreen .brand-title,
-#homeScreen .logo-title{
- color:#315d67!important;
- -webkit-text-fill-color:#315d67!important;
- text-shadow:
-  0 1px 0 rgba(255,255,255,.82),
-  0 2px 4px rgba(48,77,85,.28)!important;
- font-weight:800!important;
- letter-spacing:2px!important;
-}
-/* Если заголовок — обычный h1 без дополнительного класса */
-#homeScreen h1{
- filter:drop-shadow(0 1px 1px rgba(255,255,255,.35));
-}
 
 </style>
 </head>
@@ -2338,7 +2220,7 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 /* Новая матовая палитра: бирюзовый и светло-сиреневый */
 const SECTOR_PALETTE=[
- {light:"#8BC8C8",mid:"#5FA6AA",dark:"#397D84"},
+ {light:"#52747A",mid:"#355B62",dark:"#25464D"},
  {light:"#E0C9D1",mid:"#C5A8B5",dark:"#A98798"}
 ];
 function sectorColor(color,index){
