@@ -2111,6 +2111,31 @@ body::before,body::after{background-image:none!important;opacity:0!important}
 /* Сохраняем движение декора, но убираем лишние тяжёлые фильтры с колеса */
 #homeScreen #wheel .sector,#homeScreen #wheel .prize-label{will-change:auto!important}
 
+
+
+/* ===== V7: ФОН КАК В ЛИЧНОМ КАБИНЕТЕ + КОНТРАСТНЫЙ БРЕНД ===== */
+body{
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(111,183,181,.34),transparent 48%),
+  linear-gradient(145deg,#d9c4d0,#b8c9c6 58%,#d9b8c8)!important;
+}
+/* Название бренда на странице колеса — заметнее на пастельном фоне */
+#homeScreen h1,
+#homeScreen .brand-title,
+#homeScreen .logo-title{
+ color:#315d67!important;
+ -webkit-text-fill-color:#315d67!important;
+ text-shadow:
+  0 1px 0 rgba(255,255,255,.82),
+  0 2px 4px rgba(48,77,85,.28)!important;
+ font-weight:800!important;
+ letter-spacing:2px!important;
+}
+/* Если заголовок — обычный h1 без дополнительного класса */
+#homeScreen h1{
+ filter:drop-shadow(0 1px 1px rgba(255,255,255,.35));
+}
+
 </style>
 </head>
 <body>
