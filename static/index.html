@@ -47,67 +47,6 @@ body:before{
  from{background-position:0 -210px}
  to{background-position:80px 420px}
 }
-#mainHome{
- position:relative;
- z-index:2;
- width:100%;
- max-width:520px;
- height:100dvh;
- min-height:0;
- margin:0 auto;
- padding:calc(65px + env(safe-area-inset-top)) 16px calc(95px + env(safe-area-inset-bottom));
- display:none;
- flex-direction:column;
- align-items:center;
- justify-content:flex-start;
-padding-top:calc(27px + env(safe-area-inset-top));
- text-align:center;
- overflow-y:auto;
-}
-
-.main-home-content{
- width:100%;
- max-width:420px;
- padding:clamp(20px,5vh,38px) 20px;
- border:1px solid rgba(204,166,108,.35);
- border-radius:24px;
- background:linear-gradient(
-  145deg,
-  rgba(31,17,40,.88),
-  rgba(7,5,12,.94)
- );
- box-shadow:
-  0 0 35px rgba(111,47,150,.22),
-  inset 0 0 25px rgba(201,166,107,.04);
-}
-
-.main-home-mark{
- color:#e4c58e;
- font-size:29px;
- letter-spacing:5px;
- font-weight:300;
-}
-
-.main-home-subtitle{
- margin-top:9px;
- color:#c5a6d8;
- font-size:12px;
- letter-spacing:8px;
-}
-
-.main-home-line{
- width:75px;
- height:1px;
- margin:28px auto;
- background:linear-gradient(90deg,transparent,#d8b77c,transparent);
-}
-
-.main-home-content h2{
- color:#f1dfc1;
- font-size:25px;
- line-height:1.4;
- font-weight:400;
-}
 .christmas-overlay{
   position:fixed;
   inset:0;
@@ -167,30 +106,6 @@ padding-top:calc(27px + env(safe-area-inset-top));
       drop-shadow(0 0 12px rgba(255,90,210,.45));
   }
 }
-.main-home-content p{
- color:#c8b9cf;
- font-size:14px;
- line-height:1.8;
- margin:18px 0 30px;
-}
-
-.main-home-content button{
- width:100%;
- margin:9px 0;
- padding:15px;
- border:1px solid rgba(214,179,119,.55);
- border-radius:14px;
- background:linear-gradient(120deg,#30203e,#17101f);
- color:#f0d7a2;
- font-size:15px;
- letter-spacing:.4px;
- box-shadow:0 5px 18px rgba(0,0,0,.3);
-}
-
-.main-home-content button:active{
- transform:scale(.98);
-}
-
 .page{
  position:relative;
  z-index:1;
@@ -460,39 +375,29 @@ button:disabled{opacity:.55;cursor:default}
 .note{color:#d8c1ed;font-size:10px;margin:0;flex-shrink:0}
 #status{min-height:16px;color:#f0d5ff;font-size:12px;margin:0;flex-shrink:0}
 .overlay{
- display:none;position:fixed;inset:0;background:#10091cee;z-index:10;
- align-items:center;justify-content:center;padding:18px;
+ display:none;position:fixed;inset:0;background:rgba(5,2,14,.88);z-index:30;
+ align-items:center;justify-content:center;padding:12px;
 }
 .modal{
- width:min(100%,390px);max-height:92dvh;overflow-y:auto;
- padding:28px 22px 24px;
- background:radial-gradient(ellipse at top,#57366f,#261536 55%,#160c23);
- border:2px solid #d5a9f3;border-radius:24px;
- box-shadow:0 0 35px #c88dff77;position:relative;
+ width:min(100%,340px);max-height:calc(100dvh - 24px);overflow-y:auto;
+ padding:42px 17px 17px;
+ background:radial-gradient(ellipse at top,#49236c,#21102f 58%,#0d0718);
+ border:1px solid #b66cff;border-radius:20px;
+ box-shadow:0 0 18px rgba(175,70,255,.55),0 0 38px rgba(70,150,255,.2);
+ position:relative;
 }
-.modal h2{color:#f3d6ff;font-size:25px;text-shadow:0 0 12px #d59cff}
-.modal .prize{font-size:22px;font-weight:bold;margin:18px 0;color:#fff0ff}
-.code{
- padding:15px;border:1px dashed #e2b9ff;border-radius:12px;
- font-size:22px;letter-spacing:2px;margin:18px 0;
- color:#f7d9ff;overflow-wrap:anywhere;
-}
-.modal p{line-height:1.5;color:#ead9f5;font-size:14px}
-.modal button{width:100%;margin-top:10px}
-.modal .secondary{
- background:transparent;color:#f2d6ff;border:1px solid #c99be8;box-shadow:none;
-}
+.modal h2{color:#f1ddff;font-size:clamp(18px,5vw,22px);line-height:1.2;text-shadow:0 0 8px rgba(190,120,255,.55);margin:10px 0}
+.modal .prize{font-size:clamp(17px,4.5vw,20px);font-weight:bold;margin:12px 0;color:#fff0ff;overflow-wrap:anywhere}
+.code{padding:10px;border:1px dashed #b78aff;border-radius:11px;font-size:clamp(17px,4vw,20px);letter-spacing:1px;margin:12px 0;color:#f7d9ff;overflow-wrap:anywhere}
+.modal p{line-height:1.4;color:#ead9f5;font-size:12px;margin:10px 0}
+.modal button{width:100%;margin-top:8px;font-size:13px;padding:10px 12px;border-radius:12px}
 .close-modal{
- position:absolute;right:12px;top:10px;width:34px!important;height:34px;
+ position:absolute;right:9px;top:8px;width:32px!important;height:32px;
  padding:0!important;margin:0!important;border-radius:50%;
- background:#ffffff16!important;border:1px solid #d5a9f3!important;
- color:#fff!important;font-size:20px!important;box-shadow:none!important;
+ background:rgba(255,255,255,.08)!important;border:1px solid #b88aff!important;
+ color:#fff!important;font-size:21px!important;box-shadow:none!important;
 }
-.return-booking{
- width:100%;margin:30px 0 18px!important;padding:11px 48px 11px 16px;
- background:transparent!important;color:#f2d6ff!important;
- border:1px solid #c99be8!important;box-shadow:none!important;font-size:15px;
-}
+a{color:#d8b7ff}
 a{color:#f2d69e}
 
 /* Запись */
@@ -1038,82 +943,317 @@ min-height:54px;
  letter-spacing:3px;
  padding:12px 0 20px;
 }
-/* Главная: всё помещается в один экран */
-#mainHome{
-  box-sizing:border-box;
-  height:100dvh;
-  min-height:0;
-  overflow:hidden;
-  padding:calc(18px + env(safe-area-inset-top)) 12px
-          calc(76px + env(safe-area-inset-bottom));
-  justify-content:center;
+
+/* NEON PURPLE / BLUE — мобильная компоновка */
+h1{
+ margin:0 0 1px; color:#d9b8ff; letter-spacing:2.5px;
+ text-shadow:0 0 5px rgba(173,112,255,.32),0 0 12px rgba(126,74,210,.22);
+ transform:translateY(-3px);font-weight:500;
+}
+ .subtitle{
+ color:#e0d1f6;text-shadow:0 0 7px rgba(110,135,255,.22);
+ display:flex;flex-direction:column;align-items:center;gap:5px;
+ width:min(94%,420px);margin:3px auto 4px;
+ }
+.subtitle-main{
+ display:inline-block;padding:7px 13px;border-radius:13px;
+ color:#fff7ff;font-size:clamp(14px,3.8vw,18px);font-weight:800;
+ letter-spacing:.25px;line-height:1.25;
+ background:linear-gradient(100deg,rgba(117,67,190,.34),rgba(70,105,205,.27),rgba(181,74,191,.30));
+ border:1px solid rgba(202,170,255,.58);
+ box-shadow:0 0 8px rgba(155,91,255,.28),0 0 17px rgba(76,127,255,.18),inset 0 1px 5px rgba(255,255,255,.09);
+ text-shadow:0 0 7px rgba(205,166,255,.55),0 0 15px rgba(110,145,255,.35);
+ }
+.subtitle-prompt{
+ display:block;color:#e8dcff;font-size:clamp(10px,2.9vw,13px);
+ line-height:1.25;text-shadow:0 0 7px rgba(110,135,255,.25);
+ }
+.page{gap:1px;padding:2px 0 calc(68px + env(safe-area-inset-bottom));}
+.garland{margin:0 auto 1px;height:15px;border-color:#8051d5}
+.ornaments{color:#a9a0ff;text-shadow:0 0 8px rgba(85,145,255,.75);font-size:14px;margin:1px auto}
+.wheel-wrap{width:min(82vw,37dvh,360px);margin:2px auto 0;}
+.wheel-wrap::before,.wheel-wrap::after{color:#7b9cff;text-shadow:0 0 9px #367dff;opacity:.8}
+.wheel-frame{
+ border:5px solid transparent;padding:4px;
+ background:linear-gradient(#0b0718,#0b0718) padding-box,
+ conic-gradient(from 0deg,#a84cff,#4d8dff,#e34dff,#7c4cff,#36c9ff,#a84cff) border-box;
+ box-shadow:0 0 0 2px #160d2b,0 0 8px rgba(166,70,255,.9),0 0 19px rgba(83,111,255,.75),0 0 32px rgba(46,156,255,.36),0 8px 24px #0009;
+}
+#wheel .sector{stroke:rgba(224,195,255,.72);stroke-width:1.5;filter:drop-shadow(0 0 3px rgba(132,86,255,.65)) drop-shadow(0 0 7px rgba(51,125,255,.28))}
+#wheel .prize-label{fill:#fff4ff;stroke:#1a1030;stroke-width:1.5px;filter:drop-shadow(0 0 4px rgba(120,151,255,.72));font-family:Arial,sans-serif;font-weight:700}
+#wheel .center{fill:#10091e;stroke:#b45aff;stroke-width:3;filter:drop-shadow(0 0 5px #b34cff) drop-shadow(0 0 13px #477dff)}
+.pointer{border-top-color:#bd8cff;filter:drop-shadow(0 0 5px #9b5cff) drop-shadow(0 0 9px #3e8cff)}
+#spinButton,#openBookingButton,#shareButton{
+ width:min(76%,280px);min-height:34px;padding:7px 14px;margin:0 auto;
+ border:1px solid rgba(202,170,255,.78);border-radius:13px;
+ background:linear-gradient(105deg,rgba(74,123,255,.82),rgba(145,91,255,.82),rgba(194,105,255,.78));
+ color:#fff;font-size:12px;font-weight:700;
+ box-shadow:0 0 8px rgba(116,115,255,.55),0 0 17px rgba(143,76,255,.45),inset 0 1px 5px #ffffff55;
+}
+#spinButton{margin-top:5px;margin-bottom:3px}
+#openBookingButton{margin-top:5px}
+#shareButton{margin-top:6px}
+#status{font-size:10px;min-height:12px}
+.note{font-size:9px}
+.christmas-item{
+ opacity:.8;
+ filter:drop-shadow(0 0 5px rgba(87,145,255,.85)) drop-shadow(0 0 11px rgba(75,95,255,.55)) drop-shadow(0 0 15px rgba(166,75,255,.3));
+}
+/* Декор держим по краям и выше колеса */
+.tree-a{top:8%;left:3%;font-size:21px}.star-a{top:11%;right:5%;font-size:18px}
+.candy-a{top:25%;left:2%;font-size:18px}.snow-a{top:29%;right:3%;font-size:17px}
+.tree-b{bottom:12%;right:4%;font-size:20px}.star-b{top:18%;left:8%;font-size:18px}
+.candy-b{top:31%;left:4%;font-size:18px}.bow-a{top:16%;right:4%;font-size:19px}
+.star-c{top:7%;right:28%;font-size:17px}.snow-b{top:32%;left:20%;font-size:15px}
+.gift-a{top:8%;left:22%;font-size:17px}.bell-a{top:23%;left:5%;font-size:17px}
+.ball-a{top:27%;right:7%;font-size:17px}.candy-c{bottom:11%;right:18%;font-size:18px}
+.snow-c{top:6%;left:44%;font-size:15px}.star-d{top:34%;left:8%;font-size:16px}
+.gift-b{bottom:10%;left:20%;font-size:17px}.snow-d{top:35%;right:18%;font-size:16px}
+.bottom-nav{
+ grid-template-columns:repeat(3,minmax(0,1fr));padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+ background:rgba(7,4,16,.97);border-top:1px solid rgba(169,112,255,.48);
+ box-shadow:0 -5px 25px rgba(108,69,255,.2);
+}
+.bottom-nav button{min-height:52px;padding:5px 0;color:#c5b4db;font-size:11px;gap:3px}
+.bottom-nav button .nav-icon{width:27px;height:27px;color:#d18cff;filter:drop-shadow(0 0 5px rgba(188,104,255,.65)) drop-shadow(0 0 10px rgba(69,137,255,.35))}
+.bottom-nav button.active{color:#ffe2ff;background:rgba(166,92,255,.13);text-shadow:0 0 9px rgba(205,125,255,.65)}
+.bottom-nav button.active .nav-icon{color:#ff9bf0;filter:drop-shadow(0 0 7px #d65cff) drop-shadow(0 0 13px #4c9dff)}
+#clientCabinet{height:100dvh;overflow-y:auto;padding:10px 12px calc(76px + env(safe-area-inset-bottom));}
+.cabinet-inner{height:auto;min-height:100%;max-width:480px;margin:0 auto;overflow:visible;gap:10px;padding:5px 4px 18px}
+.cabinet-back{border-color:rgba(183,125,255,.5);color:#e4caff;background:rgba(140,90,255,.12)}
+.cabinet-heading h2{color:#e5caff;text-shadow:0 0 9px rgba(168,104,255,.35)}
+.cabinet-eyebrow{color:#bd8cff}
+.cabinet-divider{background:linear-gradient(90deg,transparent,#a66cff,transparent)}
+.cabinet-balance-card{border-color:rgba(171,113,255,.65);background:linear-gradient(145deg,#30204b,#130d25 78%);box-shadow:0 0 18px rgba(117,67,255,.2)}
+.cabinet-card-label,.cabinet-card-footnote{color:#d0b5ff}
+.cabinet-balance-icon{display:grid;place-items:center;border:1px solid #bd8cff;border-radius:50%;background:radial-gradient(circle,#7345a9,#1c1030);color:#fff;font-size:17px;font-weight:700;box-shadow:0 0 12px #925cff}
+.cabinet-balance-value{color:#f1ddff;font-size:20px}
+.cabinet-section-heading h3{color:#dfc5ff}
+.cabinet-section-line{background:linear-gradient(90deg,transparent,rgba(174,122,255,.65))}
+#cabinetBonusHistory .notice,#cabinetBookingHistory .notice{border-color:rgba(162,116,255,.35);background:linear-gradient(120deg,rgba(52,35,78,.82),rgba(18,12,32,.94));}
+.cabinet-footer{color:#a98bcb}
+#bookingSection{background:radial-gradient(ellipse at 50% 10%,#342052 0%,#1b1030 50%,#080612 100%)}
+#bookingSlots{border:1px solid rgba(161,116,255,.35);border-radius:10px}
+#bookingSection .service-option{border-color:#8057b6;background:rgba(151,103,220,.1)}
+#bookingSection select,#bookingSection input[type="date"]{border-color:#a47ad7}
+#sendBookingButton{background:linear-gradient(105deg,#4c8cff,#9065e8,#c477ed);color:#fff;border-color:#c5a5ff;box-shadow:0 0 12px rgba(117,112,255,.35)}
+@media(max-height:740px){
+ .page{gap:0;padding-top:1px;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ .garland{height:11px;margin:0 auto}.ornaments{font-size:11px;margin:0}
+ h1{font-size:17px}.subtitle{font-size:10px;line-height:1.2}
+ .wheel-wrap{width:min(76vw,34dvh,330px);margin:1px auto 0}
+ #spinButton,#openBookingButton,#shareButton{min-height:30px;padding:5px 12px;font-size:11px}
+ #spinButton{margin-top:3px}#openBookingButton{margin-top:3px}#shareButton{margin-top:4px}
+ #bookingSection h2{font-size:16px}
+ #bookingSection .service-option{min-height:29px;padding:3px 5px}
+ #bookingSection select,#bookingSection input[type="date"]{min-height:27px;padding:4px 7px}
+ #bookingSlots{max-height:none;min-height:35px}
 }
 
-.main-home-content{
-  box-sizing:border-box;
-  flex-shrink:1;
-  padding:clamp(12px,2.2vh,22px) 16px;
+
+/* Кнопки: компактная группа с мягкой розовой неоновой обводкой */
+#spinButton,#openBookingButton,#shareButton{
+ width:min(77%,286px);
+ min-height:36px;
+ padding:7px 14px;
+ margin-left:auto;
+ margin-right:auto;
+ font-size:12px;
+ font-weight:700;
+ letter-spacing:.25px;
+ border:1.5px solid rgba(255,132,213,.96);
+ border-radius:13px;
+ background:linear-gradient(105deg,rgba(74,112,235,.88),rgba(139,83,225,.9),rgba(190,91,190,.88));
+ color:#fff8ff;
+ box-shadow:
+  0 0 5px rgba(255,105,205,.72),
+  0 0 12px rgba(255,72,190,.48),
+  0 0 20px rgba(151,82,255,.25),
+  inset 0 1px 5px rgba(255,255,255,.28);
+}
+#spinButton{margin-top:8px;margin-bottom:4px}
+#openBookingButton{margin-top:6px}
+#shareButton{margin-top:6px}
+#spinButton:active,#openBookingButton:active,#shareButton:active{
+ box-shadow:0 0 8px rgba(255,105,205,.8),0 0 16px rgba(255,72,190,.55),inset 0 1px 5px rgba(255,255,255,.3);
+}
+@media(max-height:740px){
+ #spinButton,#openBookingButton,#shareButton{
+  width:min(77%,286px);
+  min-height:33px;
+  padding:6px 12px;
+  font-size:11px;
+ }
+ #spinButton{margin-top:6px;margin-bottom:3px}
+ #openBookingButton{margin-top:4px}
+ #shareButton{margin-top:4px}
 }
 
-.main-home-line{
-  margin:clamp(10px,1.8vh,18px) auto;
+
+/* Хаотичное плавание праздничных эмодзи по всему экрану */
+.christmas-overlay{
+ position:fixed;
+ inset:0;
+ overflow:hidden;
+ pointer-events:none;
+ z-index:2;
 }
-.main-home-decor{
-  display:flex;
-  justify-content:space-around;
-  align-items:center;
-  width:90%;
-  max-width:340px;
-  margin:0 auto 8px;
-  color:#e8c879;
-  font-size:23px;
-  text-shadow:0 0 8px rgba(255,215,140,.8);
-  animation:decorGlow 3s ease-in-out infinite alternate;
+.christmas-item{
+ will-change:transform;
+ animation:emojiDrift var(--drift-duration,34s) ease-in-out infinite alternate;
+ animation-delay:var(--drift-delay,0s);
+}
+.christmas-item:nth-child(1){--drift-x:24vw;--drift-y:27vh;--drift-duration:32s;--drift-delay:-7s}
+.christmas-item:nth-child(2){--drift-x:-28vw;--drift-y:22vh;--drift-duration:27s;--drift-delay:-12s}
+.christmas-item:nth-child(3){--drift-x:31vw;--drift-y:-25vh;--drift-duration:37s;--drift-delay:-4s}
+.christmas-item:nth-child(4){--drift-x:-24vw;--drift-y:-30vh;--drift-duration:29s;--drift-delay:-9s}
+.christmas-item:nth-child(5){--drift-x:-30vw;--drift-y:25vh;--drift-duration:36s;--drift-delay:-15s}
+.christmas-item:nth-child(6){--drift-x:27vw;--drift-y:-22vh;--drift-duration:26s;--drift-delay:-5s}
+.christmas-item:nth-child(7){--drift-x:25vw;--drift-y:30vh;--drift-duration:34s;--drift-delay:-11s}
+.christmas-item:nth-child(8){--drift-x:-26vw;--drift-y:26vh;--drift-duration:31s;--drift-delay:-3s}
+.christmas-item:nth-child(9){--drift-x:20vw;--drift-y:32vh;--drift-duration:39s;--drift-delay:-14s}
+.christmas-item:nth-child(10){--drift-x:-30vw;--drift-y:-24vh;--drift-duration:27s;--drift-delay:-8s}
+.christmas-item:nth-child(11){--drift-x:28vw;--drift-y:24vh;--drift-duration:36s;--drift-delay:-17s}
+.christmas-item:nth-child(12){--drift-x:25vw;--drift-y:-29vh;--drift-duration:29s;--drift-delay:-6s}
+.christmas-item:nth-child(13){--drift-x:-29vw;--drift-y:28vh;--drift-duration:41s;--drift-delay:-13s}
+.christmas-item:nth-child(14){--drift-x:30vw;--drift-y:-26vh;--drift-duration:32s;--drift-delay:-2s}
+.christmas-item:nth-child(15){--drift-x:-22vw;--drift-y:30vh;--drift-duration:27s;--drift-delay:-10s}
+.christmas-item:nth-child(16){--drift-x:27vw;--drift-y:-27vh;--drift-duration:37s;--drift-delay:-16s}
+.christmas-item:nth-child(17){--drift-x:-25vw;--drift-y:-28vh;--drift-duration:31s;--drift-delay:-5s}
+.christmas-item:nth-child(18){--drift-x:23vw;--drift-y:27vh;--drift-duration:34s;--drift-delay:-12s}
+@keyframes emojiDrift{
+ 0%{transform:translate3d(0,0,0) rotate(-12deg) scale(.92)}
+ 25%{transform:translate3d(var(--drift-x,20vw),calc(var(--drift-y,24vh)*-.35),0) rotate(9deg) scale(1.08)}
+ 50%{transform:translate3d(calc(var(--drift-x,20vw)*-.45),var(--drift-y,24vh),0) rotate(-7deg) scale(.98)}
+ 75%{transform:translate3d(calc(var(--drift-x,20vw)*.65),calc(var(--drift-y,24vh)*-.7),0) rotate(13deg) scale(1.05)}
+ 100%{transform:translate3d(calc(var(--drift-x,20vw)*-.7),calc(var(--drift-y,24vh)*.65),0) rotate(-10deg) scale(.94)}
+}
+@media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
+
+
+/* Праздничные эмодзи медленнее и находятся позади интерфейса и колеса */
+.christmas-overlay{z-index:0}
+.christmas-item{animation-duration:calc(var(--drift-duration,34s) * 1.65)}
+
+/* Гирлянда мягко переливается нежными оттенками палитры */
+.bulb{
+ background:#d8b8ff;
+ box-shadow:0 0 5px rgba(216,184,255,.72),0 0 11px rgba(174,132,255,.42);
+ animation:garlandPastel 3.8s ease-in-out infinite;
+}
+.bulb:nth-child(2n){animation-delay:.45s}
+.bulb:nth-child(3n){animation-delay:.9s}
+.bulb:nth-child(4n){animation-delay:1.35s}
+.bulb:nth-child(5n){animation-delay:1.8s}
+@keyframes garlandPastel{
+ 0%,100%{
+  background:#c9b2ff;
+  box-shadow:0 0 5px rgba(201,178,255,.8),0 0 12px rgba(155,119,255,.42);
+  opacity:.78;
+ }
+ 25%{
+  background:#ffb9df;
+  box-shadow:0 0 6px rgba(255,185,223,.85),0 0 14px rgba(255,112,197,.45);
+  opacity:1;
+ }
+ 50%{
+  background:#a9d8ff;
+  box-shadow:0 0 6px rgba(169,216,255,.9),0 0 14px rgba(91,160,255,.48);
+  opacity:.86;
+ }
+ 75%{
+  background:#d7c5ff;
+  box-shadow:0 0 6px rgba(215,197,255,.85),0 0 14px rgba(174,128,255,.45);
+  opacity:1;
+ }
 }
 
-.main-home-decor span:nth-child(even){
-  color:#f5e5ff;
-  font-size:18px;
+
+/* Финальная мобильная компоновка: весь экран без прокрутки */
+html,body{
+ height:100%;
+ min-height:100%;
+ overflow:hidden;
+ overscroll-behavior:none;
+}
+#homeScreen.page{
+ height:100svh;
+ min-height:0;
+ max-height:100svh;
+ box-sizing:border-box;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-evenly;
+ align-items:center;
+ gap:0;
+ overflow:hidden;
+ padding:calc(2px + env(safe-area-inset-top)) 0 calc(66px + env(safe-area-inset-bottom));
+}
+#homeScreen .garland{flex:0 0 12px;height:12px;margin:0 auto}
+#homeScreen h1{flex:0 0 auto;margin:0;font-size:clamp(16px,4.4vw,21px);line-height:1.15}
+#homeScreen .subtitle{flex:0 0 auto;max-width:94%;margin:0 auto;line-height:1.2}
+#homeScreen .subtitle-main{font-size:clamp(13px,3.7vw,16px)}
+#homeScreen .subtitle-prompt{font-size:clamp(9px,2.7vw,12px)}
+#homeScreen .ornaments{flex:0 0 auto;margin:0 auto;font-size:clamp(10px,2.8vw,13px);line-height:1}
+#homeScreen .wheel-wrap{
+ flex:0 1 auto;
+ width:min(78vw,34svh,340px);
+ max-width:340px;
+ min-width:0;
+ margin:1px auto;
+}
+#homeScreen .wheel-frame{width:100%}
+#homeScreen #wheelDecor{font-size:11px}
+#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
+ flex:0 0 auto;
+ width:min(74%,270px);
+ min-height:31px;
+ padding:5px 12px;
+ font-size:11px;
+ line-height:1.15;
+}
+#homeScreen #spinButton{margin:3px auto 1px}
+#homeScreen #openBookingButton{margin:2px auto 0}
+#homeScreen #shareButton{margin:2px auto 0}
+#homeScreen #status{flex:0 0 auto;min-height:10px;font-size:9px;line-height:1}
+#homeScreen .note{flex:0 0 auto;font-size:8px;line-height:1;margin:0}
+
+/* Эмодзи: медленнее, полупрозрачные, но с более выразительным неоновым свечением */
+.christmas-item{
+ opacity:.56;
+ filter:
+  drop-shadow(0 0 5px rgba(111,157,255,.95))
+  drop-shadow(0 0 11px rgba(142,91,255,.82))
+  drop-shadow(0 0 18px rgba(255,105,210,.48));
+}
+.christmas-item:nth-child(1){--drift-duration:38s}
+.christmas-item:nth-child(2){--drift-duration:34s}
+.christmas-item:nth-child(3){--drift-duration:43s}
+.christmas-item:nth-child(4){--drift-duration:36s}
+.christmas-item:nth-child(5){--drift-duration:42s}
+.christmas-item:nth-child(6){--drift-duration:35s}
+.christmas-item:nth-child(7){--drift-duration:40s}
+.christmas-item:nth-child(8){--drift-duration:37s}
+.christmas-item:nth-child(9){--drift-duration:45s}
+.christmas-item:nth-child(10){--drift-duration:35s}
+.christmas-item:nth-child(11){--drift-duration:42s}
+.christmas-item:nth-child(12){--drift-duration:37s}
+.christmas-item:nth-child(13){--drift-duration:46s}
+.christmas-item:nth-child(14){--drift-duration:39s}
+.christmas-item:nth-child(15){--drift-duration:35s}
+.christmas-item:nth-child(16){--drift-duration:43s}
+.christmas-item:nth-child(17){--drift-duration:38s}
+.christmas-item:nth-child(18){--drift-duration:41s}
+.christmas-item{animation-duration:calc(var(--drift-duration,40s) * 1.9)}
+
+@media(max-height:620px){
+ #homeScreen.page{padding-top:1px;padding-bottom:calc(60px + env(safe-area-inset-bottom));}
+ #homeScreen .wheel-wrap{width:min(70vw,30svh,285px)}
+ #homeScreen .ornaments{font-size:9px}
+ #homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{min-height:28px;padding:4px 10px;font-size:10px}
+ #homeScreen .garland{flex-basis:9px;height:9px}
 }
 
-@keyframes decorGlow{
-  0%,100%{
-    opacity:.65;
-    transform:scale(.95);
-    text-shadow:
-      0 0 4px #e8c879,
-      0 0 8px rgba(232,201,121,.25);
-  }
-  50%{
-    opacity:1;
-    transform:scale(1.12);
-    text-shadow:
-      0 0 7px #ffe6a3,
-      0 0 14px rgba(232,201,121,.65),
-      0 0 18px rgba(190,150,255,.3);
-  }
-}
-
-.main-home-decor span{
-  display:inline-block;
-  animation:starTwinkle 1.8s ease-in-out infinite;
-}
-
-.main-home-decor span:nth-child(2n){
-  animation-delay:.5s;
-}
-
-.main-home-decor span:nth-child(3n){
-  animation-delay:1s;
-}
-.main-home-content p{
-  margin:10px 0 16px;
-}
-
-.main-home-content button{
-  padding:12px;
-  margin:6px 0;
-}
 </style>
 </head>
 <body>
@@ -1138,37 +1278,6 @@ min-height:54px;
   <span class="christmas-item snow-d">🌟</span>
 
 </div>
-<div id="mainHome" style="display:none;">
-   <div class="main-home-decor">
-  <span>✦</span>
-  <span>❄</span>
-  <span>✨</span>
-  <span>✧</span>
-  <span>❄</span>
-  <span>✦</span>
-</div>
-  <div class="garland">
-    <span class="bulb"></span><span class="bulb"></span>
-    <span class="bulb"></span><span class="bulb"></span>
-    <span class="bulb"></span><span class="bulb"></span>
-    <span class="bulb"></span><span class="bulb"></span>
-  </div>
-
-  <div class="main-home-content">
-    <div class="main-home-mark">ANDREEVA</div>
-    <div class="main-home-subtitle">HAIR LAB</div>
-
-    <div class="main-home-line"></div>
-
-    <h2>Красота начинается<br>с заботы о себе</h2>
-
-    <p>Профессиональный уход за волосами<br>и особенные подарки для тебя</p>
-
-    <button type="button" onclick="showPrizes()">Колесо подарков</button>
-    <button type="button" onclick="openBooking()">Онлайн-запись</button>
-    <button type="button" onclick="openClientCabinet()">Мой кабинет</button>
-  </div>
-</div>
 <div class="page" id="homeScreen">
  <div class="garland">
   <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -1179,8 +1288,8 @@ min-height:54px;
 <div class="ornaments">✦ · ✧ · ✦</div>
  <h1>ANDREEVA HAIR LAB</h1>
  <div class="subtitle">
-  Приветики, это колесо удачи от Насти Андреевой!<br>
-  Ну что, готова узнать, какой подарок тебя ждёт? ✨
+  <span class="subtitle-main">Приветики! Это колесо от Насти Андреевой 💜</span>
+  <span class="subtitle-prompt">Ну что, готова узнать, какой подарок тебя ждёт? ✨</span>
  </div>
 <div class="ornaments">✧ · ✦ · ✧</div>
  <div class="wheel-wrap" id="wheelWrap">
@@ -1210,7 +1319,7 @@ min-height:54px;
 
   <div class="cabinet-heading">
    <div class="cabinet-eyebrow">ANDREEVA HAIR LAB</div>
-   <h2>Личный кабинет</h2>
+   <h2>Мой профиль</h2>
    <div class="cabinet-divider"></div>
    <p>Твоя красота. Твои привилегии.</p>
   </div>
@@ -1310,7 +1419,6 @@ min-height:54px;
 <div class="overlay" id="overlay">
  <div class="modal">
   <button class="close-modal" aria-label="Закрыть" onclick="closePrize()">×</button>
-  <button class="return-booking" onclick="returnToBooking()">← Вернуться к записи</button>
   <div class="ornaments">⭐ 🎀 ⭐</div>
   <h2>Ура! Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
@@ -1318,7 +1426,6 @@ min-height:54px;
   Сохрани своё кодовое слово и покажи его при записи. Буду рада видеть тебя и подарить твоим волосам ещё больше красоты!</p>
   <div class="code" id="code"></div>
   <button onclick="copyCode()">Скопировать кодовое слово</button>
-  <button class="secondary" onclick="openBooking()">Записаться на услугу 💜</button>
  </div>
 </div>
 <script>
@@ -1337,18 +1444,21 @@ let wheelSectors=[];
 let wheelEnabled=true;
 let appSettings={};
 function safeText(value){return String(value??"");}
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
 function setStatus(message){document.getElementById("status").textContent=message;}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 
 /* Ночной неон — праздничная палитра */
 const NEON_COLORS=[
- "#A832FF", // неоновый фиолетовый
- "#C58BFF", // нежный сиреневый
- "#FF55C8", // яркий розовый
- "#55CFFF", // электрический голубой
- "#853DFF", // насыщенный пурпурный
- "#E69BFF"  // светлая лаванда
+ "#542080", // глубокий фиолетовый
+ "#76519D", // тёмная сирень
+ "#87366F", // сливово-розовый
+ "#285D86", // глубокий синий
+ "#45206F", // пурпурный
+ "#70458A"  // лавандовый
 ];
 
 
@@ -1381,7 +1491,7 @@ function renderWheel(sectors){
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
   /* Подпись располагается по направлению от центра к краю */
-  const radius=count>9?116:126;
+  const radius=count>9?132:126;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
   const label=document.createElementNS(ns,"text");
@@ -1399,11 +1509,11 @@ function renderWheel(sectors){
   }
   label.setAttribute("transform",`rotate(${labelAngle},${tx},${ty})`);
   /* Не переносим название: подбираем размер под одну строку */
-  const fontSize=count>9?16:18;
+  const fontSize=count>9?11:18;
   label.setAttribute("font-size",fontSize);
   label.textContent=safeText(sector.name||"Подарок").trim().replace(/\s+/g," ");
   group.appendChild(label);
-  const maxTextWidth=126;
+  const maxTextWidth=count>9?78:126;
   const measuredWidth=label.getComputedTextLength();
   if(measuredWidth>maxTextWidth){
    const adjustedSize=Math.max(8,fontSize*maxTextWidth/measuredWidth);
@@ -1572,11 +1682,6 @@ async function spin(){
 function closePrize(){
  document.getElementById("overlay").style.display="none";
 }
-document.getElementById("clientCabinet").style.display="none";
-function returnToBooking(){
- closePrize();
- openBooking();
-}
 async function copyCode(){
  try{
   if(navigator.clipboard?.writeText){
@@ -1595,194 +1700,87 @@ function book(){
  if(tg)tg.openTelegramLink(url);else window.location.href=url;
 }
 function setActiveNav(activeId){
- ["navHome","navPrizes","navBooking","navCabinet"].forEach(id=>{
+ ["navPrizes","navBooking","navCabinet"].forEach(id=>{
   const button=document.getElementById(id);
-  if(button) button.classList.toggle("active",id===activeId);
+  if(button)button.classList.toggle("active",id===activeId);
  });
 }
-function showHome(){
- document.getElementById("mainHome").style.display="flex";
- document.getElementById("homeScreen").style.display="none";
- document.getElementById("bookingSection").style.display="none";
- document.getElementById("clientCabinet").style.display="none";
- document.getElementById("overlay").style.display="none";
-
- setActiveNav("navHome");
-}
+function showHome(){showPrizes();}
 function showPrizes(){
- document.getElementById("mainHome").style.display="none";
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
  document.getElementById("overlay").style.display="none";
- document.getElementById("homeScreen").style.display="block";
-
+ document.getElementById("homeScreen").style.display="flex";
  setActiveNav("navPrizes");
 }
 async function openClientCabinet(){
-    document.getElementById("mainHome").style.display="none";
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("clientCabinet").style.display="block";
  setActiveNav("navCabinet");
-
  const balance=document.getElementById("cabinetBalance");
  const history=document.getElementById("cabinetBonusHistory");
-const bookingHistory=document.getElementById("cabinetBookingHistory");
+ const bookingHistory=document.getElementById("cabinetBookingHistory");
  balance.textContent="Загружаем баланс коинов…";
  history.textContent="Загружаем историю…";
-bookingHistory.textContent="Загружаем историю записей…";
- if(!tg || !tg.initData){
+ bookingHistory.textContent="Загружаем историю посещений…";
+ if(!tg||!tg.initData){
   balance.textContent="Открой приложение через Telegram.";
+  history.textContent="История будет доступна после входа через Telegram.";
+  bookingHistory.textContent="История посещений будет доступна после входа через Telegram.";
   return;
  }
-
  try{
   const response=await fetch("/api/client/bonuses",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
+   method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
-
-  if(!response.ok) throw new Error("Не удалось загрузить данные.");
-
+  if(!response.ok)throw new Error("Не удалось загрузить баланс.");
   const data=await response.json();
-  const coins = Number(data.balance || 0);
-
-balance.textContent = "💎 Доступно коинов: " + coins;
-
-document.getElementById("cabinetCoinIcon").innerHTML =
-  "<span>" + coins + "</span>";
-
-  if(!data.history || !data.history.length){
+  const coins=Number(data.balance||0);
+  balance.textContent="💎 Доступно коинов: "+coins;
+  document.getElementById("cabinetCoinIcon").textContent=String(coins);
+  if(!Array.isArray(data.history)||!data.history.length){
    history.textContent="Пока операций с коинами нет.";
   }else{
    history.innerHTML=data.history.map(item=>
-    `<div class="notice">
-      ${escapeHtml(item.description||item.transaction_type||"Операция")}
-      — ${Number(item.amount||0)} коинов
-      <br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small>
-     </div>`
-     ).join("");
+    `<div class="notice"><strong>${escapeHtml(item.description||item.transaction_type||"Операция")}</strong> — ${Number(item.amount||0)} коинов<br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small></div>`
+   ).join("");
   }
-
-  try{
-   const bookingResponse=await fetch("/api/client/history",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({init_data:tg.initData})
-   });
-
-   if(!bookingResponse.ok){
-    throw new Error("Не удалось загрузить записи");
-   }
-
-   const bookingData=await bookingResponse.json();
-   const appointments=bookingData.appointments||[];
-
-   if(!appointments.length){
-    bookingHistory.textContent="Пока записей нет.";
-   }else{
-    async function openClientCabinet(){
-    document.getElementById("mainHome").style.display="none";
- document.getElementById("overlay").style.display="none";
- document.getElementById("homeScreen").style.display="none";
- document.getElementById("bookingSection").style.display="none";
- document.getElementById("clientCabinet").style.display="block";
- setActiveNav("navCabinet");
-
- const balance=document.getElementById("cabinetBalance");
- const history=document.getElementById("cabinetBonusHistory");
-const bookingHistory=document.getElementById("cabinetBookingHistory");
- balance.textContent="Загружаем баланс коинов…";
- history.textContent="Загружаем историю…";
-bookingHistory.textContent="Загружаем историю записей…";
- if(!tg || !tg.initData){
-  balance.textContent="Открой приложение через Telegram.";
-  return;
+ }catch(error){
+  balance.textContent=error.message||"Ошибка загрузки баланса.";
+  history.textContent="Не удалось загрузить историю коинов.";
  }
-
  try{
-  const response=await fetch("/api/client/bonuses",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
+  const bookingResponse=await fetch("/api/client/history",{
+   method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
-
-  if(!response.ok) throw new Error("Не удалось загрузить данные.");
-
-  const data=await response.json();
-  balance.textContent="💎 Доступно коинов: "+Number(data.balance||0);
-
-  if(!data.history || !data.history.length){
-   history.textContent="Пока операций с коинами нет.";
+  if(!bookingResponse.ok)throw new Error("Не удалось загрузить записи");
+  const bookingData=await bookingResponse.json();
+  const appointments=bookingData.appointments||[];
+  if(!appointments.length){
+   bookingHistory.textContent="Пока посещений и записей нет.";
   }else{
-   history.innerHTML=data.history.map(item=>
-    `<div class="notice">
-      ${escapeHtml(item.description||item.transaction_type||"Операция")}
-      — ${Number(item.amount||0)} коинов
-      <br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small>
-     </div>`
-     ).join("");
+   bookingHistory.innerHTML=appointments.map(item=>
+    `<div class="notice"><strong>${item.starts_at&&!isNaN(new Date(item.starts_at).getTime())?new Date(item.starts_at).toLocaleString("ru-RU"):"Дата не указана"}</strong><br>${escapeHtml(item.services||"Услуги не указаны")}<br>Статус: ${escapeHtml(item.status||"не указан")}<br>Оплачено: ${Number(item.actual_amount||0)} ₽</div>`
+   ).join("");
   }
-
-  try{
-   const bookingResponse=await fetch("/api/client/history",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({init_data:tg.initData})
-   });
-
-   if(!bookingResponse.ok){
-    throw new Error("Не удалось загрузить записи");
-   }
-
-   const bookingData=await bookingResponse.json();
-   const appointments=bookingData.appointments||[];
-
-   if(!appointments.length){
-    bookingHistory.textContent="Пока записей нет.";
-   }else{
-    bookingHistory.innerHTML=appointments.map(item=>
-     `<div class="notice">
-     <strong>${item.starts_at && !isNaN(new Date(item.starts_at).getTime()) ? new Date(item.starts_at).toLocaleString("ru-RU") : "Дата не указана"}</strong>
-       <br>${escapeHtml(item.services||"Услуги не указаны")}
-       <br>Статус: ${escapeHtml(item.status||"не указан")}
-       <br>Оплачено: ${Number(item.actual_amount||0)} ₽
-      </div>`
-    ).join("");
-   }
-  }catch(bookingError){
-   bookingHistory.textContent="Не удалось загрузить историю записей.";
-  }
-
  }catch(error){
-  balance.textContent=error.message||"Ошибка загрузки.";
-  history.textContent="";
+  bookingHistory.textContent="Не удалось загрузить историю посещений.";
  }
-  
-}
-   }
-  }catch(bookingError){
-   bookingHistory.textContent="Не удалось загрузить историю записей.";
-  }
-
- }catch(error){
-  balance.textContent=error.message||"Ошибка загрузки.";
-  history.textContent="";
- }
-  
 }
 function openBooking(){
- document.getElementById("mainHome").style.display="none";
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
  document.getElementById("bookingSection").style.display="block";
+ setActiveNav("navBooking");
 }
 function closeBooking(){
  document.getElementById("bookingSection").style.display="none";
- document.getElementById("homeScreen").style.display="block";
+ document.getElementById("homeScreen").style.display="flex";
  setActiveNav("navPrizes");
 }
 
@@ -2060,58 +2058,23 @@ async function sendBooking(){
 document.addEventListener("DOMContentLoaded",()=>{
  loadWheelConfig();
  initBookingCalendar();
- showHome();
+ showPrizes();
 });
 
 </script>
-<
 <nav class="bottom-nav" id="bottomNav">
-  <button id="navHome" type="button" onclick="showHome()">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 10.5 12 3l9 7.5"/>
-        <path d="M5.5 9.5V21h13V9.5"/>
-        <path d="M9 21v-7h6v7"/>
-      </svg>
-    </span>
-    <span>Главная</span>
-  </button>
-
-  <button class="active" id="navPrizes" type="button" onclick="showPrizes()">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="9" width="18" height="12" rx="1.5"/>
-        <path d="M2 9h20V6.5A1.5 1.5 0 0 0 20.5 5h-17A1.5 1.5 0 0 0 2 6.5V9Z"/>
-        <path d="M12 5v16M12 5c-5 0-5-5-2-5 2 0 2 3 2 5Zm0 0c5 0 5-5 2-5-2 0-2 3-2 5Z"/>
-      </svg>
-    </span>
-    <span>Призы</span>
-  </button>
-
-  <button id="navBooking" type="button" onclick="openBooking()">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="5" width="18" height="16" rx="2"/>
-        <path d="M16 3v4M8 3v4M3 10h18"/>
-        <path d="m9 15 2 2 4-4"/>
-      </svg>
-    </span>
-    <span>Запись</span>
-  </button>
-
-  <button id="navCabinet" type="button" onclick="openClientCabinet()">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="8" r="3.5"/>
-        <path d="M4.5 21c.5-4.2 3.2-6.5 7.5-6.5s7 2.3 7.5 6.5"/>
-        <path d="M18 4.5h3M19.5 3v3"/>
-      </svg>
-    </span>
-    <span>Мои бонусы</span>
-  </button>
+ <button class="active" id="navPrizes" type="button" onclick="showPrizes()">
+  <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 14.5 8l5.3.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8L9.5 8 12 3.2Z"/><path d="M4 20h16"/></svg></span>
+  <span>Призы</span>
+ </button>
+ <button id="navBooking" type="button" onclick="openBooking()">
+  <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span>
+  <span>Запись</span>
+ </button>
+ <button id="navCabinet" type="button" onclick="openClientCabinet()">
+  <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.2 3.2-6.5 7.5-6.5s7 2.3 7.5 6.5"/><path d="m18 4 1.2 1.2L21.5 3"/></svg></span>
+  <span>Мой профиль</span>
+ </button>
 </nav>
-</body>
-</html>
-
 </body>
 </html>
