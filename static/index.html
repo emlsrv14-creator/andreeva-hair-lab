@@ -1813,6 +1813,75 @@ body{
         drop-shadow(0 0 4px rgba(173,143,199,.42))!important;
 }
 
+
+
+/* ===== Точечные правки главного экрана: заголовок, приветствие и гирлянда ===== */
+#homeScreen h1{
+  transform:translateY(-5px);
+  margin:0 auto 1px;
+}
+#homeScreen .subtitle{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  width:min(94%,430px);
+  margin:1px auto 3px;
+}
+#homeScreen .subtitle-intro{
+  display:block;
+  max-width:100%;
+  padding:0 5px;
+  color:#e7d8f8;
+  font-size:clamp(11px,3.05vw,14px);
+  font-weight:500;
+  line-height:1.25;
+  text-shadow:0 0 6px rgba(173,112,255,.28);
+}
+#homeScreen .subtitle-prompt{
+  display:block;
+  max-width:100%;
+  margin:0;
+  padding:0 5px;
+  color:#f0dfff;
+  font-size:clamp(12px,3.4vw,16px);
+  font-weight:700;
+  line-height:1.22;
+  text-shadow:0 0 6px rgba(255,255,255,.28),0 0 12px rgba(173,112,255,.42);
+}
+
+/* Убираем красные и зелёные ёлочные шарики, оставляем остальной декор. */
+.extra-bauble-a,.extra-bauble-c{display:none!important}
+
+/* Гирлянда переливается разными праздничными цветами, независимо от палитры колеса. */
+#homeScreen .garland{
+  border-top-color:rgba(196,158,255,.72);
+  filter:drop-shadow(0 0 4px rgba(174,123,255,.22));
+}
+#homeScreen .bulb{
+  background:#ff4d5e;
+  box-shadow:0 0 5px rgba(255,77,94,.85),0 0 12px rgba(255,77,94,.45);
+  animation:treeLightCycle 2.8s ease-in-out infinite;
+}
+#homeScreen .bulb:nth-child(2){animation-delay:-.35s}
+#homeScreen .bulb:nth-child(3){animation-delay:-.7s}
+#homeScreen .bulb:nth-child(4){animation-delay:-1.05s}
+#homeScreen .bulb:nth-child(5){animation-delay:-1.4s}
+#homeScreen .bulb:nth-child(6){animation-delay:-1.75s}
+#homeScreen .bulb:nth-child(7){animation-delay:-2.1s}
+#homeScreen .bulb:nth-child(8){animation-delay:-2.45s}
+#homeScreen .bulb:nth-child(9){animation-delay:-.9s}
+#homeScreen .bulb:nth-child(10){animation-delay:-1.8s}
+@keyframes treeLightCycle{
+  0%,100%{background:#ff4d5e;box-shadow:0 0 5px rgba(255,77,94,.9),0 0 12px rgba(255,77,94,.48);opacity:.88;transform:scale(.94)}
+  16%{background:#36df83;box-shadow:0 0 5px rgba(54,223,131,.95),0 0 13px rgba(54,223,131,.5);opacity:1;transform:scale(1.08)}
+  33%{background:#4db8ff;box-shadow:0 0 5px rgba(77,184,255,.95),0 0 13px rgba(77,184,255,.5);opacity:.9;transform:scale(.96)}
+  50%{background:#ffd34e;box-shadow:0 0 5px rgba(255,211,78,.95),0 0 13px rgba(255,211,78,.5);opacity:1;transform:scale(1.08)}
+  66%{background:#ff8a36;box-shadow:0 0 5px rgba(255,138,54,.95),0 0 13px rgba(255,138,54,.5);opacity:.9;transform:scale(.96)}
+  83%{background:#e77bff;box-shadow:0 0 5px rgba(231,123,255,.95),0 0 13px rgba(231,123,255,.5);opacity:1;transform:scale(1.08)}
+}
+@media(prefers-reduced-motion:reduce){#homeScreen .bulb{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -1838,14 +1907,12 @@ body{
   <span class="christmas-item extra-candy-a">🍬</span>
   <span class="christmas-item extra-cane-a">🍭</span>
   <span class="christmas-item extra-tree-a">🎄</span>
-  <span class="christmas-item extra-bauble-a">🔴</span>
   <span class="christmas-item extra-bauble-b">🟣</span>
   <span class="christmas-item extra-star-a">✨</span>
   <span class="christmas-item extra-gift-a">🎁</span>
   <span class="christmas-item extra-cane-b">🍬</span>
   <span class="christmas-item extra-snow-a">❄️</span>
   <span class="christmas-item extra-tree-b">🎄</span>
-  <span class="christmas-item extra-bauble-c">🟢</span>
   <span class="christmas-item extra-star-b">⭐</span>
 
 </div>
@@ -1859,6 +1926,7 @@ body{
 <div class="ornaments">✦ · ✧ · ✦</div>
  <h1>ANDREEVA HAIR LAB</h1>
  <div class="subtitle">
+  <span class="subtitle-intro">Приветики! Это колесо фортуны от Насти Андреевой.</span>
   <span class="subtitle-prompt">Готова узнать, какой подарок тебя ждёт?</span>
  </div>
 <div class="ornaments">✧ · ✦ · ✧</div>
