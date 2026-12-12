@@ -1681,6 +1681,36 @@ body:before{
  #homeScreen #wheel{transition:none!important}
 }
 
+
+
+/* ===== ТОЧЕЧНЫЕ ИЗМЕНЕНИЯ КОЛЕСА: 3 СВЕТЛЫХ ОТТЕНКА, БИРЮЗОВЫЙ ЦЕНТР ===== */
+#homeScreen #wheel .sector{
+ stroke:rgba(238,220,255,.92)!important;
+ stroke-width:2.1!important;
+ filter:drop-shadow(0 0 2px rgba(190,157,235,.42))
+        drop-shadow(0 0 4px rgba(239,177,215,.24))!important;
+}
+#homeScreen #wheel .center{
+ fill:#20c8c2!important;
+ stroke:#8cf5ed!important;
+ stroke-width:3.5!important;
+ filter:drop-shadow(0 0 3px rgba(32,220,211,.55))
+        drop-shadow(0 0 7px rgba(32,220,211,.32))!important;
+}
+#homeScreen #wheel text:not(.prize-label){
+ fill:#ffffff!important;
+ stroke:rgba(255,255,255,.85)!important;
+ stroke-width:.35px!important;
+ paint-order:stroke fill!important;
+ filter:drop-shadow(0 0 3px rgba(255,255,255,.95))
+        drop-shadow(0 0 6px rgba(255,255,255,.62))!important;
+}
+#homeScreen .pointer{
+ border-top-color:#c9a8f4!important;
+ filter:drop-shadow(0 1px 2px rgba(0,0,0,.62))
+        drop-shadow(0 0 2px rgba(188,151,232,.48))!important;
+}
+
 </style>
 </head>
 <body>
@@ -1879,12 +1909,9 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 /* Ночной неон — праздничная палитра */
 const NEON_COLORS=[
- "#244A9A", // насыщенный синий
- "#9B356F", // неоновый розовый
- "#6036A0", // глубокий фиолетовый
- "#8055B8", // сиреневый
- "#235E83", // холодный сине-голубой
- "#A04491"  // яркая фуксия
+ "#B99AE8", // светлая сирень
+ "#F2B8D7", // светлый розовый
+ "#A98AE0"  // мягкий фиолетовый
 ];
 
 function sectorColor(color,index){
