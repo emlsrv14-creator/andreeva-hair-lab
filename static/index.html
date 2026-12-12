@@ -278,7 +278,10 @@ svg{
 
 #wheel{
  transform-origin:200px 200px;
- transition:transform 10.5s cubic-bezier(.12,.78,.15,1);
+ transform-box:view-box;
+ transition:transform 9s cubic-bezier(.12,.72,.16,1);
+ will-change:transform;
+ backface-visibility:hidden;
 }
 
 
@@ -1549,6 +1552,135 @@ body:before{
   .wheel-wrap{filter:none}
 }
 
+
+
+/* ===== НОВЫЙ НЕОНОВЫЙ ОБРАЗ КОЛЕСА ===== */
+#homeScreen h1{
+  display:inline-block;
+  padding:5px 15px 6px;
+  margin:1px auto 2px;
+  border:1px solid rgba(220,177,255,.72);
+  border-radius:12px;
+  color:#d9b8ff;
+  background:linear-gradient(100deg,rgba(84,42,130,.18),rgba(28,30,75,.22));
+  box-shadow:0 0 7px rgba(181,104,255,.48),0 0 16px rgba(132,91,255,.28),inset 0 0 10px rgba(194,142,255,.12);
+  text-shadow:0 0 5px #d9b8ff,0 0 11px rgba(178,103,255,.95),0 0 22px rgba(132,91,255,.72);
+}
+#homeScreen .subtitle{width:min(94%,430px);margin:2px auto 3px}
+#homeScreen .subtitle-prompt{
+  color:#f0dfff;
+  font-size:clamp(14px,3.8vw,18px);
+  font-weight:700;
+  line-height:1.24;
+  text-shadow:0 0 6px rgba(255,255,255,.32),0 0 13px rgba(173,112,255,.55);
+}
+
+/* Двойной обод и тонкие световые точки по окружности */
+#homeScreen .wheel-wrap{
+  isolation:isolate;
+  filter:drop-shadow(0 0 10px rgba(188,83,255,.68)) drop-shadow(0 0 23px rgba(102,105,255,.42)) drop-shadow(0 0 34px rgba(255,83,190,.2));
+}
+#homeScreen .wheel-frame{
+  position:relative;
+  z-index:1;
+  border:6px solid transparent;
+  border-radius:50%;
+  padding:4px;
+  outline:2px solid rgba(220,177,255,.82);
+  outline-offset:3px;
+  background:linear-gradient(#080510,#080510) padding-box,
+    conic-gradient(from 0deg,#58aaff,#fa72d2,#a879ff,#d7a4ff,#58aaff) border-box;
+  box-shadow:inset 0 0 0 2px rgba(230,197,255,.34),0 0 7px rgba(255,255,255,.62),
+    0 0 13px rgba(194,92,255,.98),0 0 25px rgba(119,103,255,.78),0 0 39px rgba(255,93,196,.38),
+    0 8px 24px rgba(0,0,0,.62);
+}
+#homeScreen .wheel-frame::before{
+  content:"";
+  position:absolute;
+  inset:-11px;
+  border:1px solid rgba(238,207,255,.72);
+  border-radius:50%;
+  box-shadow:0 0 7px rgba(255,255,255,.75),0 0 14px rgba(176,100,255,.72);
+  pointer-events:none;
+  z-index:3;
+}
+#homeScreen .wheel-frame::after{
+  content:"";
+  position:absolute;
+  inset:-7px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:4;
+  background:
+    radial-gradient(circle at 50% 0%,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at 75% 7%,#ffb9e8 0 2px,transparent 3px),
+    radial-gradient(circle at 93% 25%,#b9dfff 0 2px,transparent 3px),
+    radial-gradient(circle at 100% 50%,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at 93% 75%,#d6b8ff 0 2px,transparent 3px),
+    radial-gradient(circle at 75% 93%,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at 50% 100%,#ffb9e8 0 2px,transparent 3px),
+    radial-gradient(circle at 25% 93%,#b9dfff 0 2px,transparent 3px),
+    radial-gradient(circle at 7% 75%,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at 0% 50%,#d6b8ff 0 2px,transparent 3px),
+    radial-gradient(circle at 7% 25%,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at 25% 7%,#ffb9e8 0 2px,transparent 3px);
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #c98bff);
+}
+#homeScreen #wheel{
+  transform-origin:200px 200px;
+  transform-box:view-box;
+  transition:transform 9s cubic-bezier(.12,.72,.16,1);
+  will-change:transform;
+  backface-visibility:hidden;
+}
+#homeScreen #wheel .sector{
+  stroke:rgba(255,224,255,.98);
+  stroke-width:3.2;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,120,225,.98))
+    drop-shadow(0 0 10px rgba(142,112,255,.88));
+}
+#homeScreen #wheel .prize-label{
+  fill:#fffaff;
+  stroke:rgba(25,10,42,.94);
+  stroke-width:1.8px;
+  paint-order:stroke fill;
+  filter:drop-shadow(0 0 4px rgba(255,255,255,.52)) drop-shadow(0 0 8px rgba(203,140,255,.72));
+}
+#homeScreen #wheel .center{
+  stroke:#f0cfff;
+  stroke-width:3.5;
+  filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 11px #d58cff) drop-shadow(0 0 19px #8f7cff);
+}
+#homeScreen .pointer{
+  border-top-color:#fff;
+  filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px rgba(255,255,255,.95)) drop-shadow(0 0 13px rgba(230,220,255,.75));
+}
+
+/* Полупрозрачные розовые кнопки с мягкой неоновой окантовкой */
+#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
+  background:linear-gradient(105deg,rgba(255,133,204,.42),rgba(226,112,220,.38),rgba(184,137,255,.38));
+  border:1.5px solid rgba(255,174,225,.92);
+  color:#fffaff;
+  box-shadow:0 0 6px rgba(255,130,210,.62),0 0 14px rgba(255,91,190,.42),
+    0 0 22px rgba(169,107,255,.22),inset 0 1px 5px rgba(255,255,255,.3);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+@media(max-height:740px){
+ #homeScreen .wheel-wrap{width:min(76vw,33svh,330px)}
+ #homeScreen .subtitle-prompt{font-size:clamp(12px,3.4vw,16px)}
+}
+@media(max-height:620px){
+ #homeScreen .wheel-wrap{width:min(68vw,29svh,280px)}
+ #homeScreen h1{font-size:15px;padding:3px 11px}
+ #homeScreen .subtitle-prompt{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ #homeScreen #wheel{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1583,8 +1715,7 @@ body:before{
 <div class="ornaments">✦ · ✧ · ✦</div>
  <h1>ANDREEVA HAIR LAB</h1>
  <div class="subtitle">
-  <span class="subtitle-main">Приветики! Это колесо от Насти Андреевой 💜</span>
-  <span class="subtitle-prompt">Ну что, готова узнать, какой подарок тебя ждёт? ✨</span>
+  <span class="subtitle-prompt">Готова узнать, какой подарок тебя ждёт?</span>
  </div>
 <div class="ornaments">✧ · ✦ · ✧</div>
  <div class="wheel-wrap" id="wheelWrap">
@@ -1748,12 +1879,12 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 /* Ночной неон — праздничная палитра */
 const NEON_COLORS=[
- "#24152F", // глубокий сливовый
- "#302044", // тёмный фиолетовый
- "#3A1D38", // тёмная слива
- "#1D2940", // графитово-синий
- "#291A3B", // ночной пурпурный
- "#382449"  // тёмная лаванда
+ "#244A9A", // насыщенный синий
+ "#9B356F", // неоновый розовый
+ "#6036A0", // глубокий фиолетовый
+ "#8055B8", // сиреневый
+ "#235E83", // холодный сине-голубой
+ "#A04491"  // яркая фуксия
 ];
 
 function sectorColor(color,index){
@@ -1956,7 +2087,7 @@ async function spin(){
   button.textContent="Колесо вращается…";
   setStatus("✨ Удача уже рядом…");
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
-  await wait(10700);
+  await wait(9200);
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
