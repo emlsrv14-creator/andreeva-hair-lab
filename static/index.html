@@ -1958,6 +1958,49 @@ body{
 .christmas-item:nth-child(27){top:89%;left:61%;--drift-x:8vw;--drift-y:5vh;--drift-duration:58s;animation-delay:-53.82s!important}
 .christmas-item:nth-child(28){top:89%;left:86%;--drift-x:-7vw;--drift-y:4vh;--drift-duration:58s;animation-delay:-55.89s!important}
 @media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
+
+
+/* ===== V11: НЕЖНАЯ ПОЛУПРОЗРАЧНАЯ ФИОЛЕТОВАЯ ПОДЛОЖКА ПОД ПРИВЕТСТВИЕМ ===== */
+#homeScreen .subtitle{
+  padding:7px 10px 8px!important;
+  border:1px solid rgba(190,151,255,.22)!important;
+  border-radius:13px!important;
+  background:linear-gradient(
+    135deg,
+    rgba(104,62,151,.24),
+    rgba(67,43,112,.19) 52%,
+    rgba(91,58,139,.22)
+  )!important;
+  box-shadow:
+    0 3px 14px rgba(8,3,20,.16),
+    inset 0 0 12px rgba(194,157,255,.055)!important;
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+
+
+/* ===== V12: ПОЛУПРОЗРАЧНОЕ КОЛЕСО — ПРАЗДНИЧНЫЙ ДЕКОР ВИДЕН СКВОЗЬ НЕГО ===== */
+#homeScreen .wheel-frame{
+  background:
+    linear-gradient(rgba(16,10,24,.38),rgba(16,10,24,.38)) padding-box,
+    conic-gradient(from 0deg,#39284b,#755c91,#49345f,#8b70a4,#39284b) border-box!important;
+  -webkit-backdrop-filter:blur(1.5px);
+  backdrop-filter:blur(1.5px);
+}
+#homeScreen #wheel .sector{
+  fill-opacity:.76!important;
+}
+#homeScreen #wheel .center{
+  fill-opacity:.88!important;
+}
+/* Подписи и указатель остаются чёткими поверх прозрачных секторов. */
+#homeScreen #wheel .prize-label{
+  opacity:1!important;
+}
+#homeScreen .pointer{
+  opacity:.94!important;
+}
+
 </style>
 </head>
 <body>
