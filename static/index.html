@@ -1943,12 +1943,11 @@ body{
 #homeScreen #wheel .center{fill:url(#wheelHubGradient);stroke:#76528e;stroke-width:4}
 /* Уведомление «один аккаунт — один приз» */
 #homeScreen #wheelNote{
- flex:0 0 auto;width:min(84%,320px);margin:3px auto 4px;padding:6px 12px;
- border:1px solid rgba(219,249,244,.95);border-radius:12px;
- background:linear-gradient(110deg,#8fc4c4 0%,#62a9ad 48%,#438b94 100%);
- color:#fff;font-size:clamp(11px,3vw,13px);font-weight:700;line-height:1.2;
- text-shadow:0 1px 1px rgba(35,75,79,.28);
- box-shadow:0 3px 8px rgba(42,79,83,.20),inset 0 1px 4px rgba(255,255,255,.45);
+ display:block;flex:0 0 auto;width:100%;margin:5px auto 7px;padding:2px 8px;
+ border:0;border-radius:0;background:transparent;box-shadow:none;
+ color:#55aeb1;font-size:clamp(13px,3.5vw,16px);font-weight:800;
+ line-height:1.25;text-align:center;letter-spacing:.15px;
+ text-shadow:0 1px 1px rgba(255,255,255,.85),0 0 7px rgba(96,190,190,.25);
 }
 /* Новогодний декор становится контрастнее */
 .christmas-item{
@@ -2017,6 +2016,24 @@ body:after{
  #homeScreen .subtitle-main,#homeScreen .subtitle-prompt{font-size:clamp(11px,3vw,13px)}
 }
 @media(prefers-reduced-motion:reduce){body:after{animation:none}}
+
+
+
+/* Последние пожелания: заметная подпись без панели, мягкие трёхцветные кнопки */
+#homeScreen #wheelNote{
+ display:block!important;width:100%;margin:5px auto 7px;padding:2px 8px;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;color:#4b9fa5!important;
+ font-size:clamp(13px,3.6vw,16px)!important;font-weight:800!important;
+ text-align:center;line-height:1.25;text-shadow:0 1px 2px rgba(255,255,255,.9)!important;
+}
+#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
+ background:linear-gradient(110deg,#e9a9c8 0%,#8bc8c8 48%,#b9a2d8 100%)!important;
+ border:1.5px solid rgba(255,239,250,.95)!important;
+ color:#fff!important;text-shadow:0 1px 2px rgba(72,54,81,.32)!important;
+ box-shadow:0 4px 11px rgba(105,91,127,.22),
+ inset 0 2px 4px rgba(255,255,255,.55),inset 0 -2px 4px rgba(80,67,103,.12)!important;
+}
 
 </style>
 </head>
@@ -2220,7 +2237,7 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 /* Новая матовая палитра: бирюзовый и светло-сиреневый */
 const SECTOR_PALETTE=[
- {light:"#52747A",mid:"#355B62",dark:"#25464D"},
+ {light:"#8BC8C8",mid:"#5FA6AA",dark:"#397D84"},
  {light:"#E0C9D1",mid:"#C5A8B5",dark:"#A98798"}
 ];
 function sectorColor(color,index){
