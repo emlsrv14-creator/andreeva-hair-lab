@@ -1715,6 +1715,62 @@ body:before{
 }
 #homeScreen #status{min-height:14px;line-height:1.25;font-size:10px}
 @media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:none!important}}
+
+
+/* ===== НОВЫЙ СТИЛЬ: ФАКТУРНЫЙ СВЕТЛЫЙ ФОН И ОБЪЁМНОЕ КОЛЕСО ===== */
+body{
+ background-color:#eee6e9!important;
+ background-image:
+  radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.92),transparent 43%),
+  radial-gradient(ellipse at 82% 35%,rgba(218,199,216,.48),transparent 48%),
+  radial-gradient(ellipse at 35% 82%,rgba(246,225,226,.78),transparent 46%),
+  repeating-linear-gradient(7deg,rgba(130,105,125,.025) 0,transparent 2px,transparent 7px),
+  repeating-linear-gradient(96deg,rgba(255,255,255,.2) 0,transparent 1px,transparent 5px),
+  linear-gradient(135deg,#f8f1f1,#e9e0e9 55%,#f6eeee)!important;
+ color:#405c64;
+}
+body:before{opacity:.12;filter:blur(.3px)}
+.christmas-item{opacity:.65;filter:drop-shadow(0 2px 3px rgba(91,105,120,.2))!important}
+#homeScreen h1{
+ color:#527d89;border:1px solid rgba(89,130,142,.3);
+ background:linear-gradient(120deg,rgba(255,255,255,.52),rgba(213,230,232,.34));
+ box-shadow:inset 0 1px 5px rgba(255,255,255,.72);
+ text-shadow:0 1px 2px rgba(60,95,105,.18);
+}
+#homeScreen .subtitle-main{color:#526d75;text-shadow:none}
+#homeScreen .subtitle-prompt{color:#536b72;text-shadow:none}
+#homeScreen .wheel-wrap{
+ isolation:isolate;
+ filter:drop-shadow(0 9px 9px rgba(53,45,65,.24)) drop-shadow(0 17px 17px rgba(53,45,65,.14));
+}
+#homeScreen .wheel-frame{
+ position:relative;border:8px solid transparent;border-radius:50%;padding:5px;outline:0;
+ background:linear-gradient(#d5c6d4,#d5c6d4) padding-box,
+ linear-gradient(145deg,#fbf2f7,#a99aaa,#e8d9e8,#9a8b9e,#fbf2f7) border-box;
+ box-shadow:inset 0 3px 5px rgba(255,255,255,.88),inset 0 -5px 8px rgba(64,48,70,.22),
+  0 3px 0 #8e8292,0 6px 0 #c6b8c8,0 10px 15px rgba(50,40,58,.25);
+}
+#homeScreen #wheel .sector{stroke:#8f8297;stroke-width:2.6;stroke-linejoin:round;filter:none}
+#homeScreen #wheel .prize-label{
+ fill:#fffaff;stroke:rgba(55,67,75,.65);stroke-width:1.3px;paint-order:stroke fill;
+ filter:drop-shadow(0 1px 1px rgba(30,30,40,.35));font-family:Arial,sans-serif;font-weight:600;
+}
+#homeScreen #wheel .center{fill:url(#wheelHubGradient);stroke:#a99aaa;stroke-width:3;filter:drop-shadow(0 3px 3px rgba(30,25,40,.35))}
+#homeScreen .wheel-frame::before,#homeScreen .wheel-frame::after{display:none}
+#homeScreen .wheel-wrap::before,#homeScreen .wheel-wrap::after{color:#8d9da0;text-shadow:none;opacity:.5}
+/* Стрелка остаётся сверху, но теперь находится внутри колеса */
+#homeScreen .pointer{
+ position:absolute;z-index:5;top:7%;left:50%;transform:translateX(-50%);
+ width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;
+ border-top:27px solid #536c70;
+ filter:drop-shadow(0 2px 2px rgba(25,35,40,.42));
+}
+#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
+ box-shadow:0 3px 8px rgba(90,65,90,.16),inset 0 1px 5px rgba(255,255,255,.55);
+}
+#homeScreen #wheel{transition:transform 15s cubic-bezier(.10,.72,.12,1);will-change:transform}
+@media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -1912,18 +1968,13 @@ function setStatus(message){document.getElementById("status").textContent=messag
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 
-/* Ночной неон — праздничная палитра */
-const NEON_COLORS=[
- "#1B3675", // глубокий синий
- "#76264F", // тёмный розовый
- "#482875", // глубокий фиолетовый
- "#63418F", // тёмная сирень
- "#19445F", // глубокий сине-голубой
- "#79366E"  // приглушённая фуксия
+/* Новая матовая палитра: бирюзовый и светло-сиреневый */
+const SECTOR_PALETTE=[
+ {light:"#789FA4",mid:"#527D83",dark:"#365D65"},
+ {light:"#EEE5F0",mid:"#D3C5D9",dark:"#B5A5BF"}
 ];
-
 function sectorColor(color,index){
- return NEON_COLORS[index%NEON_COLORS.length];
+ return SECTOR_PALETTE[index%2];
 }
 
 /* Каждая подпись — строго одна строка вдоль радиуса сектора */
@@ -1934,6 +1985,17 @@ function renderWheel(sectors){
  if(!count)return;
  const step=360/count;
  const ns="http://www.w3.org/2000/svg";
+ const defs=document.createElementNS(ns,"defs");
+ group.appendChild(defs);
+ const hubGradient=document.createElementNS(ns,"radialGradient");
+ hubGradient.setAttribute("id","wheelHubGradient");
+ [["0%","#ffffff"],["48%","#d9cbdc"],["100%","#8d8095"]].forEach(([offset,color])=>{
+  const stop=document.createElementNS(ns,"stop");
+  stop.setAttribute("offset",offset);
+  stop.setAttribute("stop-color",color);
+  hubGradient.appendChild(stop);
+ });
+ defs.appendChild(hubGradient);
  const textColor=/^#[0-9a-f]{6}$/i.test(appSettings.wheel_text_color||"")
   ?appSettings.wheel_text_color:"#FFFFFF";
  sectors.forEach((sector,index)=>{
@@ -1945,7 +2007,22 @@ function renderWheel(sectors){
   const y2=200+200*Math.sin(end*Math.PI/180);
   const path=document.createElementNS(ns,"path");
   path.setAttribute("class","sector");
-  path.setAttribute("fill",sectorColor(sector.color,index));
+  const palette=sectorColor(sector.color,index);
+  const gradient=document.createElementNS(ns,"linearGradient");
+  const gradientId="sectorGradient"+index;
+  gradient.setAttribute("id",gradientId);
+  gradient.setAttribute("x1","0%");
+  gradient.setAttribute("y1","0%");
+  gradient.setAttribute("x2","100%");
+  gradient.setAttribute("y2","100%");
+  [["0%",palette.light],["48%",palette.mid],["100%",palette.dark]].forEach(([offset,color])=>{
+   const stop=document.createElementNS(ns,"stop");
+   stop.setAttribute("offset",offset);
+   stop.setAttribute("stop-color",color);
+   gradient.appendChild(stop);
+  });
+  defs.appendChild(gradient);
+  path.setAttribute("fill",`url(#${gradientId})`);
   path.setAttribute("d",`M 200 200 L ${x1} ${y1} A 200 200 0 ${step>180?1:0} 1 ${x2} ${y2} Z`);
   group.appendChild(path);
   const middle=start+step/2;
