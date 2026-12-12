@@ -1775,14 +1775,14 @@ body:before{opacity:.12;filter:blur(.3px)}
 
 /* ===== ДОРАБОТКА ПО ОТЗЫВУ: более глубокий фон, выпуклое колесо и бирюзовые кнопки ===== */
 body{
- background-color:#cfc2ce!important;
+ background-color:#bfaebc!important;
  background-image:
-  radial-gradient(ellipse at 50% 8%,rgba(235,222,232,.48),transparent 42%),
-  radial-gradient(ellipse at 12% 70%,rgba(163,145,166,.26),transparent 48%),
-  radial-gradient(ellipse at 88% 82%,rgba(176,157,179,.28),transparent 46%),
+  radial-gradient(ellipse at 50% 8%,rgba(235,215,225,.34),transparent 42%),
+  radial-gradient(ellipse at 12% 70%,rgba(133,105,132,.30),transparent 48%),
+  radial-gradient(ellipse at 88% 82%,rgba(151,119,145,.30),transparent 46%),
   repeating-linear-gradient(8deg,rgba(65,49,72,.035) 0,transparent 2px,transparent 7px),
   repeating-linear-gradient(97deg,rgba(255,255,255,.09) 0,transparent 1px,transparent 5px),
-  linear-gradient(135deg,#d9cbd6,#c6b7c7 54%,#d4c5d0)!important;
+  linear-gradient(135deg,#cbb8c5,#b9a5b8 54%,#c9b3c0)!important;
 }
 #homeScreen .subtitle-main,
 #homeScreen .subtitle-prompt{
@@ -1823,10 +1823,10 @@ body{
   0 13px 18px rgba(43,34,52,.30);
 }
 #homeScreen #wheel .sector{
- stroke:rgba(91,75,103,.82);
- stroke-width:2.8;
+ stroke:rgba(214,190,202,.72);
+ stroke-width:2.4;
  stroke-linejoin:round;
- filter:drop-shadow(0 2px 1px rgba(42,32,50,.22));
+ filter:drop-shadow(0 3px 2px rgba(42,32,50,.24));
 }
 #homeScreen #wheel .prize-label{
  fill:#fffaff;
@@ -1842,38 +1842,38 @@ body{
  stroke-width:4;
  filter:drop-shadow(0 3px 3px rgba(34,22,47,.42));
 }
-/* Радиальная стрелка: начинается у центра и указывает на сектор сверху */
+/* Стрелка как на референсе: короткая, направлена от центра к верхнему призу */
 #homeScreen .pointer{
  position:absolute;
- z-index:6;
+ z-index:8;
  left:50%;
- top:10%;
+ top:39%;
  width:0;
- height:40%;
+ height:12%;
  transform:translateX(-50%);
  border:0;
- filter:drop-shadow(0 2px 2px rgba(32,23,42,.42));
  pointer-events:none;
+ filter:drop-shadow(0 2px 2px rgba(20,25,30,.42));
 }
 #homeScreen .pointer-shaft{
  position:absolute;
- left:-2px;
- top:0;
- width:4px;
- height:100%;
- border-radius:5px;
- background:linear-gradient(90deg,#f4eaff 0%,#9a70bf 45%,#65427f 100%);
- box-shadow:inset 1px 0 1px rgba(255,255,255,.85),0 0 2px rgba(42,24,57,.35);
+ left:-4px;
+ bottom:0;
+ width:8px;
+ height:72%;
+ border-radius:1px;
+ background:linear-gradient(90deg,#203f46 0%,#31565d 50%,#203f46 100%);
+ box-shadow:inset 1px 0 1px rgba(255,255,255,.18);
 }
 #homeScreen .pointer-tip{
  position:absolute;
- left:-8px;
- top:-2px;
- width:0;height:0;
- border-left:8px solid transparent;
- border-right:8px solid transparent;
- border-bottom:15px solid #8058a0;
- filter:drop-shadow(0 1px 1px rgba(255,255,255,.55));
+ left:-13px;
+ top:0;
+ width:0;
+ height:0;
+ border-left:13px solid transparent;
+ border-right:13px solid transparent;
+ border-bottom:16px solid #294c53;
 }
 #homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton{
  background:linear-gradient(110deg,#8fc4c4 0%,#62a9ad 48%,#438b94 100%)!important;
@@ -2090,8 +2090,8 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 /* Новая матовая палитра: бирюзовый и светло-сиреневый */
 const SECTOR_PALETTE=[
- {light:"#789FA4",mid:"#527D83",dark:"#365D65"},
- {light:"#EEE5F0",mid:"#D3C5D9",dark:"#B5A5BF"}
+ {light:"#52747A",mid:"#355B62",dark:"#25464D"},
+ {light:"#E0C9D1",mid:"#C5A8B5",dark:"#A98798"}
 ];
 function sectorColor(color,index){
  return SECTOR_PALETTE[index%2];
@@ -2109,7 +2109,7 @@ function renderWheel(sectors){
  group.appendChild(defs);
  const hubGradient=document.createElementNS(ns,"radialGradient");
  hubGradient.setAttribute("id","wheelHubGradient");
- [["0%","#ffffff"],["48%","#d9cbdc"],["100%","#8d8095"]].forEach(([offset,color])=>{
+ [["0%","#E9DDF3"],["42%","#A987C0"],["100%","#654477"]].forEach(([offset,color])=>{
   const stop=document.createElementNS(ns,"stop");
   stop.setAttribute("offset",offset);
   stop.setAttribute("stop-color",color);
