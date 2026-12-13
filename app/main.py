@@ -315,22 +315,20 @@ def verify_telegram_data(init_data):
             raise ValueError("Invalid hash")
 
         auth_date = int(values["auth_date"])
-        if auth_date > time.time() + 60 or time.time() - auth_date > 86400:
-            raise ValueError("Expired or invalid auth data")
-
-        return json.loads(values["user"])
+    
     except HTTPException:
         raise
     except Exception as error:
-    print(
-        "TELEGRAM AUTH ERROR:",
-        type(error).__name__,
-        str(error)
-    )
-    raise HTTPException(
-        status_code=401,
-        detail="Invalid Telegram authentication",
-    )
+        print(
+            "TELEGRAM AUTH ERROR:",
+            type(error).__name__,
+            str(error)
+        )
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid Telegram authentication",
+        )
+
 
 
 # ---------------------------------------------------------
