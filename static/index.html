@@ -2673,33 +2673,39 @@ function sectorColor(color,index){
 }
 
 /* Каждая подпись — строго одна строка вдоль радиуса сектора */
+
 function renderWheel(sectors){
  const group=document.getElementById("wheel");
  group.innerHTML="";
  const count=sectors.length;
  if(!count)return;
+
  const step=360/count;
  const ns="http://www.w3.org/2000/svg";
  const textColor=/^#[0-9a-f]{6}$/i.test(appSettings.wheel_text_color||"")
   ?appSettings.wheel_text_color:"#FFFFFF";
+
  sectors.forEach((sector,index)=>{
   const start=-90+index*step;
   const end=start+step;
+
   const x1=200+200*Math.cos(start*Math.PI/180);
   const y1=200+200*Math.sin(start*Math.PI/180);
   const x2=200+200*Math.cos(end*Math.PI/180);
   const y2=200+200*Math.sin(end*Math.PI/180);
+
   const path=document.createElementNS(ns,"path");
   path.setAttribute("class","sector");
   path.setAttribute("fill",sectorColor(sector.color,index));
   path.setAttribute("d",`M 200 200 L ${x1} ${y1} A 200 200 0 ${step>180?1:0} 1 ${x2} ${y2} Z`);
   group.appendChild(path);
+
   const middle=start+step/2;
   const radians=middle*Math.PI/180;
-  /* Подпись располагается по направлению от центра к краю */
   const radius=count>9?132:126;
   const tx=200+radius*Math.cos(radians);
   const ty=200+radius*Math.sin(radians);
+
   const label=document.createElementNS(ns,"text");
   label.setAttribute("class","prize-label");
   label.setAttribute("x",tx);
@@ -2707,67 +2713,62 @@ function renderWheel(sectors){
   label.setAttribute("fill",textColor);
   label.setAttribute("text-anchor","middle");
   label.setAttribute("dominant-baseline","middle");
-  /* Разворачиваем надписи слева, чтобы их было удобно читать */
+
   let labelAngle=middle;
   const normalizedAngle=((labelAngle%360)+360)%360;
   if(normalizedAngle>90&&normalizedAngle<270){
    labelAngle+=180;
   }
+
   label.setAttribute("transform",`rotate(${labelAngle},${tx},${ty})`);
-  /* Для 12 секторов длинные названия делим на две читаемые строки. */
-  const fontSize=count>9?13:18;
-  const maxTextWidth=count>9?82:126;
-  const prizeName=safeText(sector.name||"Подарок").trim().replace(/\s+/g," ");
+
+  const fontSize=count>9?12.5:18;
+  const maxTextWidth=count>9?64:112;
+  const lineHeight=fontSize*1.15;
+
   label.setAttribute("font-size",fontSize);
-  label.textContent=prizeName;
   group.appendChild(label);
-  const measuredWidth=label.getComputedTextLength();
-  if(count>9 && measuredWidth>maxTextWidth){
-   const words=prizeName.split(" ");
-   let bestSplit=-1;
-   let bestScore=Infinity;
-   let bestWidths=[0,0];
-   for(let split=1;split<words.length;split++){
-    const firstLine=words.slice(0,split).join(" ");
-    const secondLine=words.slice(split).join(" ");
-    label.textContent=firstLine;
-    const firstWidth=label.getComputedTextLength();
-    label.textContent=secondLine;
-    const secondWidth=label.getComputedTextLength();
-    const score=Math.max(firstWidth,secondWidth)+Math.abs(firstWidth-secondWidth)*0.08;
-    if(score<bestScore){
-     bestScore=score;
-     bestSplit=split;
-     bestWidths=[firstWidth,secondWidth];
-    }
-   }
-   if(bestSplit>0){
-    label.textContent="";
-    const first=document.createElementNS(ns,"tspan");
-    first.setAttribute("x",tx);
-    first.setAttribute("dy","-5");
-    first.textContent=words.slice(0,bestSplit).join(" ");
-    const second=document.createElementNS(ns,"tspan");
-    second.setAttribute("x",tx);
-    second.setAttribute("dy","10");
-    second.textContent=words.slice(bestSplit).join(" ");
-    label.appendChild(first);
-    label.appendChild(second);
-    const widestLine=Math.max(...bestWidths);
-    if(widestLine>maxTextWidth){
-     const adjustedSize=Math.max(8.5,fontSize*maxTextWidth/widestLine);
-     label.setAttribute("font-size",adjustedSize.toFixed(1));
-    }
+
+  const name=safeText(sector.name||"Подарок")
+   .trim()
+   .replace(/\s+/g," ");
+
+  const words=name.split(" ");
+  const lines=[];
+  let currentLine="";
+
+  words.forEach(word=>{
+   const test=currentLine?currentLine+" "+word:word;
+   label.textContent=test;
+
+   if(label.getComputedTextLength()<=maxTextWidth){
+    currentLine=test;
    }else{
-    const adjustedSize=Math.max(8.5,fontSize*maxTextWidth/measuredWidth);
-    label.setAttribute("font-size",adjustedSize.toFixed(1));
+    if(currentLine)lines.push(currentLine);
+    currentLine=word;
    }
-  }else if(measuredWidth>maxTextWidth){
-   const adjustedSize=Math.max(8.5,fontSize*maxTextWidth/measuredWidth);
-   label.setAttribute("font-size",adjustedSize.toFixed(1));
-  }
+  });
+
+  if(currentLine)lines.push(currentLine);
+
+  const finalLines=lines.length>3
+   ?[lines.slice(0,2).join(" "),lines.slice(2).join(" ")]
+   :lines;
+
+  label.innerHTML="";
+
+  finalLines.forEach((line,lineIndex)=>{
+   const tspan=document.createElementNS(ns,"tspan");
+   tspan.setAttribute("x",tx);
+   tspan.setAttribute("dy",lineIndex===0
+    ?-((finalLines.length-1)*lineHeight/2)
+    :lineHeight);
+   tspan.textContent=line;
+   label.appendChild(tspan);
+  });
  });
 }
+
 function applySettings(settings){
  appSettings=settings||{};
  const appColor=settings.app_background;
