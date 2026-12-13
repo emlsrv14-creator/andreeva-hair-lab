@@ -2502,33 +2502,45 @@ async function spin(){
  }
  spinning=true;
  const button=document.getElementById("spinButton");
+ const wheel=document.getElementById("wheel");
  button.disabled=true;
- button.textContent="Готовим твой подарок…";
+ button.textContent="Колесо вращается…";
  setStatus("✨ Прислушиваемся к шёпоту удачи…");
+
+ /* Колесо начинает двигаться сразу после нажатия, пока сервер выбирает приз. */
+ rotation+=360*2;
+ wheel.style.transition="transform 1.2s ease-in";
+ wheel.style.transform=`rotate(${rotation}deg)`;
+
  try{
-  const request=fetch("/api/spin",{
+  const response=await fetch("/api/spin",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
-  const [response]=await Promise.all([request,wait(2500)]);
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось получить результат");
   const sector=findPrizeSector(data);
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
   currentCode=data.code||"";
+
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
   const target=(360-(index+0.5)*step+360)%360;
   const current=((rotation%360)+360)%360;
   const extra=(target-current+360)%360;
-  rotation+=360*10+extra;
-  button.textContent="Колесо вращается…";
-  setStatus("✨ Удача уже рядом…");
-  document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
+
+  /* Колесо продолжает движение и плавно останавливается на выигрышном секторе. */
+  rotation+=360*8+extra;
+  wheel.style.transition="none";
+  void wheel.getBoundingClientRect();
+  wheel.style.transition="transform 26s cubic-bezier(.10,.72,.12,1)";
+  wheel.style.transform=`rotate(${rotation}deg)`;
+
   await wait(13000);
   setStatus("❄️ Колесо замедляется…");
   await wait(13000);
+
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
