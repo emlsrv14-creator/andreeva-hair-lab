@@ -2853,6 +2853,21 @@ body.profile-open .christmas-item:nth-child(even){
  #clientCabinet .cabinet-footer{display:none}
 }
 
+
+/* Уведомление при попытке записи без выбранной услуги */
+.booking-toast{
+ position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));
+ transform:translate(-50%,14px);width:min(calc(100% - 32px),360px);
+ padding:14px 18px;border:1px solid rgba(202,170,255,.82);border-radius:16px;
+ background:linear-gradient(120deg,rgba(49,31,78,.98),rgba(24,18,48,.98));
+ color:#fff4ff;text-align:center;font:600 14px/1.4 Arial,sans-serif;
+ box-shadow:0 0 12px rgba(151,82,255,.42),0 0 28px rgba(76,127,255,.25);
+ z-index:1000;opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity .2s ease,transform .2s ease,visibility .2s;
+}
+.booking-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.booking-toast strong{display:block;color:#e3c5ff;font-size:15px;margin-bottom:3px}
+
 </style>
 </head>
 <body>
@@ -3842,19 +3857,44 @@ async function loadBookingSlots(date){
  }
 }
 
+function showBookingNotice(title,message){
+ let notice=document.getElementById("bookingToast");
+ if(!notice){
+  notice=document.createElement("div");
+  notice.id="bookingToast";
+  notice.className="booking-toast";
+  notice.setAttribute("role","alert");
+  notice.setAttribute("aria-live","assertive");
+  document.body.appendChild(notice);
+ }
+ notice.innerHTML="<strong>"+title+"</strong>"+message;
+ notice.classList.add("show");
+ clearTimeout(window.bookingNoticeTimer);
+ window.bookingNoticeTimer=setTimeout(()=>notice.classList.remove("show"),3000);
+}
+
 async function sendBooking(){
  const status=document.getElementById("bookingStatus");
  if(!tg||!tg.initData){
   status.textContent="Открой приложение через Telegram.";
   return;
  }
- if(!selectedBookingSlot){
-  status.textContent="Сначала выбери свободное время.";
-  return;
- }
  const selected=Array.from(document.querySelectorAll('#bookingServices input[type="checkbox"]:checked'));
  if(!selected.length){
-  status.textContent="Выбери хотя бы одну услугу.";
+  status.textContent="Сначала выберите услугу.";
+  showBookingNotice("Сначала выберите услугу","Отметьте хотя бы одну услугу, чтобы продолжить запись.");
+  const servicesBlock=document.getElementById("bookingServices");
+  if(servicesBlock){
+   servicesBlock.scrollIntoView({behavior:"smooth",block:"center"});
+   servicesBlock.style.outline="1px solid rgba(190,140,255,.9)";
+   servicesBlock.style.borderRadius="10px";
+   setTimeout(()=>{servicesBlock.style.outline="";},1800);
+  }
+  return;
+ }
+ if(!selectedBookingSlot){
+  status.textContent="Сначала выбери свободное время.";
+  showBookingNotice("Выберите время","Чтобы отправить заявку, выберите свободное время в календаре.");
   return;
  }
  const lengthValue=document.getElementById("hairLength").value;
