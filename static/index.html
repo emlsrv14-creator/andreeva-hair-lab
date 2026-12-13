@@ -2684,6 +2684,171 @@ body{
  #bookingSection #sendBookingButton{min-height:34px}
 }
 
+
+/* ===== PINK NEON: НОВЫЙ ДИЗАЙН ПРОФИЛЯ ===== */
+#clientCabinet{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(255,73,190,.18),transparent 38%),
+  radial-gradient(ellipse at 92% 38%,rgba(55,174,255,.15),transparent 42%),
+  linear-gradient(155deg,rgba(9,6,17,.91) 0%,rgba(22,11,32,.88) 52%,rgba(8,13,25,.91) 100%);
+}
+#clientCabinet .cabinet-inner{gap:7px}
+#clientCabinet .cabinet-back{
+ background:rgba(255,255,255,.045);
+ border:1px solid rgba(255,133,218,.48);
+ color:#ffd8f2;
+ box-shadow:0 0 10px rgba(255,75,190,.12);
+}
+#clientCabinet .cabinet-heading{padding:1px 0 0}
+#clientCabinet .cabinet-eyebrow{
+ color:#ff9bdc;
+ text-shadow:0 0 9px rgba(255,73,190,.5);
+ letter-spacing:3px;
+}
+#clientCabinet .cabinet-heading h2{
+ color:#fff1fb;
+ font-family:Arial,sans-serif;
+ font-weight:700;
+ letter-spacing:.5px;
+ text-shadow:0 0 7px rgba(255,103,207,.7),0 0 17px rgba(70,174,255,.32);
+}
+#clientCabinet .cabinet-divider{
+ background:linear-gradient(90deg,transparent,#ff68c9,#72d8ff,transparent);
+ box-shadow:0 0 9px rgba(255,92,198,.45);
+}
+#clientCabinet .cabinet-heading p{color:#d9c5e1}
+#clientCabinet .cabinet-balance-card{
+ position:relative;
+ isolation:isolate;
+ padding:12px 14px 11px;
+ border:1px solid rgba(255,111,211,.78);
+ border-radius:19px;
+ background:
+  radial-gradient(ellipse at 15% 0%,rgba(255,76,191,.17),transparent 55%),
+  radial-gradient(ellipse at 100% 100%,rgba(64,177,255,.15),transparent 55%),
+  linear-gradient(145deg,rgba(43,19,49,.97),rgba(13,15,30,.98));
+ box-shadow:0 0 9px rgba(255,69,190,.3),0 0 23px rgba(80,143,255,.15),inset 0 1px 12px rgba(255,255,255,.045);
+}
+#clientCabinet .cabinet-card-label{
+ color:#ffd0ef;
+ font-size:12px;
+ font-weight:700;
+ letter-spacing:.7px;
+ text-shadow:0 0 8px rgba(255,90,200,.55);
+}
+#clientCabinet .cabinet-balance-icon{
+ width:27px;height:27px;margin:7px auto 4px;
+ border:1px solid rgba(255,143,221,.8);
+ border-radius:50%;
+ display:grid;place-items:center;
+ color:#fff0fb;
+ background:radial-gradient(circle,rgba(255,91,197,.35),rgba(88,117,255,.16));
+ box-shadow:0 0 8px rgba(255,81,192,.55),0 0 15px rgba(80,158,255,.25);
+ font-size:15px;
+}
+#clientCabinet .cabinet-balance-value{
+ color:#fff5ff;
+ font-size:clamp(25px,7vw,32px);
+ font-family:Arial,sans-serif;
+ font-weight:800;
+ letter-spacing:.5px;
+ line-height:1.15;
+ text-shadow:0 0 8px rgba(255,104,210,.62),0 0 17px rgba(90,166,255,.3);
+}
+#clientCabinet .cabinet-card-footnote{
+ margin-top:5px;color:#a9e5ff;font-size:11px;letter-spacing:.35px;
+ text-shadow:0 0 8px rgba(77,186,255,.42);
+}
+#clientCabinet .cabinet-section-heading{gap:8px;margin:4px 0 6px}
+#clientCabinet .cabinet-section-heading h3{
+ color:#ffe1f5;font-family:Arial,sans-serif;font-size:14px;font-weight:700;
+ text-shadow:0 0 8px rgba(255,95,199,.45);
+}
+#clientCabinet .cabinet-section-line{
+ background:linear-gradient(90deg,transparent,rgba(255,105,205,.72),rgba(92,190,255,.48));
+}
+#clientCabinet #cabinetBonusHistory,
+#clientCabinet #cabinetBookingHistory{
+ gap:6px;scrollbar-color:rgba(255,112,208,.48) transparent;
+}
+#clientCabinet #cabinetBonusHistory .notice,
+#clientCabinet #cabinetBookingHistory .notice{
+ border:1px solid rgba(255,111,211,.28);
+ border-radius:13px;
+ background:linear-gradient(115deg,rgba(61,27,62,.82),rgba(15,21,39,.94));
+ color:#fff0fb;
+ box-shadow:0 0 9px rgba(255,75,190,.09),inset 0 1px 7px rgba(255,255,255,.035);
+}
+#clientCabinet #cabinetBonusHistory small{color:#9bdfff}
+#clientCabinet .cabinet-info-button{
+ flex:0 0 auto;width:100%;min-height:42px;
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ margin:2px 0 0;padding:8px 13px;
+ border:1px solid rgba(119,208,255,.82);border-radius:14px;
+ background:linear-gradient(105deg,rgba(255,91,192,.24),rgba(120,105,255,.2),rgba(65,185,255,.22));
+ color:#fff2fb;font-size:12px;font-weight:700;letter-spacing:.2px;
+ box-shadow:0 0 8px rgba(255,80,190,.3),0 0 17px rgba(65,174,255,.2),inset 0 1px 7px rgba(255,255,255,.08);
+}
+#clientCabinet .cabinet-info-icon{color:#ff9de0;font-size:18px;text-shadow:0 0 9px #ff61c7}
+#clientCabinet .cabinet-info-arrow{color:#91e0ff;font-size:16px}
+#clientCabinet .cabinet-footer{color:#b6a2c6;letter-spacing:2px}
+.coin-info-overlay{
+ display:none;position:fixed;inset:0;z-index:40;
+ align-items:center;justify-content:center;padding:16px;
+ background:rgba(4,3,12,.82);backdrop-filter:blur(9px);
+}
+.coin-info-overlay.open{display:flex}
+.coin-info-modal{
+ position:relative;width:min(100%,360px);padding:27px 19px 18px;
+ border:1px solid rgba(255,112,210,.75);border-radius:22px;
+ background:
+  radial-gradient(ellipse at 0% 0%,rgba(255,73,190,.2),transparent 52%),
+  radial-gradient(ellipse at 100% 100%,rgba(62,176,255,.16),transparent 52%),
+  linear-gradient(145deg,#24122d,#0d1020);
+ box-shadow:0 0 14px rgba(255,75,190,.34),0 0 32px rgba(62,166,255,.2);
+ text-align:center;
+}
+.coin-info-close{
+ position:absolute;top:9px;right:10px;width:30px;height:30px;padding:0;
+ border:1px solid rgba(255,145,220,.45);border-radius:50%;
+ background:rgba(255,255,255,.06);color:#fff;font-size:21px;box-shadow:none;
+}
+.coin-info-kicker{color:#ff9bdc;font-size:9px;letter-spacing:3px}
+.coin-info-modal h2{
+ margin:9px 0 12px;color:#fff0fa;font-size:21px;
+ text-shadow:0 0 10px rgba(255,86,195,.55);
+}
+.coin-info-modal p{color:#e7d8ed;font-size:12px;line-height:1.5}
+.coin-info-rule{
+ display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px;
+ border:1px solid rgba(255,113,207,.38);border-radius:13px;background:rgba(255,255,255,.045);
+}
+.coin-info-rule strong{color:#ffb4e5;font-size:17px;text-shadow:0 0 8px rgba(255,81,192,.4)}
+.coin-info-rule span{color:#e8dced;font-size:11px;line-height:1.4}
+.coin-info-rule-accent{border-color:rgba(107,205,255,.48)}
+.coin-info-rule-accent strong{color:#a9e7ff;text-shadow:0 0 8px rgba(80,185,255,.45)}
+.coin-info-done{
+ width:100%;min-height:39px;margin-top:7px;
+ border:1px solid rgba(255,149,220,.78);border-radius:12px;
+ background:linear-gradient(105deg,rgba(255,93,193,.8),rgba(116,119,255,.78),rgba(72,184,255,.78));
+ color:#fff;font-size:12px;
+ box-shadow:0 0 10px rgba(255,78,190,.3),0 0 15px rgba(65,171,255,.2);
+}
+/* Только в профиле: оставляем примерно половину праздничных элементов и делаем их тише. */
+body.profile-open .christmas-item:nth-child(odd){display:none!important}
+body.profile-open .christmas-item:nth-child(even){
+ opacity:.25!important;
+ filter:drop-shadow(0 0 4px rgba(255,105,205,.35)) drop-shadow(0 0 6px rgba(80,175,255,.22))!important;
+}
+@media(max-height:700px){
+ #clientCabinet .cabinet-inner{gap:4px}
+ #clientCabinet .cabinet-balance-card{padding:8px 10px}
+ #clientCabinet .cabinet-balance-icon{margin:4px auto 3px}
+ #clientCabinet .cabinet-section-heading{margin:2px 0 3px}
+ #clientCabinet .cabinet-info-button{min-height:36px;padding:6px 10px}
+ #clientCabinet .cabinet-footer{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -2797,15 +2962,10 @@ body{
   </div>
 
   <section class="cabinet-balance-card">
-   <div class="cabinet-card-label">БОНУСНЫЙ БАЛАНС</div>
-<div class="cabinet-balance-icon" id="cabinetCoinIcon">
- <span>COIN</span>
-</div>
-   <div class="cabinet-balance-value" id="cabinetBalance">
-    Загружаем баланс коинов…
-   </div>
-   <div class="cabinet-balance-caption">коины ANDREEVA</div>
-  <div class="cabinet-card-footnote">1 коин = 1 рубль</div>
+   <div class="cabinet-card-label">Доступно коинов</div>
+   <div class="cabinet-balance-icon" id="cabinetCoinIcon" aria-hidden="true">✦</div>
+   <div class="cabinet-balance-value" id="cabinetBalance">Загружаем баланс…</div>
+   <div class="cabinet-card-footnote">1 коин = 1 рубль</div>
   </section>
 
   <section class="cabinet-section">
@@ -2826,8 +2986,32 @@ body{
    <div id="cabinetBookingHistory">Загрузка…</div>
   </section>
 
+  <button class="cabinet-info-button" type="button" onclick="openCoinInfo()">
+   <span class="cabinet-info-icon">✧</span>
+   <span>Что такое коины?</span>
+   <span class="cabinet-info-arrow">→</span>
+  </button>
+
   <div class="cabinet-footer">WITH LOVE · ANDREEVA HAIR LAB</div>
 
+ </div>
+</div>
+
+<div class="coin-info-overlay" id="coinInfoModal" onclick="closeCoinInfo(event)" aria-hidden="true">
+ <div class="coin-info-modal" role="dialog" aria-modal="true" aria-labelledby="coinInfoTitle">
+  <button class="coin-info-close" type="button" onclick="closeCoinInfo()" aria-label="Закрыть">×</button>
+  <div class="coin-info-kicker">ANDREEVA HAIR LAB</div>
+  <h2 id="coinInfoTitle">Что такое коины?</h2>
+  <p>Коины — это бонусы, которые ты получаешь за посещение ANDREEVA HAIR LAB.</p>
+  <div class="coin-info-rule">
+   <strong>50 коинов</strong>
+   <span>за каждые полные 500 ₽ фактической оплаты</span>
+  </div>
+  <div class="coin-info-rule coin-info-rule-accent">
+   <strong>1 коин = 1 рубль</strong>
+   <span>Используй накопленные коины, чтобы получить скидку на следующую процедуру.</span>
+  </div>
+  <button class="coin-info-done" type="button" onclick="closeCoinInfo()">Понятно</button>
  </div>
 </div>
 
@@ -3324,6 +3508,7 @@ function setActiveNav(activeId){
 }
 function showHome(){showPrizes();}
 function showPrizes(){
+ document.body.classList.remove("profile-open");
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
  document.getElementById("informationSection").style.display="none";
@@ -3332,6 +3517,7 @@ function showPrizes(){
  setActiveNav("navPrizes");
 }
 function showInformation(){
+ document.body.classList.remove("profile-open");
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
  document.getElementById("bookingSection").style.display="none";
@@ -3340,6 +3526,7 @@ function showInformation(){
  setActiveNav("navInformation");
 }
 async function openClientCabinet(){
+ document.body.classList.add("profile-open");
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
  document.getElementById("bookingSection").style.display="none";
@@ -3366,8 +3553,8 @@ async function openClientCabinet(){
   if(!response.ok)throw new Error("Не удалось загрузить баланс.");
   const data=await response.json();
   const coins=Number(data.balance||0);
-  balance.textContent="💎 Доступно коинов: "+coins;
-  document.getElementById("cabinetCoinIcon").textContent=String(coins);
+  balance.textContent=coins.toLocaleString("ru-RU");
+  document.getElementById("cabinetCoinIcon").textContent="✦";
   if(!Array.isArray(data.history)||!data.history.length){
    history.textContent="Пока операций с коинами нет.";
   }else{
@@ -3398,8 +3585,22 @@ async function openClientCabinet(){
   bookingHistory.textContent="Не удалось загрузить историю посещений.";
  }
 }
+function openCoinInfo(){
+ const modal=document.getElementById("coinInfoModal");
+ if(!modal)return;
+ modal.classList.add("open");
+ modal.setAttribute("aria-hidden","false");
+}
+function closeCoinInfo(event){
+ if(event && event.target!==event.currentTarget)return;
+ const modal=document.getElementById("coinInfoModal");
+ if(!modal)return;
+ modal.classList.remove("open");
+ modal.setAttribute("aria-hidden","true");
+}
 let bookingCalendarInitialized=false;
 function openBooking(){
+ document.body.classList.remove("profile-open");
  if(!bookingCalendarInitialized){bookingCalendarInitialized=true;initBookingCalendar();}
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
@@ -3409,6 +3610,7 @@ function openBooking(){
  setActiveNav("navBooking");
 }
 function closeBooking(){
+ document.body.classList.remove("profile-open");
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("informationSection").style.display="none";
  document.getElementById("homeScreen").style.display="flex";
