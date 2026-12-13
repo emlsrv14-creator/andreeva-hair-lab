@@ -2243,12 +2243,15 @@ body{
 /* Иконка и подпись кнопки «Поделиться» — единая центрированная группа */
 #homeScreen #shareButton{
  display:flex;
+ position:relative;
  align-items:center;
  justify-content:center;
  gap:9px;
 }
 #homeScreen #shareButton .external-link-svg{
  display:block;
+ position:absolute;
+ right:18px;
  flex:0 0 17px;
  margin:0;
 }
@@ -2295,6 +2298,86 @@ body{
   73%{transform:translate3d(calc(var(--drift-x,18vw)*.82),calc(var(--drift-y,16vh)*.38),0) rotate(13deg) scale(1.03)}
   100%{transform:translate3d(var(--drift-x,18vw),var(--drift-y,16vh),0) rotate(-10deg) scale(.97)}
 }
+@media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
+
+/* ===== V36: 57 украшений, хаотичное плавание по всему фону =====
+   Индивидуальные позиции, траектории, скорость и мягкое свечение. */
+.christmas-overlay{z-index:0!important;overflow:hidden!important;pointer-events:none!important}
+.christmas-item{
+ position:absolute!important;
+ opacity:.76!important;
+ filter:drop-shadow(0 0 4px rgba(255,220,255,.92))
+        drop-shadow(0 0 9px rgba(190,130,255,.82))
+        drop-shadow(0 0 15px rgba(255,120,210,.48))!important;
+ animation:holidayWanderV36 var(--v36-duration,58s) ease-in-out infinite alternate!important;
+ animation-delay:var(--v36-delay,-11s)!important;
+ will-change:transform,opacity;
+ transform-origin:center;
+}
+@keyframes holidayWanderV36{
+ 0%{transform:translate3d(0,0,0) rotate(-13deg) scale(.92);opacity:.58}
+ 23%{transform:translate3d(var(--v36-x,13vw),var(--v36-y,9vh),0) rotate(8deg) scale(1.05);opacity:.88}
+ 51%{transform:translate3d(calc(var(--v36-x)*-.72),calc(var(--v36-y)*.68),0) rotate(-9deg) scale(.98);opacity:.68}
+ 77%{transform:translate3d(calc(var(--v36-x)*.54),calc(var(--v36-y)*-.82),0) rotate(12deg) scale(1.04);opacity:.92}
+ 100%{transform:translate3d(calc(var(--v36-x)*-.35),calc(var(--v36-y)*-.42),0) rotate(-7deg) scale(.95);opacity:.64}
+}
+.christmas-overlay .christmas-item:nth-child(1){top:22.0%!important;left:14.0%!important;right:auto!important;bottom:auto!important;font-size:15px!important;--v36-x:-14vw;--v36-y:-12vh;--v36-duration:47s;--v36-delay:0s}
+.christmas-overlay .christmas-item:nth-child(2){top:75.0%!important;left:51.0%!important;right:auto!important;bottom:auto!important;font-size:22px!important;--v36-x:3vw;--v36-y:11vh;--v36-duration:58s;--v36-delay:-17s}
+.christmas-overlay .christmas-item:nth-child(3){top:35.0%!important;left:88.0%!important;right:auto!important;bottom:auto!important;font-size:18px!important;--v36-x:-9vw;--v36-y:9vh;--v36-duration:69s;--v36-delay:-34s}
+.christmas-overlay .christmas-item:nth-child(4){top:88.0%!important;left:28.0%!important;right:auto!important;bottom:auto!important;font-size:25px!important;--v36-x:8vw;--v36-y:7vh;--v36-duration:80s;--v36-delay:-51s}
+.christmas-overlay .christmas-item:nth-child(5){top:48.0%!important;left:65.0%!important;right:auto!important;bottom:auto!important;font-size:21px!important;--v36-x:-4vw;--v36-y:5vh;--v36-duration:57s;--v36-delay:-68s}
+.christmas-overlay .christmas-item:nth-child(6){top:8.0%!important;left:5.0%!important;right:auto!important;bottom:auto!important;font-size:17px!important;--v36-x:13vw;--v36-y:3vh;--v36-duration:68s;--v36-delay:-6s}
+.christmas-overlay .christmas-item:nth-child(7){top:61.0%!important;left:42.0%!important;right:auto!important;bottom:auto!important;font-size:24px!important;--v36-x:1vw;--v36-y:1vh;--v36-duration:79s;--v36-delay:-23s}
+.christmas-overlay .christmas-item:nth-child(8){top:21.0%!important;left:79.0%!important;right:auto!important;bottom:auto!important;font-size:20px!important;--v36-x:-11vw;--v36-y:-1vh;--v36-duration:56s;--v36-delay:-40s}
+.christmas-overlay .christmas-item:nth-child(9){top:74.0%!important;left:19.0%!important;right:auto!important;bottom:auto!important;font-size:16px!important;--v36-x:6vw;--v36-y:-3vh;--v36-duration:67s;--v36-delay:-57s}
+.christmas-overlay .christmas-item:nth-child(10){top:34.0%!important;left:56.0%!important;right:auto!important;bottom:auto!important;font-size:23px!important;--v36-x:-6vw;--v36-y:-5vh;--v36-duration:78s;--v36-delay:-74s}
+.christmas-overlay .christmas-item:nth-child(11){top:87.0%!important;left:93.0%!important;right:auto!important;bottom:auto!important;font-size:19px!important;--v36-x:11vw;--v36-y:-7vh;--v36-duration:55s;--v36-delay:-12s}
+.christmas-overlay .christmas-item:nth-child(12){top:47.0%!important;left:33.0%!important;right:auto!important;bottom:auto!important;font-size:15px!important;--v36-x:-1vw;--v36-y:-9vh;--v36-duration:66s;--v36-delay:-29s}
+.christmas-overlay .christmas-item:nth-child(13){top:7.0%!important;left:70.0%!important;right:auto!important;bottom:auto!important;font-size:22px!important;--v36-x:-13vw;--v36-y:-11vh;--v36-duration:77s;--v36-delay:-46s}
+.christmas-overlay .christmas-item:nth-child(14){top:60.0%!important;left:10.0%!important;right:auto!important;bottom:auto!important;font-size:18px!important;--v36-x:4vw;--v36-y:12vh;--v36-duration:54s;--v36-delay:-63s}
+.christmas-overlay .christmas-item:nth-child(15){top:20.0%!important;left:47.0%!important;right:auto!important;bottom:auto!important;font-size:25px!important;--v36-x:-8vw;--v36-y:10vh;--v36-duration:65s;--v36-delay:-1s}
+.christmas-overlay .christmas-item:nth-child(16){top:73.0%!important;left:84.0%!important;right:auto!important;bottom:auto!important;font-size:21px!important;--v36-x:9vw;--v36-y:8vh;--v36-duration:76s;--v36-delay:-18s}
+.christmas-overlay .christmas-item:nth-child(17){top:33.0%!important;left:24.0%!important;right:auto!important;bottom:auto!important;font-size:17px!important;--v36-x:-3vw;--v36-y:6vh;--v36-duration:53s;--v36-delay:-35s}
+.christmas-overlay .christmas-item:nth-child(18){top:86.0%!important;left:61.0%!important;right:auto!important;bottom:auto!important;font-size:24px!important;--v36-x:14vw;--v36-y:4vh;--v36-duration:64s;--v36-delay:-52s}
+.christmas-overlay .christmas-item:nth-child(19){top:46.0%!important;left:1.0%!important;right:auto!important;bottom:auto!important;font-size:20px!important;--v36-x:2vw;--v36-y:2vh;--v36-duration:75s;--v36-delay:-69s}
+.christmas-overlay .christmas-item:nth-child(20){top:6.0%!important;left:38.0%!important;right:auto!important;bottom:auto!important;font-size:16px!important;--v36-x:-10vw;--v36-y:-8vh;--v36-duration:52s;--v36-delay:-7s}
+.christmas-overlay .christmas-item:nth-child(21){top:59.0%!important;left:75.0%!important;right:auto!important;bottom:auto!important;font-size:23px!important;--v36-x:7vw;--v36-y:-2vh;--v36-duration:63s;--v36-delay:-24s}
+.christmas-overlay .christmas-item:nth-child(22){top:19.0%!important;left:15.0%!important;right:auto!important;bottom:auto!important;font-size:19px!important;--v36-x:-5vw;--v36-y:-4vh;--v36-duration:74s;--v36-delay:-41s}
+.christmas-overlay .christmas-item:nth-child(23){top:72.0%!important;left:52.0%!important;right:auto!important;bottom:auto!important;font-size:15px!important;--v36-x:12vw;--v36-y:-6vh;--v36-duration:51s;--v36-delay:-58s}
+.christmas-overlay .christmas-item:nth-child(24){top:32.0%!important;left:89.0%!important;right:auto!important;bottom:auto!important;font-size:22px!important;--v36-x:9vw;--v36-y:-8vh;--v36-duration:62s;--v36-delay:-75s}
+.christmas-overlay .christmas-item:nth-child(25){top:85.0%!important;left:29.0%!important;right:auto!important;bottom:auto!important;font-size:18px!important;--v36-x:-12vw;--v36-y:-10vh;--v36-duration:73s;--v36-delay:-13s}
+.christmas-overlay .christmas-item:nth-child(26){top:45.0%!important;left:66.0%!important;right:auto!important;bottom:auto!important;font-size:25px!important;--v36-x:5vw;--v36-y:-12vh;--v36-duration:50s;--v36-delay:-30s}
+.christmas-overlay .christmas-item:nth-child(27){top:5.0%!important;left:6.0%!important;right:auto!important;bottom:auto!important;font-size:21px!important;--v36-x:-7vw;--v36-y:11vh;--v36-duration:61s;--v36-delay:-47s}
+.christmas-overlay .christmas-item:nth-child(28){top:58.0%!important;left:43.0%!important;right:auto!important;bottom:auto!important;font-size:17px!important;--v36-x:10vw;--v36-y:9vh;--v36-duration:72s;--v36-delay:-64s}
+.christmas-overlay .christmas-item:nth-child(29){top:18.0%!important;left:80.0%!important;right:auto!important;bottom:auto!important;font-size:24px!important;--v36-x:-2vw;--v36-y:7vh;--v36-duration:49s;--v36-delay:-2s}
+.christmas-overlay .christmas-item:nth-child(30){top:71.0%!important;left:20.0%!important;right:auto!important;bottom:auto!important;font-size:20px!important;--v36-x:-14vw;--v36-y:5vh;--v36-duration:60s;--v36-delay:-19s}
+.christmas-overlay .christmas-item:nth-child(31){top:31.0%!important;left:57.0%!important;right:auto!important;bottom:auto!important;font-size:16px!important;--v36-x:3vw;--v36-y:3vh;--v36-duration:71s;--v36-delay:-36s}
+.christmas-overlay .christmas-item:nth-child(32){top:84.0%!important;left:94.0%!important;right:auto!important;bottom:auto!important;font-size:23px!important;--v36-x:-9vw;--v36-y:1vh;--v36-duration:48s;--v36-delay:-53s}
+.christmas-overlay .christmas-item:nth-child(33){top:44.0%!important;left:34.0%!important;right:auto!important;bottom:auto!important;font-size:19px!important;--v36-x:8vw;--v36-y:-1vh;--v36-duration:59s;--v36-delay:-70s}
+.christmas-overlay .christmas-item:nth-child(34){top:4.0%!important;left:71.0%!important;right:auto!important;bottom:auto!important;font-size:15px!important;--v36-x:-4vw;--v36-y:-3vh;--v36-duration:70s;--v36-delay:-8s}
+.christmas-overlay .christmas-item:nth-child(35){top:57.0%!important;left:11.0%!important;right:auto!important;bottom:auto!important;font-size:22px!important;--v36-x:13vw;--v36-y:-5vh;--v36-duration:47s;--v36-delay:-25s}
+.christmas-overlay .christmas-item:nth-child(36){top:17.0%!important;left:48.0%!important;right:auto!important;bottom:auto!important;font-size:18px!important;--v36-x:1vw;--v36-y:-7vh;--v36-duration:58s;--v36-delay:-42s}
+.christmas-overlay .christmas-item:nth-child(37){top:70.0%!important;left:85.0%!important;right:auto!important;bottom:auto!important;font-size:25px!important;--v36-x:-11vw;--v36-y:-9vh;--v36-duration:69s;--v36-delay:-59s}
+.christmas-overlay .christmas-item:nth-child(38){top:30.0%!important;left:25.0%!important;right:auto!important;bottom:auto!important;font-size:21px!important;--v36-x:6vw;--v36-y:-11vh;--v36-duration:80s;--v36-delay:-76s}
+.christmas-overlay .christmas-item:nth-child(39){top:83.0%!important;left:62.0%!important;right:auto!important;bottom:auto!important;font-size:17px!important;--v36-x:-6vw;--v36-y:12vh;--v36-duration:57s;--v36-delay:-14s}
+.christmas-overlay .christmas-item:nth-child(40){top:43.0%!important;left:2.0%!important;right:auto!important;bottom:auto!important;font-size:24px!important;--v36-x:11vw;--v36-y:10vh;--v36-duration:68s;--v36-delay:-31s}
+.christmas-overlay .christmas-item:nth-child(41){top:3.0%!important;left:39.0%!important;right:auto!important;bottom:auto!important;font-size:20px!important;--v36-x:-1vw;--v36-y:8vh;--v36-duration:79s;--v36-delay:-48s}
+.christmas-overlay .christmas-item:nth-child(42){top:56.0%!important;left:76.0%!important;right:auto!important;bottom:auto!important;font-size:16px!important;--v36-x:-13vw;--v36-y:6vh;--v36-duration:56s;--v36-delay:-65s}
+.christmas-overlay .christmas-item:nth-child(43){top:16.0%!important;left:16.0%!important;right:auto!important;bottom:auto!important;font-size:23px!important;--v36-x:4vw;--v36-y:4vh;--v36-duration:67s;--v36-delay:-3s}
+.christmas-overlay .christmas-item:nth-child(44){top:69.0%!important;left:53.0%!important;right:auto!important;bottom:auto!important;font-size:19px!important;--v36-x:-8vw;--v36-y:2vh;--v36-duration:78s;--v36-delay:-20s}
+.christmas-overlay .christmas-item:nth-child(45){top:29.0%!important;left:90.0%!important;right:auto!important;bottom:auto!important;font-size:15px!important;--v36-x:9vw;--v36-y:-8vh;--v36-duration:55s;--v36-delay:-37s}
+.christmas-overlay .christmas-item:nth-child(46){top:82.0%!important;left:30.0%!important;right:auto!important;bottom:auto!important;font-size:22px!important;--v36-x:-3vw;--v36-y:-2vh;--v36-duration:66s;--v36-delay:-54s}
+.christmas-overlay .christmas-item:nth-child(47){top:42.0%!important;left:67.0%!important;right:auto!important;bottom:auto!important;font-size:18px!important;--v36-x:14vw;--v36-y:-4vh;--v36-duration:77s;--v36-delay:-71s}
+.christmas-overlay .christmas-item:nth-child(48){top:95.0%!important;left:7.0%!important;right:auto!important;bottom:auto!important;font-size:25px!important;--v36-x:2vw;--v36-y:-6vh;--v36-duration:54s;--v36-delay:-9s}
+.christmas-overlay .christmas-item:nth-child(49){top:55.0%!important;left:44.0%!important;right:auto!important;bottom:auto!important;font-size:21px!important;--v36-x:-10vw;--v36-y:-8vh;--v36-duration:65s;--v36-delay:-26s}
+.christmas-overlay .christmas-item:nth-child(50){top:15.0%!important;left:81.0%!important;right:auto!important;bottom:auto!important;font-size:17px!important;--v36-x:7vw;--v36-y:-10vh;--v36-duration:76s;--v36-delay:-43s}
+.christmas-overlay .christmas-item:nth-child(51){top:68.0%!important;left:21.0%!important;right:auto!important;bottom:auto!important;font-size:24px!important;--v36-x:-5vw;--v36-y:-12vh;--v36-duration:53s;--v36-delay:-60s}
+.christmas-overlay .christmas-item:nth-child(52){top:28.0%!important;left:58.0%!important;right:auto!important;bottom:auto!important;font-size:20px!important;--v36-x:12vw;--v36-y:11vh;--v36-duration:64s;--v36-delay:-77s}
+.christmas-overlay .christmas-item:nth-child(53){top:81.0%!important;left:95.0%!important;right:auto!important;bottom:auto!important;font-size:16px!important;--v36-x:9vw;--v36-y:9vh;--v36-duration:75s;--v36-delay:-15s}
+.christmas-overlay .christmas-item:nth-child(54){top:41.0%!important;left:35.0%!important;right:auto!important;bottom:auto!important;font-size:23px!important;--v36-x:-12vw;--v36-y:7vh;--v36-duration:52s;--v36-delay:-32s}
+.christmas-overlay .christmas-item:nth-child(55){top:94.0%!important;left:72.0%!important;right:auto!important;bottom:auto!important;font-size:19px!important;--v36-x:5vw;--v36-y:5vh;--v36-duration:63s;--v36-delay:-49s}
+.christmas-overlay .christmas-item:nth-child(56){top:54.0%!important;left:12.0%!important;right:auto!important;bottom:auto!important;font-size:15px!important;--v36-x:-7vw;--v36-y:3vh;--v36-duration:74s;--v36-delay:-66s}
+.christmas-overlay .christmas-item:nth-child(57){top:14.0%!important;left:49.0%!important;right:auto!important;bottom:auto!important;font-size:22px!important;--v36-x:10vw;--v36-y:1vh;--v36-duration:51s;--v36-delay:-4s}
 @media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
 </style>
 </head>
@@ -2361,42 +2444,7 @@ body{
   <span class="christmas-item extra-float-53" style="position:absolute;top:58%;left:56%;font-size:18px;opacity:0.35;--drift-x:12vw;--drift-y:-9vh;--drift-duration:56s;--drift-delay:-10s;">🍫</span>
   <span class="christmas-item extra-float-54" style="position:absolute;top:4%;left:20%;font-size:21px;opacity:0.39;--drift-x:-17vw;--drift-y:-16vh;--drift-duration:67s;--drift-delay:-23s;">🎀</span>
   <span class="christmas-item extra-float-55" style="position:absolute;top:41%;left:73%;font-size:15px;opacity:0.43;--drift-x:11vw;--drift-y:13vh;--drift-duration:78s;--drift-delay:-36s;">🍭</span>
-  <span class="christmas-item extra-float-56" style="position:absolute;top:78%;left:37%;font-size:18px;opacity:0.46;--drift-x:-16vw;--drift-y:-10vh;--drift-duration:60s;--drift-delay:-49s;">🔔</span>
-  <span class="christmas-item extra-float-57" style="position:absolute;top:24%;left:90%;font-size:21px;opacity:0.32;--drift-x:10vw;--drift-y:-7vh;--drift-duration:71s;--drift-delay:-62s;">🎄</span>
-  <span class="christmas-item extra-float-58" style="position:absolute;top:61%;left:54%;font-size:15px;opacity:0.35;--drift-x:-15vw;--drift-y:14vh;--drift-duration:82s;--drift-delay:-8s;">⭐</span>
-  <span class="christmas-item extra-float-59" style="position:absolute;top:7%;left:18%;font-size:18px;opacity:0.39;--drift-x:9vw;--drift-y:-11vh;--drift-duration:64s;--drift-delay:-21s;">🎁</span>
-  <span class="christmas-item extra-float-60" style="position:absolute;top:44%;left:71%;font-size:21px;opacity:0.43;--drift-x:-14vw;--drift-y:-8vh;--drift-duration:75s;--drift-delay:-34s;">❄️</span>
-  <span class="christmas-item extra-float-61" style="position:absolute;top:81%;left:35%;font-size:15px;opacity:0.46;--drift-x:19vw;--drift-y:15vh;--drift-duration:57s;--drift-delay:-47s;">🍭</span>
-  <span class="christmas-item extra-float-62" style="position:absolute;top:27%;left:88%;font-size:18px;opacity:0.32;--drift-x:-13vw;--drift-y:-12vh;--drift-duration:68s;--drift-delay:-60s;">🎁</span>
-  <span class="christmas-item extra-float-63" style="position:absolute;top:64%;left:52%;font-size:21px;opacity:0.35;--drift-x:18vw;--drift-y:-9vh;--drift-duration:79s;--drift-delay:-6s;">🍫</span>
-  <span class="christmas-item extra-float-64" style="position:absolute;top:10%;left:16%;font-size:15px;opacity:0.39;--drift-x:-12vw;--drift-y:16vh;--drift-duration:61s;--drift-delay:-19s;">🍬</span>
-  <span class="christmas-item extra-float-65" style="position:absolute;top:47%;left:69%;font-size:18px;opacity:0.43;--drift-x:17vw;--drift-y:-13vh;--drift-duration:72s;--drift-delay:-32s;">🎀</span>
-  <span class="christmas-item extra-float-66" style="position:absolute;top:84%;left:33%;font-size:21px;opacity:0.46;--drift-x:-11vw;--drift-y:-10vh;--drift-duration:54s;--drift-delay:-45s;">🍭</span>
-  <span class="christmas-item extra-float-67" style="position:absolute;top:30%;left:86%;font-size:15px;opacity:0.32;--drift-x:16vw;--drift-y:7vh;--drift-duration:65s;--drift-delay:-58s;">🔔</span>
-  <span class="christmas-item extra-float-68" style="position:absolute;top:67%;left:50%;font-size:18px;opacity:0.35;--drift-x:-10vw;--drift-y:-14vh;--drift-duration:76s;--drift-delay:-4s;">🎀</span>
-  <span class="christmas-item extra-float-69" style="position:absolute;top:13%;left:14%;font-size:21px;opacity:0.39;--drift-x:15vw;--drift-y:-11vh;--drift-duration:58s;--drift-delay:-17s;">⭐</span>
-  <span class="christmas-item extra-float-70" style="position:absolute;top:50%;left:67%;font-size:15px;opacity:0.43;--drift-x:-9vw;--drift-y:8vh;--drift-duration:69s;--drift-delay:-30s;">🎁</span>
-  <span class="christmas-item extra-float-71" style="position:absolute;top:87%;left:31%;font-size:18px;opacity:0.46;--drift-x:14vw;--drift-y:-15vh;--drift-duration:80s;--drift-delay:-43s;">❄️</span>
-  <span class="christmas-item extra-float-72" style="position:absolute;top:33%;left:84%;font-size:21px;opacity:0.32;--drift-x:-19vw;--drift-y:-12vh;--drift-duration:62s;--drift-delay:-56s;">🎄</span>
-  <span class="christmas-item extra-float-73" style="position:absolute;top:70%;left:48%;font-size:15px;opacity:0.35;--drift-x:13vw;--drift-y:9vh;--drift-duration:73s;--drift-delay:-69s;">🎁</span>
-  <span class="christmas-item extra-float-74" style="position:absolute;top:16%;left:12%;font-size:18px;opacity:0.39;--drift-x:-18vw;--drift-y:-16vh;--drift-duration:55s;--drift-delay:-15s;">🍫</span>
-  <span class="christmas-item extra-float-75" style="position:absolute;top:53%;left:65%;font-size:21px;opacity:0.43;--drift-x:12vw;--drift-y:-13vh;--drift-duration:66s;--drift-delay:-28s;">🍬</span>
-  <span class="christmas-item extra-float-76" style="position:absolute;top:90%;left:29%;font-size:15px;opacity:0.46;--drift-x:-17vw;--drift-y:10vh;--drift-duration:77s;--drift-delay:-41s;">🍬</span>
-  <span class="christmas-item extra-float-77" style="position:absolute;top:36%;left:82%;font-size:18px;opacity:0.32;--drift-x:11vw;--drift-y:-7vh;--drift-duration:59s;--drift-delay:-54s;">🍭</span>
-  <span class="christmas-item extra-float-78" style="position:absolute;top:73%;left:46%;font-size:21px;opacity:0.35;--drift-x:-16vw;--drift-y:-14vh;--drift-duration:70s;--drift-delay:-67s;">🔔</span>
-  <span class="christmas-item extra-float-79" style="position:absolute;top:19%;left:10%;font-size:15px;opacity:0.39;--drift-x:10vw;--drift-y:11vh;--drift-duration:81s;--drift-delay:-13s;">🎀</span>
-  <span class="christmas-item extra-float-80" style="position:absolute;top:56%;left:63%;font-size:18px;opacity:0.43;--drift-x:-15vw;--drift-y:-8vh;--drift-duration:63s;--drift-delay:-26s;">✨</span>
-  <span class="christmas-item extra-float-81" style="position:absolute;top:93%;left:27%;font-size:21px;opacity:0.46;--drift-x:9vw;--drift-y:-15vh;--drift-duration:74s;--drift-delay:-39s;">🎁</span>
-  <span class="christmas-item extra-float-82" style="position:absolute;top:39%;left:80%;font-size:15px;opacity:0.32;--drift-x:-14vw;--drift-y:12vh;--drift-duration:56s;--drift-delay:-52s;">❄️</span>
-  <span class="christmas-item extra-float-83" style="position:absolute;top:76%;left:44%;font-size:18px;opacity:0.35;--drift-x:19vw;--drift-y:-9vh;--drift-duration:67s;--drift-delay:-65s;">🎄</span>
-  <span class="christmas-item extra-float-84" style="position:absolute;top:22%;left:8%;font-size:21px;opacity:0.39;--drift-x:-13vw;--drift-y:-16vh;--drift-duration:78s;--drift-delay:-11s;">🍫</span>
-  <span class="christmas-item extra-float-85" style="position:absolute;top:59%;left:61%;font-size:15px;opacity:0.43;--drift-x:18vw;--drift-y:13vh;--drift-duration:60s;--drift-delay:-24s;">🍫</span>
-  <span class="christmas-item extra-float-86" style="position:absolute;top:5%;left:25%;font-size:18px;opacity:0.46;--drift-x:-12vw;--drift-y:-10vh;--drift-duration:71s;--drift-delay:-37s;">🍬</span>
-  <span class="christmas-item extra-float-87" style="position:absolute;top:42%;left:78%;font-size:21px;opacity:0.32;--drift-x:17vw;--drift-y:-7vh;--drift-duration:82s;--drift-delay:-50s;">🍬</span>
-  <span class="christmas-item extra-float-88" style="position:absolute;top:79%;left:42%;font-size:15px;opacity:0.35;--drift-x:-11vw;--drift-y:14vh;--drift-duration:64s;--drift-delay:-63s;">🎄</span>
-  <span class="christmas-item extra-float-89" style="position:absolute;top:25%;left:6%;font-size:18px;opacity:0.39;--drift-x:16vw;--drift-y:-11vh;--drift-duration:75s;--drift-delay:-9s;">🔔</span>
-  <span class="christmas-item extra-float-90" style="position:absolute;top:62%;left:59%;font-size:21px;opacity:0.43;--drift-x:-10vw;--drift-y:-8vh;--drift-duration:57s;--drift-delay:-22s;">🎀</span>
-</div>
+                                                                      </div>
 <div class="page" id="homeScreen">
  <div class="garland">
   <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
