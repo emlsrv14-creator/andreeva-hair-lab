@@ -2037,7 +2037,7 @@ body{
 }
 /* Полное вращение 15 секунд с плавным ускорением и длинным мягким торможением. */
 #homeScreen #wheel{
-  transition:transform 15s cubic-bezier(.10,.72,.12,1)!important;
+  transition:transform 30s cubic-bezier(.10,.72,.12,1)!important;
   will-change:transform;
 }
 @media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:transform 15s cubic-bezier(.10,.72,.12,1)!important}}
@@ -2264,11 +2264,11 @@ body{
 </div>
 <div id="celebration"></div>
 <div class="overlay" id="overlay">
+ <div class="new-year-greeting">С Наступающим Новым Годом! 🎄</div>
  <div class="modal">
   <button class="close-modal" aria-label="Закрыть" onclick="closePrize()">×</button>
-  <div class="new-year-greeting">С Новым Годом! 🎄</div>
   <div class="ornaments">⭐ 🎀 ⭐</div>
-  <h2>Ура! Поздравляю! 🎉</h2>
+  <h2>Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
   <p>Это твой подарок от ANDREEVA HAIR LAB! 💛<br><br>
   Сохрани своё кодовое слово и покажи его при записи. Буду рада видеть тебя и подарить твоим волосам ещё больше красоты!</p>
@@ -2497,7 +2497,7 @@ async function spin(){
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
   currentCode=data.code||"";
   setStatus("💜 Твой подарок уже выбран…");
-  await wait(1900);
+  await wait(3800);
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
   const target=(360-(index+0.5)*step+360)%360;
@@ -2507,9 +2507,9 @@ async function spin(){
   button.textContent="Колесо вращается…";
   setStatus("✨ Удача уже рядом…");
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
-  await wait(7600);
+  await wait(15200);
   setStatus("❄️ Колесо замедляется…");
-  await wait(7700);
+  await wait(15400);
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
@@ -2925,3 +2925,25 @@ document.addEventListener("DOMContentLoaded",()=>{
 </nav>
 </body>
 </html>
+
+
+/* ===== V14: УВЕЛИЧЕННОЕ ВРЕМЯ СООБЩЕНИЙ И НОВОГОДНЯЯ ШАПКА ===== */
+#homeScreen #wheel{
+  transition:transform 30s cubic-bezier(.10,.72,.12,1)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #homeScreen #wheel{transition:transform 30s cubic-bezier(.10,.72,.12,1)!important}
+}
+.overlay{
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:10px!important;
+}
+.overlay .new-year-greeting{
+  width:min(100%,340px);
+  margin:0!important;
+  text-align:center;
+}
+.overlay .modal{
+  padding-top:17px!important;
+}
