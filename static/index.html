@@ -2001,6 +2001,96 @@ body{
   opacity:.94!important;
 }
 
+
+
+/* ===== V13: ПРАЗДНИЧНЫЙ ФИНАЛЬНЫЙ ШТРИХ ===== */
+/* Приветственные строки без панели: меньше размер и мягкий ледяной оттенок. */
+#homeScreen .subtitle{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  padding:0!important;
+  gap:4px!important;
+}
+#homeScreen .subtitle-intro,
+#homeScreen .subtitle-prompt{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#dff7ff!important;
+  font-size:clamp(11px,2.9vw,13px)!important;
+  font-weight:400!important;
+  text-shadow:0 0 2px rgba(255,255,255,.72),0 0 5px rgba(164,226,255,.52),0 0 9px rgba(87,178,255,.28)!important;
+}
+/* Лавандовый центр колеса и спокойное свечение звезды. */
+#homeScreen .wheel-frame svg > .center{
+  fill:#b99be8!important;
+  stroke:#e3d4ff!important;
+  stroke-width:3.2!important;
+  filter:drop-shadow(0 0 3px rgba(225,207,255,.78)) drop-shadow(0 0 8px rgba(174,139,226,.58))!important;
+}
+#homeScreen .wheel-frame svg > text{
+  fill:#fffaff!important;
+  stroke:none!important;
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(219,201,255,.72))!important;
+}
+/* Полное вращение 15 секунд с плавным ускорением и длинным мягким торможением. */
+#homeScreen #wheel{
+  transition:transform 15s cubic-bezier(.10,.72,.12,1)!important;
+  will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:transform 15s cubic-bezier(.10,.72,.12,1)!important}}
+/* Хаотичное, но равномерное плавание каждого элемента по всему экрану. */
+.christmas-overlay{z-index:0!important;pointer-events:none!important}
+.christmas-item{
+  animation:decorChaos var(--chaos-duration,49s) ease-in-out infinite alternate!important;
+  animation-delay:var(--chaos-delay,0s)!important;
+  will-change:transform;
+}
+@keyframes decorChaos{
+  0%{transform:translate3d(0,0,0) rotate(-13deg) scale(.92)}
+  23%{transform:translate3d(var(--chaos-x,18vw),calc(var(--chaos-y,20vh)*-.55),0) rotate(10deg) scale(1.05)}
+  51%{transform:translate3d(calc(var(--chaos-x,18vw)*-.72),var(--chaos-y,20vh),0) rotate(-8deg) scale(.97)}
+  76%{transform:translate3d(calc(var(--chaos-x,18vw)*.55),calc(var(--chaos-y,20vh)*-.8),0) rotate(14deg) scale(1.04)}
+  100%{transform:translate3d(calc(var(--chaos-x,18vw)*-.45),calc(var(--chaos-y,20vh)*.65),0) rotate(-11deg) scale(.94)}
+}
+.christmas-item:nth-child(1){--chaos-x:19vw;--chaos-y:17vh;--chaos-duration:47s;--chaos-delay:-8s}
+.christmas-item:nth-child(2){--chaos-x:-22vw;--chaos-y:21vh;--chaos-duration:55s;--chaos-delay:-21s}
+.christmas-item:nth-child(3){--chaos-x:25vw;--chaos-y:-19vh;--chaos-duration:51s;--chaos-delay:-13s}
+.christmas-item:nth-child(4){--chaos-x:-17vw;--chaos-y:-24vh;--chaos-duration:59s;--chaos-delay:-31s}
+.christmas-item:nth-child(5){--chaos-x:21vw;--chaos-y:23vh;--chaos-duration:46s;--chaos-delay:-17s}
+.christmas-item:nth-child(6){--chaos-x:-24vw;--chaos-y:16vh;--chaos-duration:57s;--chaos-delay:-6s}
+.christmas-item:nth-child(7){--chaos-x:16vw;--chaos-y:-22vh;--chaos-duration:52s;--chaos-delay:-26s}
+.christmas-item:nth-child(8){--chaos-x:-20vw;--chaos-y:19vh;--chaos-duration:61s;--chaos-delay:-38s}
+.christmas-item:nth-child(9){--chaos-x:23vw;--chaos-y:22vh;--chaos-duration:48s;--chaos-delay:-11s}
+.christmas-item:nth-child(10){--chaos-x:-18vw;--chaos-y:-18vh;--chaos-duration:56s;--chaos-delay:-29s}
+.christmas-item:nth-child(11){--chaos-x:20vw;--chaos-y:24vh;--chaos-duration:50s;--chaos-delay:-19s}
+.christmas-item:nth-child(12){--chaos-x:-25vw;--chaos-y:20vh;--chaos-duration:60s;--chaos-delay:-42s}
+.christmas-item:nth-child(13){--chaos-x:17vw;--chaos-y:-23vh;--chaos-duration:45s;--chaos-delay:-15s}
+.christmas-item:nth-child(14){--chaos-x:-21vw;--chaos-y:18vh;--chaos-duration:58s;--chaos-delay:-34s}
+.christmas-item:nth-child(15){--chaos-x:24vw;--chaos-y:17vh;--chaos-duration:53s;--chaos-delay:-23s}
+.christmas-item:nth-child(16){--chaos-x:-16vw;--chaos-y:-21vh;--chaos-duration:62s;--chaos-delay:-4s}
+.christmas-item:nth-child(17){--chaos-x:22vw;--chaos-y:20vh;--chaos-duration:49s;--chaos-delay:-37s}
+.christmas-item:nth-child(18){--chaos-x:-23vw;--chaos-y:22vh;--chaos-duration:57s;--chaos-delay:-18s}
+.christmas-item:nth-child(19){--chaos-x:18vw;--chaos-y:-19vh;--chaos-duration:46s;--chaos-delay:-27s}
+.christmas-item:nth-child(20){--chaos-x:-19vw;--chaos-y:23vh;--chaos-duration:54s;--chaos-delay:-9s}
+.christmas-item:nth-child(21){--chaos-x:25vw;--chaos-y:-20vh;--chaos-duration:60s;--chaos-delay:-33s}
+/* Новогодняя шапка и конфетти поверх выигрышного окна. */
+.new-year-greeting{
+  margin:0 0 10px;
+  color:#e7d8ff;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(19px,5.3vw,23px);
+  font-weight:400;
+  letter-spacing:.35px;
+  text-shadow:0 0 3px rgba(255,255,255,.72),0 0 9px rgba(185,151,255,.75),0 0 16px rgba(113,153,255,.35);
+}
+#celebration{z-index:45!important;pointer-events:none!important}
+#celebration .confetti{z-index:46!important}
+.overlay{z-index:30!important}
+.modal{position:relative;z-index:31!important}
+
 </style>
 </head>
 <body>
@@ -2017,7 +2107,7 @@ body{
   <span class="christmas-item snow-b">❄️</span>
   <span class="christmas-item gift-a">🎁</span>
   <span class="christmas-item bell-a">🔔</span>
-  <span class="christmas-item ball-a">🔮</span>
+
   <span class="christmas-item candy-c">🍭</span>
   <span class="christmas-item snow-c">❄️</span>
   <span class="christmas-item star-d">✨</span>
@@ -2026,7 +2116,7 @@ body{
   <span class="christmas-item extra-candy-a">🍬</span>
   <span class="christmas-item extra-cane-a">🍭</span>
   <span class="christmas-item extra-tree-a">🎄</span>
-  <span class="christmas-item extra-bauble-b">🟣</span>
+
   <span class="christmas-item extra-star-a">✨</span>
   <span class="christmas-item extra-gift-a">🎁</span>
   <span class="christmas-item extra-cane-b">🍬</span>
@@ -2176,10 +2266,11 @@ body{
 <div class="overlay" id="overlay">
  <div class="modal">
   <button class="close-modal" aria-label="Закрыть" onclick="closePrize()">×</button>
+  <div class="new-year-greeting">С Новым Годом! 🎄</div>
   <div class="ornaments">⭐ 🎀 ⭐</div>
   <h2>Ура! Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
-  <p>Это твой подарок от Насти Андреевой и ANDREEVA HAIR LAB! 💛<br><br>
+  <p>Это твой подарок от ANDREEVA HAIR LAB! 💛<br><br>
   Сохрани своё кодовое слово и покажи его при записи. Буду рада видеть тебя и подарить твоим волосам ещё больше красоты!</p>
   <div class="code" id="code"></div>
   <button onclick="copyCode()">Скопировать кодовое слово</button>
@@ -2354,7 +2445,7 @@ function celebrate(){
  const area=document.getElementById("celebration");
  const symbols=["⭐","✨","❄️","💜","🎀","✦","🍬"];
  area.innerHTML="";area.style.display="block";
- for(let i=0;i<65;i++){
+ for(let i=0;i<78;i++){
   const piece=document.createElement("span");
   piece.className="confetti";
   piece.textContent=symbols[Math.floor(Math.random()*symbols.length)];
@@ -2405,18 +2496,20 @@ async function spin(){
   const sector=findPrizeSector(data);
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
   currentCode=data.code||"";
-  setStatus("💜 Твой подарок уже выбран… Колесо запускается!");
-  await wait(900);
+  setStatus("💜 Твой подарок уже выбран…");
+  await wait(1900);
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
   const target=(360-(index+0.5)*step+360)%360;
   const current=((rotation%360)+360)%360;
   const extra=(target-current+360)%360;
-  rotation+=360*8+extra;
+  rotation+=360*10+extra;
   button.textContent="Колесо вращается…";
   setStatus("✨ Удача уже рядом…");
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
-  await wait(9200);
+  await wait(7600);
+  setStatus("❄️ Колесо замедляется…");
+  await wait(7700);
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
