@@ -321,11 +321,16 @@ def verify_telegram_data(init_data):
         return json.loads(values["user"])
     except HTTPException:
         raise
-    except Exception:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid Telegram authentication",
-        )
+    except Exception as error:
+    print(
+        "TELEGRAM AUTH ERROR:",
+        type(error).__name__,
+        str(error)
+    )
+    raise HTTPException(
+        status_code=401,
+        detail="Invalid Telegram authentication",
+    )
 
 
 # ---------------------------------------------------------
