@@ -2091,6 +2091,26 @@ body{
 .overlay{z-index:30!important}
 .modal{position:relative;z-index:31!important}
 
+/* ===== V14: УВЕЛИЧЕННОЕ ВРЕМЯ СООБЩЕНИЙ И НОВОГОДНЯЯ ШАПКА ===== */
+#homeScreen #wheel{
+  transition:transform 30s cubic-bezier(.10,.72,.12,1)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #homeScreen #wheel{transition:transform 30s cubic-bezier(.10,.72,.12,1)!important}
+}
+.overlay{
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:10px!important;
+}
+.overlay .new-year-greeting{
+  width:min(100%,340px);
+  margin:0!important;
+  text-align:center;
+}
+.overlay .modal{
+  padding-top:17px!important;
+}
 </style>
 </head>
 <body>
@@ -2925,25 +2945,3 @@ document.addEventListener("DOMContentLoaded",()=>{
 </nav>
 </body>
 </html>
-
-
-/* ===== V14: УВЕЛИЧЕННОЕ ВРЕМЯ СООБЩЕНИЙ И НОВОГОДНЯЯ ШАПКА ===== */
-#homeScreen #wheel{
-  transition:transform 30s cubic-bezier(.10,.72,.12,1)!important;
-}
-@media(prefers-reduced-motion:reduce){
-  #homeScreen #wheel{transition:transform 30s cubic-bezier(.10,.72,.12,1)!important}
-}
-.overlay{
-  flex-direction:column!important;
-  justify-content:center!important;
-  gap:10px!important;
-}
-.overlay .new-year-greeting{
-  width:min(100%,340px);
-  margin:0!important;
-  text-align:center;
-}
-.overlay .modal{
-  padding-top:17px!important;
-}
