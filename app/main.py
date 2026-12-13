@@ -1,4 +1,3 @@
-
 import os
 import asyncio
 import json
@@ -41,6 +40,7 @@ from app.booking import (
     update_appointment_payment,
     get_appointment,
     search_clients,
+    list_clients,
     get_client_history,
     get_bonus_balance,
     get_bonus_history,
@@ -456,6 +456,10 @@ class AdminRedeemBonusesRequest(BaseModel):
 class AdminClientSearchRequest(BaseModel):
     init_data: str
     query: str
+
+
+class AdminClientsListRequest(BaseModel):
+    init_data: str
 
 
 class AdminClientHistoryRequest(BaseModel):
@@ -1847,6 +1851,18 @@ async def admin_update_appointment(request: AdminAppointmentStatusRequest):
 # ---------------------------------------------------------
 # ADMIN: CLIENTS, HISTORY, REQUESTS, BONUSES
 # ---------------------------------------------------------
+
+@app.post("/api/admin/clients/list")
+async def admin_clients_list(request: AdminClientsListRequest):
+    require_admin(request.init_data)
+    try:
+        return {"clients": list_clients()}
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить список клиентов",
+        )
+
 
 @app.post("/api/admin/clients/search")
 async def admin_clients_search(request: AdminClientSearchRequest):
