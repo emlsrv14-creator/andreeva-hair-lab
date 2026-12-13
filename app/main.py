@@ -538,65 +538,65 @@ def init_wheel_db():
             ))
 
         
-# Однократное обновление колеса до 12 секторов.
-migration_key = "wheel_12_prizes_v1"
 
-migration_done = conn.execute("""
-    SELECT 1
-    FROM app_settings
-    WHERE setting_key = %s
-""", (migration_key,)).fetchone()
+        # Однократное обновление колеса до 12 секторов.
+        migration_key = "wheel_12_prizes_v1"
 
-if not migration_done:
-    for prize in DEFAULT_WHEEL_PRIZES:
+        migration_done = conn.execute("""
+            SELECT 1
+            FROM app_settings
+            WHERE setting_key = %s
+        """, (migration_key,)).fetchone()
+
+        if not migration_done:
+            for prize in DEFAULT_WHEEL_PRIZES:
+                conn.execute("""
+                    UPDATE wheel_prizes
+                    SET name = %s,
+                        code = %s,
+                        weight = %s,
+                        max_wins = %s,
+                        is_active = %s,
+                        color = %s,
+                        updated_at = NOW()
+                    WHERE sector_index = %s
+                """, (
+                    prize["name"],
+                    prize["code"],
+                    prize["weight"],
+                    prize["max_wins"],
+                    prize["is_active"],
+                    prize["color"],
+                    prize["sector_index"],
+                ))
+
+            conn.execute("""
+                INSERT INTO app_settings (
+                    setting_key, setting_value
+                )
+                VALUES (%s, 'true'::jsonb)
+                ON CONFLICT (setting_key) DO NOTHING
+            """, (migration_key,))
+
+        # Добавляем настройки приложения, если их ещё нет.
+        for key, value in DEFAULT_APP_SETTINGS.items():
+            conn.execute("""
+                INSERT INTO app_settings (
+                    setting_key, setting_value
+                )
+                VALUES (%s, %s::jsonb)
+                ON CONFLICT (setting_key) DO NOTHING
+            """, (key, json.dumps(value)))
+
+        # Связываем старые выигрыши с номерами секторов.
         conn.execute("""
-            UPDATE wheel_prizes
-            SET name = %s,
-                code = %s,
-                weight = %s,
-                max_wins = %s,
-                is_active = %s,
-                color = %s,
-                updated_at = NOW()
-            WHERE sector_index = %s
-        """, (
-            prize["name"],
-            prize["code"],
-            prize["weight"],
-            prize["max_wins"],
-            prize["is_active"],
-            prize["color"],
-            prize["sector_index"],
-        ))
+            UPDATE participants p
+            SET prize_sector_id = w.sector_index
+            FROM wheel_prizes w
+            WHERE p.prize = w.name
+              AND p.prize_sector_id IS NULL
+        """)
 
-    conn.execute("""
-        INSERT INTO app_settings (
-            setting_key, setting_value
-        )
-        VALUES (%s, 'true'::jsonb)
-        ON CONFLICT (setting_key) DO NOTHING
-    """, (migration_key,))
-
-
-        
-    # Добавляем настройки приложения, если их ещё нет.
-    for key, value in DEFAULT_APP_SETTINGS.items():
-        conn.execute("""
-            INSERT INTO app_settings (
-                setting_key, setting_value
-            )
-            VALUES (%s, %s::jsonb)
-            ON CONFLICT (setting_key) DO NOTHING
-        """, (key, json.dumps(value)))
-
-    # Связываем старые выигрыши с номерами секторов.
-    conn.execute("""
-        UPDATE participants p
-        SET prize_sector_id = w.sector_index
-        FROM wheel_prizes w
-        WHERE p.prize = w.name
-          AND p.prize_sector_id IS NULL
-    """)
 
 
 
