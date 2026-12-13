@@ -131,6 +131,21 @@ th{color:var(--muted);font-weight:600}
  .modal{margin:8px auto;padding:13px}
 }
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Архив клиентов */
+.client-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.client-results{display:flex;flex-direction:column;gap:8px}
+.client-result{width:100%;text-align:left;background:#100c17;border:1px solid var(--line);padding:12px;border-radius:12px;color:var(--text)}
+.client-result strong{display:block;font-size:13px;margin-bottom:4px}
+.client-result .meta{font-size:11px;color:var(--muted);line-height:1.55}
+.client-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.client-summary .stat{padding:10px}
+.client-summary .stat b{font-size:18px}
+.client-detail-row{padding:11px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.55}
+.client-detail-row:last-child{border-bottom:0}
+.client-detail-row strong{color:#e5d6f7}
+@media(max-width:700px){.client-search{grid-template-columns:1fr}.client-search button{width:100%}.client-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -194,6 +209,7 @@ th{color:var(--muted);font-weight:600}
  <nav class="sidebar-nav">
   <button class="navbtn active" data-page="home" onclick="showPage('home')" title="Главная"><span class="ico">⌂</span>Главная</button>
   <button class="navbtn" data-page="bookings" onclick="showPage('bookings')" title="Записи"><span class="ico">▦</span>Записи</button>
+  <button class="navbtn" data-page="clients" onclick="showPage('clients')" title="Клиенты"><span class="ico">♙</span>Клиенты</button>
   <button class="navbtn" data-page="winners" onclick="showPage('winners')" title="Выигрыши"><span class="ico">★</span>Выигрыши</button>
   <button class="navbtn" data-page="wheel" onclick="showPage('wheel')" title="Колесо"><span class="ico">◉</span>Колесо</button>
   <button class="navbtn" data-page="services" onclick="showPage('services')" title="Услуги"><span class="ico">✂</span>Услуги</button>
@@ -290,6 +306,23 @@ th{color:var(--muted);font-weight:600}
  </div>
 </section>
 
+<section class="page" id="page-clients">
+ <h2>Архив клиентов</h2>
+ <div class="card">
+  <h3>Поиск клиента</h3>
+  <div class="smalltext">Ищи по имени, Telegram username или Telegram ID.</div>
+  <div class="client-search">
+   <div><label for="clientSearchInput">Клиент</label><input id="clientSearchInput" placeholder="Например, @username или имя" onkeydown="if(event.key==='Enter')searchClients()"></div>
+   <button onclick="searchClients()">Найти</button>
+  </div>
+  <div id="clientSearchResults" class="client-results" style="margin-top:12px"><div class="empty">Введи имя, username или Telegram ID.</div></div>
+ </div>
+ <div class="card" id="clientDetailsCard">
+  <h3>Карточка клиента</h3>
+  <div id="clientDetails" class="empty">Выбери клиента из результатов поиска.</div>
+ </div>
+</section>
+
 <section class="page" id="page-services">
  <h2>Услуги</h2>
  <div class="card"><h3>Список услуг</h3><div id="servicesList" class="empty">Загрузка…</div></div>
@@ -350,6 +383,7 @@ function showPage(name){
  if(name==="bookings")loadCalendar();
  if(name==="winners")loadParticipants();
  if(name==="services")loadServices();
+ if(name==="clients")document.getElementById("clientSearchInput")?.focus();
 }
 function fmt(v){return v===null||v===undefined||v===""?"—":v}
 function rub(v){const n=Number(v);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
@@ -705,6 +739,37 @@ async function redeemAppointmentCoins(){
  }
 }
 
+
+// АРХИВ КЛИЕНТОВ
+function formatClientDate(value){
+ if(!value)return "—";
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return String(value);
+ return d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function clientDisplayName(c){return c.client_name || (c.username ? "@"+String(c.username).replace(/^@/,"") : "Клиент")}
+async function searchClients(){
+ const input=document.getElementById("clientSearchInput"),target=document.getElementById("clientSearchResults"),query=input.value.trim();
+ if(!query){target.innerHTML='<div class="empty">Введи имя, username или Telegram ID.</div>';return}
+ target.innerHTML='<div class="empty">Ищем клиентов…</div>';
+ try{
+  const d=await api("/api/admin/clients/search","POST",{query}),clients=arr(d,"clients","items","data");
+  if(!clients.length){target.innerHTML='<div class="empty">Клиенты не найдены.</div>';return}
+  target.innerHTML=clients.map(c=>`<button class="client-result" onclick="loadClientHistory(${Number(c.telegram_id)})"><strong>${escapeHtml(clientDisplayName(c))} ${c.username?'· @'+escapeHtml(String(c.username).replace(/^@/,'')):''}</strong><div class="meta">Посещений: ${Number(c.visits_count??c.appointments_count??0)} · Последний визит: ${escapeHtml(formatClientDate(c.last_visit))}<br>Потрачено: ${rub(c.total_paid)} · Telegram ID: ${escapeHtml(c.telegram_id)}</div></button>`).join("");
+ }catch(e){target.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+}
+async function loadClientHistory(telegramId){
+ const target=document.getElementById("clientDetails");target.innerHTML='<div class="empty">Загружаем историю клиента…</div>';
+ try{
+  const d=await api("/api/admin/clients/history","POST",{telegram_id:telegramId}),appointments=arr(d,"appointments"),bonuses=arr(d,"bonus_history");
+  const attended=appointments.filter(a=>a.status==="attended"),visitCount=Number(d.visits_count??attended.length);
+  const totalPaid=Number(d.total_paid??attended.reduce((sum,a)=>sum+Math.max(0,Number(a.actual_amount||0)-Number(a.discount_amount||0)),0));
+  const lastVisit=d.last_visit||attended[0]?.starts_at,statusNames={attended:"Пришёл",confirmed:"Подтверждена",pending:"Ожидает",no_show:"Неявка",cancelled:"Отменена"};
+  const visitHtml=appointments.length?appointments.map(a=>`<div class="client-detail-row"><strong>${escapeHtml(formatClientDate(a.starts_at))} · ${escapeHtml(statusNames[a.status]||a.status||"—")}</strong><br>Услуги: ${escapeHtml(a.services||"—")}<br>Оплата: ${rub(Math.max(0,Number(a.actual_amount||0)-Number(a.discount_amount||0)))}${Number(a.discount_amount||0)>0?' · скидка '+rub(a.discount_amount):''}${a.notes?'<br>Заметка: '+escapeHtml(a.notes):''}</div>`).join(""):'<div class="empty">История записей пуста.</div>';
+  const bonusHtml=bonuses.length?bonuses.map(b=>`<div class="client-detail-row"><strong>${escapeHtml(formatClientDate(b.created_at))} · ${b.transaction_type==="earn"?"Начисление":b.transaction_type==="redeem"?"Списание":escapeHtml(b.transaction_type||"Операция")}</strong><br>${Number(b.amount)>0?"+":""}${escapeHtml(b.amount)} коинов · ${escapeHtml(b.description||"—")}</div>`).join(""):'<div class="empty">Операций с коинами пока нет.</div>';
+  target.innerHTML=`<div class="smalltext">Telegram ID: ${escapeHtml(telegramId)} · Согласие на рассылку: ${d.marketing_consent?"Да":"Нет"}</div><div class="client-summary" style="margin:12px 0"><div class="stat"><b>${visitCount}</b><span>Посещений</span></div><div class="stat"><b>${rub(totalPaid)}</b><span>Потрачено</span></div><div class="stat"><b>${Number(d.bonus_balance||0)}</b><span>Коинов</span></div></div><div class="notice">Последний визит: ${escapeHtml(formatClientDate(lastVisit))}</div><h3 style="margin-top:16px">История посещений</h3>${visitHtml}<h3 style="margin-top:18px">История коинов</h3>${bonusHtml}`;
+ }catch(e){target.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+}
 
 // РЕДАКТОР УСЛУГ И ЦЕН
 let services=[];
