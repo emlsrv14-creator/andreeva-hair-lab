@@ -1423,7 +1423,9 @@ def search_clients(query, limit=50):
     if not query:
         return []
 
-    pattern = "%" + query.replace("%", r"\\%").replace("_", r"\\_") + "%"
+    # Telegram username обычно хранится без @, поэтому нормализуем ввод.
+    query = query.lstrip("@").strip()
+    pattern = "%" + query.replace("%", r"\%").replace("_", r"\_") + "%"
     try:
         telegram_id = int(query)
     except ValueError:
@@ -1432,30 +1434,56 @@ def search_clients(query, limit=50):
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
+                WITH client_rows AS (
+                    SELECT
+                        telegram_id,
+                        name AS client_name,
+                        username
+                    FROM participants
+                    WHERE telegram_id IS NOT NULL
+
+                    UNION ALL
+
+                    SELECT
+                        telegram_id,
+                        client_name,
+                        username
+                    FROM appointments
+                    WHERE telegram_id IS NOT NULL
+                ),
+                clients AS (
+                    SELECT
+                        telegram_id,
+                        MAX(client_name) AS client_name,
+                        MAX(username) AS username
+                    FROM client_rows
+                    GROUP BY telegram_id
+                )
                 SELECT
-                    a.telegram_id,
-                    MAX(a.client_name) AS client_name,
-                    MAX(a.username) AS username,
+                    c.telegram_id,
+                    c.client_name,
+                    c.username,
                     COUNT(*) FILTER (WHERE a.status = 'attended') AS visits_count,
                     MAX(s.starts_at) FILTER (WHERE a.status = 'attended') AS last_visit,
                     COALESCE(SUM(
                         CASE WHEN a.status = 'attended'
-                        THEN GREATEST(a.actual_amount - a.discount_amount, 0)
+                        THEN GREATEST(COALESCE(a.actual_amount, 0) - COALESCE(a.discount_amount, 0), 0)
                         ELSE 0 END
                     ), 0) AS total_paid
-                FROM appointments a
-                JOIN booking_slots s ON s.id = a.slot_id
-                WHERE a.client_name ILIKE %s
-                   OR a.username ILIKE %s
-                   OR (%s IS NOT NULL AND a.telegram_id = %s)
-                GROUP BY a.telegram_id
-                ORDER BY MAX(s.starts_at) FILTER (WHERE a.status = 'attended') DESC NULLS LAST,
-                         MAX(s.starts_at) DESC
+                FROM clients c
+                LEFT JOIN appointments a ON a.telegram_id = c.telegram_id
+                LEFT JOIN booking_slots s ON s.id = a.slot_id
+                WHERE COALESCE(c.client_name, '') ILIKE %s
+                   OR COALESCE(c.username, '') ILIKE %s
+                   OR (%s IS NOT NULL AND c.telegram_id = %s)
+                GROUP BY c.telegram_id, c.client_name, c.username
+                ORDER BY
+                    MAX(s.starts_at) FILTER (WHERE a.status = 'attended') DESC NULLS LAST,
+                    c.client_name ASC NULLS LAST
                 LIMIT %s
             """, (pattern, pattern, telegram_id, telegram_id,
                   max(1, min(int(limit), 100))))
             return [dict(row) for row in cur.fetchall()]
-
 
 def get_client_history(telegram_id, limit=100):
     with get_connection() as conn:
