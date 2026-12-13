@@ -283,13 +283,15 @@ async def decline_consent(callback: CallbackQuery):
 # TELEGRAM AUTHENTICATION
 # ---------------------------------------------------------
 
+
 def verify_telegram_data(init_data):
-        print(
+    print(
         "AUTH INPUT CHECK:",
         "BOT_TOKEN_SET" if BOT_TOKEN else "BOT_TOKEN_MISSING",
         "INIT_DATA_LENGTH:",
         len(init_data or "")
     )
+
     if not BOT_TOKEN or not init_data:
         raise HTTPException(
             status_code=401,
@@ -299,6 +301,7 @@ def verify_telegram_data(init_data):
     try:
         values = dict(parse_qsl(init_data, keep_blank_values=True))
         received_hash = values.pop("hash", None)
+
         if not received_hash:
             raise ValueError("Missing hash")
 
@@ -306,11 +309,13 @@ def verify_telegram_data(init_data):
             f"{key}={value}"
             for key, value in sorted(values.items())
         )
+
         secret_key = hmac.new(
             b"WebAppData",
             BOT_TOKEN.encode(),
             hashlib.sha256,
         ).digest()
+
         calculated_hash = hmac.new(
             secret_key,
             data_check_string.encode(),
@@ -321,19 +326,27 @@ def verify_telegram_data(init_data):
             raise ValueError("Invalid hash")
 
         auth_date = int(values["auth_date"])
-    
+
+        if auth_date > time.time() + 60 or time.time() - auth_date > 86400:
+            raise ValueError("Expired or invalid auth data")
+
+        return json.loads(values["user"])
+
     except HTTPException:
         raise
+
     except Exception as error:
         print(
             "TELEGRAM AUTH ERROR:",
             type(error).__name__,
             str(error)
         )
+
         raise HTTPException(
             status_code=401,
             detail="Invalid Telegram authentication",
         )
+
 
 
 
