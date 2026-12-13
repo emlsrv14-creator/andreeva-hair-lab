@@ -1102,7 +1102,7 @@ h1{
  z-index:2;
 }
 .christmas-item{
- will-change:transform;
+ will-change:auto;
  animation:emojiDrift var(--drift-duration,34s) ease-in-out infinite alternate;
  animation-delay:var(--drift-delay,0s);
 }
@@ -1136,7 +1136,10 @@ h1{
 
 /* Праздничные эмодзи медленнее и находятся позади интерфейса и колеса */
 .christmas-overlay{z-index:0}
-.christmas-item{animation-duration:calc(var(--drift-duration,34s) * 1.65)}
+.christmas-item{
+ animation-duration:calc(var(--drift-duration,34s) * 3.5) !important;
+ animation-timing-function:linear !important;
+}
 
 /* Гирлянда мягко переливается нежными оттенками палитры */
 .bulb{
