@@ -578,24 +578,26 @@ if not migration_done:
     """, (migration_key,))
 
 
-        # Добавляем настройки приложения, если их ещё нет.
-        for key, value in DEFAULT_APP_SETTINGS.items():
-            conn.execute("""
-                INSERT INTO app_settings (
-                    setting_key, setting_value
-                )
-                VALUES (%s, %s::jsonb)
-                ON CONFLICT (setting_key) DO NOTHING
-            """, (key, json.dumps(value)))
-
-        # Связываем старые выигрыши с номерами секторов.
+        
+    # Добавляем настройки приложения, если их ещё нет.
+    for key, value in DEFAULT_APP_SETTINGS.items():
         conn.execute("""
-            UPDATE participants p
-            SET prize_sector_id = w.sector_index
-            FROM wheel_prizes w
-            WHERE p.prize = w.name
-              AND p.prize_sector_id IS NULL
-        """)
+            INSERT INTO app_settings (
+                setting_key, setting_value
+            )
+            VALUES (%s, %s::jsonb)
+            ON CONFLICT (setting_key) DO NOTHING
+        """, (key, json.dumps(value)))
+
+    # Связываем старые выигрыши с номерами секторов.
+    conn.execute("""
+        UPDATE participants p
+        SET prize_sector_id = w.sector_index
+        FROM wheel_prizes w
+        WHERE p.prize = w.name
+          AND p.prize_sector_id IS NULL
+    """)
+
 
 
 def get_public_wheel_config():
