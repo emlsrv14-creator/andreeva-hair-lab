@@ -567,8 +567,7 @@ def init_wheel_db():
         """)
 
 
-def get_app_settings():
-    def get_public_wheel_config():
+def get_public_wheel_config():
     settings = dict(DEFAULT_APP_SETTINGS)
 
     with psycopg.connect(DATABASE_URL) as conn:
