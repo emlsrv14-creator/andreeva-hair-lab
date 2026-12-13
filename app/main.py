@@ -20,6 +20,7 @@ from aiogram.types import (
     InlineKeyboardButton, WebAppInfo,
 )
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
