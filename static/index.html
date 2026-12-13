@@ -2252,6 +2252,50 @@ body{
  flex:0 0 17px;
  margin:0;
 }
+
+
+/* ===== V35: независимое хаотичное движение каждого украшения ===== */
+.christmas-overlay{
+  z-index:0 !important;
+  overflow:hidden;
+}
+.christmas-item{
+  animation-name:christmasWander !important;
+  animation-duration:var(--drift-duration,48s) !important;
+  animation-delay:var(--drift-delay,-7s) !important;
+  animation-timing-function:ease-in-out !important;
+  animation-iteration-count:infinite !important;
+  animation-direction:alternate !important;
+  transform-origin:center;
+  will-change:transform;
+}
+/* Для первых 36 украшений задаём разные направления и фазы. */
+.christmas-item:nth-child(19){--drift-x:18vw;--drift-y:13vh;--drift-duration:53s;--drift-delay:-17s}
+.christmas-item:nth-child(20){--drift-x:-16vw;--drift-y:19vh;--drift-duration:61s;--drift-delay:-29s}
+.christmas-item:nth-child(21){--drift-x:12vw;--drift-y:-17vh;--drift-duration:47s;--drift-delay:-11s}
+.christmas-item:nth-child(22){--drift-x:-21vw;--drift-y:-12vh;--drift-duration:66s;--drift-delay:-38s}
+.christmas-item:nth-child(23){--drift-x:24vw;--drift-y:8vh;--drift-duration:57s;--drift-delay:-22s}
+.christmas-item:nth-child(24){--drift-x:-12vw;--drift-y:22vh;--drift-duration:71s;--drift-delay:-44s}
+.christmas-item:nth-child(25){--drift-x:20vw;--drift-y:-19vh;--drift-duration:49s;--drift-delay:-31s}
+.christmas-item:nth-child(26){--drift-x:-24vw;--drift-y:15vh;--drift-duration:63s;--drift-delay:-13s}
+.christmas-item:nth-child(27){--drift-x:15vw;--drift-y:24vh;--drift-duration:55s;--drift-delay:-41s}
+.christmas-item:nth-child(28){--drift-x:-18vw;--drift-y:-21vh;--drift-duration:68s;--drift-delay:-19s}
+.christmas-item:nth-child(29){--drift-x:23vw;--drift-y:-9vh;--drift-duration:51s;--drift-delay:-35s}
+.christmas-item:nth-child(30){--drift-x:-13vw;--drift-y:17vh;--drift-duration:73s;--drift-delay:-25s}
+.christmas-item:nth-child(31){--drift-x:17vw;--drift-y:-23vh;--drift-duration:59s;--drift-delay:-48s}
+.christmas-item:nth-child(32){--drift-x:-22vw;--drift-y:11vh;--drift-duration:64s;--drift-delay:-8s}
+.christmas-item:nth-child(33){--drift-x:11vw;--drift-y:20vh;--drift-duration:46s;--drift-delay:-33s}
+.christmas-item:nth-child(34){--drift-x:-19vw;--drift-y:-16vh;--drift-duration:70s;--drift-delay:-15s}
+.christmas-item:nth-child(35){--drift-x:21vw;--drift-y:16vh;--drift-duration:56s;--drift-delay:-52s}
+.christmas-item:nth-child(36){--drift-x:-15vw;--drift-y:-20vh;--drift-duration:62s;--drift-delay:-27s}
+@keyframes christmasWander{
+  0%{transform:translate3d(0,0,0) rotate(-12deg) scale(.96)}
+  22%{transform:translate3d(calc(var(--drift-x,18vw)*.55),calc(var(--drift-y,16vh)*-.35),0) rotate(9deg) scale(1.04)}
+  48%{transform:translate3d(calc(var(--drift-x,18vw)*-.28),calc(var(--drift-y,16vh)*.72),0) rotate(-8deg) scale(.98)}
+  73%{transform:translate3d(calc(var(--drift-x,18vw)*.82),calc(var(--drift-y,16vh)*.38),0) rotate(13deg) scale(1.03)}
+  100%{transform:translate3d(var(--drift-x,18vw),var(--drift-y,16vh),0) rotate(-10deg) scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
 </style>
 </head>
 <body>
