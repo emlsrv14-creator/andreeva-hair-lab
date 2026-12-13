@@ -66,19 +66,20 @@ CHANNEL_ID = os.getenv("CHANNEL_ID", "@andreevahairlab")
 WEBAPP_URL = "https://graceful-sparkle-production-573e5804.up.railway.app/"
 TIMEZONE = ZoneInfo("Europe/Moscow")
 
+
 DEFAULT_WHEEL_PRIZES = [
-    {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 2, "name": "Купон на 1 000 ₽", "code": "ЛЕПЕСТОК1000", "weight": 14, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 3, "name": "Холодный уход", "code": "ШЁЛК", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 4, "name": "Скидка 10%", "code": "КОМЕТА10", "weight": 18, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 5, "name": "Скидка 15%", "code": "ЖЕМЧУГ15", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 6, "name": "Скидка 20%", "code": "МАГИЯ20", "weight": 14, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 7, "name": "Новый подарок 7", "code": "ПОДАРОК7", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
-    {"sector_index": 8, "name": "Новый подарок 8", "code": "ПОДАРОК8", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
-    {"sector_index": 9, "name": "Новый подарок 9", "code": "ПОДАРОК9", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
-    {"sector_index": 10, "name": "Новый подарок 10", "code": "ПОДАРОК10", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
-    {"sector_index": 11, "name": "Новый подарок 11", "code": "ПОДАРОК11", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
-    {"sector_index": 12, "name": "Новый подарок 12", "code": "ПОДАРОК12", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
+    {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 12, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 2, "name": "Купон на 1 000 ₽", "code": "ЛЕПЕСТОК1000", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 3, "name": "Холодный уход", "code": "ШЁЛК", "weight": 12, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 4, "name": "Скидка 10%", "code": "КОМЕТА10", "weight": 12, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 5, "name": "Скидка 15%", "code": "ЖЕМЧУГ15", "weight": 7, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 6, "name": "Скидка 20%", "code": "МАГИЯ20", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 7, "name": "Бесплатная услуга", "code": "FREE_SERVICE", "weight": 1, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 8, "name": "Шампунь Tefia", "code": "TEFIA_SHAMPOO", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 9, "name": "Маска Tefia", "code": "TEFIA_MASK", "weight": 6, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 10, "name": "Расчёска Zinger", "code": "ZINGER_COMB", "weight": 10, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 11, "name": "Набор резинок", "code": "HAIR_TIES", "weight": 13, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 12, "name": "Скидка 5%", "code": "DISCOUNT5", "weight": 9, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
 ]
 
 DEFAULT_APP_SETTINGS = {
@@ -536,16 +537,46 @@ def init_wheel_db():
                 prize["color"],
             ))
 
-        # Принудительно устанавливаем правильные названия первых шести призов.
-        for prize in DEFAULT_WHEEL_PRIZES[:6]:
-            conn.execute("""
-                UPDATE wheel_prizes
-                SET name = %s
-                WHERE sector_index = %s
-            """, (
-                prize["name"],
-                prize["sector_index"],
-            ))
+        
+# Однократное обновление колеса до 12 секторов.
+migration_key = "wheel_12_prizes_v1"
+
+migration_done = conn.execute("""
+    SELECT 1
+    FROM app_settings
+    WHERE setting_key = %s
+""", (migration_key,)).fetchone()
+
+if not migration_done:
+    for prize in DEFAULT_WHEEL_PRIZES:
+        conn.execute("""
+            UPDATE wheel_prizes
+            SET name = %s,
+                code = %s,
+                weight = %s,
+                max_wins = %s,
+                is_active = %s,
+                color = %s,
+                updated_at = NOW()
+            WHERE sector_index = %s
+        """, (
+            prize["name"],
+            prize["code"],
+            prize["weight"],
+            prize["max_wins"],
+            prize["is_active"],
+            prize["color"],
+            prize["sector_index"],
+        ))
+
+    conn.execute("""
+        INSERT INTO app_settings (
+            setting_key, setting_value
+        )
+        VALUES (%s, 'true'::jsonb)
+        ON CONFLICT (setting_key) DO NOTHING
+    """, (migration_key,))
+
 
         # Добавляем настройки приложения, если их ещё нет.
         for key, value in DEFAULT_APP_SETTINGS.items():
