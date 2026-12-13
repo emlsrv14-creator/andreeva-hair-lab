@@ -1125,11 +1125,19 @@ h1{
 .christmas-item:nth-child(17){--drift-x:-25vw;--drift-y:-28vh;--drift-duration:31s;--drift-delay:-5s}
 .christmas-item:nth-child(18){--drift-x:23vw;--drift-y:27vh;--drift-duration:34s;--drift-delay:-12s}
 @keyframes emojiDrift{
- 0%{transform:translate3d(0,0,0) rotate(-12deg) scale(.92)}
- 25%{transform:translate3d(var(--drift-x,20vw),calc(var(--drift-y,24vh)*-.35),0) rotate(9deg) scale(1.08)}
- 50%{transform:translate3d(calc(var(--drift-x,20vw)*-.45),var(--drift-y,24vh),0) rotate(-7deg) scale(.98)}
- 75%{transform:translate3d(calc(var(--drift-x,20vw)*.65),calc(var(--drift-y,24vh)*-.7),0) rotate(13deg) scale(1.05)}
- 100%{transform:translate3d(calc(var(--drift-x,20vw)*-.7),calc(var(--drift-y,24vh)*.65),0) rotate(-10deg) scale(.94)}
+  0%{
+    transform:translate3d(0,0,0) rotate(-4deg);
+  }
+  50%{
+    transform:translate3d(
+      calc(var(--drift-x,20vw) * .12),
+      calc(var(--drift-y,24vh) * .12),
+      0
+    ) rotate(4deg);
+  }
+  100%{
+    transform:translate3d(0,0,0) rotate(-4deg);
+  }
 }
 @media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
 
