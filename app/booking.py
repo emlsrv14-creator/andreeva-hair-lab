@@ -1,4 +1,3 @@
-
 import os
 import json
 import re
@@ -16,7 +15,7 @@ WORK_START = 8
 WORK_END = 20
 PENDING_MINUTES = 30
 
-BONUS_PER_500_RUB = 50
+BONUS_PER_500_RUB = 25
 BONUS_RUB_VALUE = 1
 BONUS_EXPIRY_MONTHS = 6
 
@@ -530,8 +529,8 @@ def calculate_service_price(service_code, hair_length=None, hair_thickness=None)
 
 def calculate_earned_bonuses(actual_amount):
     """
-    50 коинов за каждые полные 500 рублей фактической оплаты.
-    Скидка отдельно не вычитается.
+    25 коинов за каждые полные 500 рублей фактической оплаты
+    после вычета скидки.
     """
     try:
         actual_amount = max(0, int(actual_amount))
@@ -1319,10 +1318,11 @@ def update_appointment_payment(
                 appointment["bonuses_awarded"] or 0
             )
 
+            paid_amount = max(0, actual_amount - discount_amount)
             earned = 0
 
             if previous_awarded == 0:
-                earned = calculate_earned_bonuses(actual_amount)
+                earned = calculate_earned_bonuses(paid_amount)
 
                 if earned > 0:
                     cur.execute("""
@@ -1341,7 +1341,7 @@ def update_appointment_payment(
                     """, (
                         telegram_id,
                         earned,
-                        f"Начисление за посещение: {actual_amount} ₽",
+                        f"Начисление за посещение: {paid_amount} ₽ после скидки",
                         appointment_id,
                         BONUS_EXPIRY_MONTHS
                     ))
@@ -1365,41 +1365,11 @@ def update_appointment_payment(
                 "appointment_id": appointment_id,
                 "actual_amount": actual_amount,
                 "discount_amount": discount_amount,
-                "paid_amount": actual_amount,
+                "paid_amount": paid_amount,
                 "bonuses_earned": earned,
                 "bonus_balance": balance
             }
 
-            # Начисляем бонусы только один раз.
-            # При повторном сохранении оплаты повторного начисления не будет.
-            if int(appointment["bonuses_awarded"] or 0) == 0:
-                paid_amount = max(0, actual_amount - discount_amount)
-                earned = calculate_earned_bonuses(paid_amount)
-                if earned:
-                    expires_at = _add_months(datetime.now(TIMEZONE), BONUS_EXPIRY_MONTHS)
-                    cur.execute("""
-                        INSERT INTO bonus_transactions
-                            (telegram_id, amount, transaction_type,
-                             description, appointment_id, expires_at)
-                        VALUES (%s, %s, 'earn', %s, %s, %s)
-                    """, (
-                        appointment["telegram_id"], earned,
-                        f"Начисление за посещение №{appointment_id}",
-                        appointment_id, expires_at
-                    ))
-                cur.execute("""
-                    UPDATE appointments
-                    SET bonuses_awarded = %s
-                    WHERE id = %s
-                """, (earned if earned else -1, appointment_id))
-
-            return {
-                "success": True,
-                "actual_amount": actual_amount,
-                "discount_amount": discount_amount,
-                "paid_amount": max(0, actual_amount - discount_amount),
-                "earned_bonuses": max(0, int(appointment["bonuses_awarded"] or 0))
-            }
 
 
 def get_appointment(appointment_id):
