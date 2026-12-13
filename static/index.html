@@ -3152,6 +3152,18 @@ body.profile-open .christmas-item:nth-child(even){
  <img src="/static/price_list_andreeva.png" alt="Прайс-лист ANDREEVA HAIR LAB">
 </div>
 <div id="celebration"></div>
+<div id="participantConsentOverlay" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(5,2,14,.92);align-items:center;justify-content:center;padding:18px;">
+ <div style="width:min(100%,360px);padding:24px 20px;border:1px solid rgba(190,140,255,.7);border-radius:20px;background:linear-gradient(145deg,#302044,#10091d);box-shadow:0 0 28px rgba(145,90,255,.35);color:#fff;text-align:center;">
+  <div style="font-size:11px;letter-spacing:3px;color:#c9a6ff;">ANDREEVA HAIR LAB</div>
+  <h2 style="margin:12px 0;color:#f0dcff;font-size:21px;">Согласие на участие</h2>
+  <p style="font-size:13px;line-height:1.55;color:#e5d8f3;">Для участия в розыгрыше мы используем твой Telegram ID, имя и username, чтобы учесть участие и закрепить возможный выигрыш.</p>
+  <p style="font-size:12px;line-height:1.5;color:#cbb9df;">Нажимая «Согласна, участвовать», ты подтверждаешь согласие на такую обработку данных для участия в колесе подарков.</p>
+  <button id="participantConsentAccept" type="button" onclick="acceptParticipantConsent()" style="width:100%;margin-top:10px;padding:12px;border:1px solid #d5b5ff;border-radius:12px;background:linear-gradient(105deg,#7654c8,#a65bd1);color:white;font-weight:700;">Согласна, участвовать 💛</button>
+  <button type="button" onclick="declineParticipantConsent()" style="width:100%;margin-top:8px;padding:10px;border:1px solid rgba(210,190,230,.3);border-radius:12px;background:transparent;color:#d9c9e8;">Не согласна</button>
+  <div id="participantConsentStatus" style="min-height:16px;margin-top:8px;font-size:11px;color:#f2d8ff;"></div>
+ </div>
+</div>
+
 <div class="overlay" id="overlay">
  <div class="new-year-greeting">С Наступающим Новым Годом! 🎄</div>
  <div class="modal">
@@ -3409,6 +3421,56 @@ function findPrizeSector(data){
   s.name===data.prize||s.code===data.prize_code||s.code===data.code
  )||null;
 }
+async function registerMiniAppParticipant(){
+ if(!tg||!tg.initData)return;
+ try{
+  const response=await fetch("/api/participant/register",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Не удалось зарегистрировать участника");
+  if(!data.consent){
+   document.getElementById("participantConsentOverlay").style.display="flex";
+  }
+ }catch(error){
+  console.error("Participant registration:",error);
+  setStatus("Не удалось подготовить участие. Закрой и снова открой приложение через бота.");
+ }
+}
+
+async function acceptParticipantConsent(){
+ const button=document.getElementById("participantConsentAccept");
+ const status=document.getElementById("participantConsentStatus");
+ if(!tg||!tg.initData){
+  status.textContent="Открой приложение через Telegram-бота.";
+  return;
+ }
+ button.disabled=true;
+ status.textContent="Сохраняем согласие…";
+ try{
+  const response=await fetch("/api/participant/consent",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData})
+  });
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.detail||"Не удалось сохранить согласие");
+  document.getElementById("participantConsentOverlay").style.display="none";
+  setStatus("Согласие сохранено. Теперь можно испытать удачу 💜");
+ }catch(error){
+  status.textContent=error.message||"Не удалось сохранить согласие. Попробуй ещё раз.";
+ }finally{
+  button.disabled=false;
+ }
+}
+
+function declineParticipantConsent(){
+ document.getElementById("participantConsentOverlay").style.display="none";
+ setStatus("Без согласия участие в розыгрыше невозможно. Запись на процедуры доступна.");
+}
+
 async function spin(){
  if(spinning)return;
  if(!tg||!tg.initData){
@@ -3936,6 +3998,7 @@ async function sendBooking(){
 document.addEventListener("DOMContentLoaded",()=>{
  loadWheelConfig();
  showPrizes();
+ registerMiniAppParticipant();
 });
 
 </script>
@@ -3954,9 +4017,4 @@ document.addEventListener("DOMContentLoaded",()=>{
   <span>Информация</span>
  </button>
  <button id="navCabinet" type="button" onclick="openClientCabinet()">
-  <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.2 3.2-6.5 7.5-6.5s7 2.3 7.5 6.5"/><path d="m18 4 1.2 1.2L21.5 3"/></svg></span>
-  <span>Мой профиль</span>
- </button>
-</nav>
-</body>
-</html>
+  <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke=
