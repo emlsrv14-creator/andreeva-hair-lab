@@ -2504,7 +2504,37 @@ function applySettings(settings){
   document.documentElement.style.setProperty("--wheel-text-color",textColor);
  }
 }
+function applyWheelConfigData(data){
+ const settings=data.settings||data;
+ applySettings(settings);
+ wheelEnabled=settings.wheel_enabled!==false;
+ wheelSectors=Array.isArray(data.sectors)?data.sectors:
+  Array.isArray(data.prizes)?data.prizes:[];
+ if(wheelSectors.length)renderWheel(wheelSectors);
+ document.getElementById("wheelWrap").style.display=wheelEnabled?"block":"none";
+ document.getElementById("wheelDecor").style.display=wheelEnabled?"flex":"none";
+ document.getElementById("spinButton").style.display=wheelEnabled?"block":"none";
+ document.getElementById("wheelNote").style.display=wheelEnabled?"block":"none";
+ if(!wheelEnabled){
+  document.querySelector("h1").textContent="ANDREEVA HAIR LAB";
+  document.querySelector(".subtitle").innerHTML="Буду рада видеть тебя в студии! ✨";
+ }else if(!wheelSectors.length){
+  setStatus("Не удалось загрузить сектора колеса. Попробуй обновить приложение.");
+  document.getElementById("spinButton").disabled=true;
+ }
+}
 async function loadWheelConfig(){
+ /* Если сервер встроил настройки в HTML, рисуем колесо сразу — без сетевого ожидания. */
+ const initialConfig=window.__INITIAL_WHEEL_CONFIG__;
+ if(initialConfig&&Array.isArray(initialConfig.sectors)){
+  try{
+   applyWheelConfigData(initialConfig);
+   return;
+  }catch(error){
+   console.error("Initial wheel config:",error);
+  }
+ }
+ /* Резервный запрос для случаев, когда HTML открыт без серверной вставки. */
  try{
   const controller=new AbortController();
   const timeoutId=setTimeout(()=>controller.abort(),8000);
@@ -2513,23 +2543,7 @@ async function loadWheelConfig(){
   finally{clearTimeout(timeoutId);}
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось загрузить колесо");
-  const settings=data.settings||data;
-  applySettings(settings);
-  wheelEnabled=settings.wheel_enabled!==false;
-  wheelSectors=Array.isArray(data.sectors)?data.sectors:
-    Array.isArray(data.prizes)?data.prizes:[];
-  if(wheelSectors.length)renderWheel(wheelSectors);
-  document.getElementById("wheelWrap").style.display=wheelEnabled?"block":"none";
-  document.getElementById("wheelDecor").style.display=wheelEnabled?"flex":"none";
-  document.getElementById("spinButton").style.display=wheelEnabled?"block":"none";
-  document.getElementById("wheelNote").style.display=wheelEnabled?"block":"none";
-  if(!wheelEnabled){
-   document.querySelector("h1").textContent="ANDREEVA HAIR LAB";
-   document.querySelector(".subtitle").innerHTML="Буду рада видеть тебя в студии! ✨";
-  }else if(!wheelSectors.length){
-   setStatus("Не удалось загрузить сектора колеса. Попробуй обновить приложение.");
-   document.getElementById("spinButton").disabled=true;
-  }
+  applyWheelConfigData(data);
  }catch(error){
   console.error("Wheel config:",error);
   setStatus(error.name==="AbortError"?"Сервер долго отвечает. Не удалось загрузить колесо.":"Не удалось загрузить настройки. Попробуй обновить приложение.");
