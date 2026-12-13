@@ -2037,7 +2037,7 @@ body{
 }
 /* Полное вращение 15 секунд с плавным ускорением и длинным мягким торможением. */
 #homeScreen #wheel{
-  transition:transform 30s cubic-bezier(.10,.72,.12,1)!important;
+  transition:transform 26s cubic-bezier(.10,.72,.12,1)!important;
   will-change:transform;
 }
 @media(prefers-reduced-motion:reduce){#homeScreen #wheel{transition:transform 15s cubic-bezier(.10,.72,.12,1)!important}}
@@ -2093,7 +2093,7 @@ body{
 
 /* ===== V14: УВЕЛИЧЕННОЕ ВРЕМЯ СООБЩЕНИЙ И НОВОГОДНЯЯ ШАПКА ===== */
 #homeScreen #wheel{
-  transition:transform 30s cubic-bezier(.10,.72,.12,1)!important;
+  transition:transform 26s cubic-bezier(.10,.72,.12,1)!important;
 }
 @media(prefers-reduced-motion:reduce){
   #homeScreen #wheel{transition:transform 30s cubic-bezier(.10,.72,.12,1)!important}
@@ -2504,7 +2504,8 @@ async function spin(){
  const button=document.getElementById("spinButton");
  button.disabled=true;
  button.textContent="Готовим твой подарок…";
- setStatus("✨ Сейчас узнаем, какой подарок тебя ждёт…");
+ setStatus("✨ Прислушиваемся к шёпоту удачи…");
+ await wait(2500);
  try{
   const response=await fetch("/api/spin",{
    method:"POST",
@@ -2516,7 +2517,7 @@ async function spin(){
   const sector=findPrizeSector(data);
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
   currentCode=data.code||"";
-  setStatus("💜 Твой подарок уже выбран…");
+  setStatus("💜 Совсем скоро узнаем, что приготовила для тебя удача…");
   await wait(3800);
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
@@ -2527,9 +2528,9 @@ async function spin(){
   button.textContent="Колесо вращается…";
   setStatus("✨ Удача уже рядом…");
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
-  await wait(15200);
+  await wait(13000);
   setStatus("❄️ Колесо замедляется…");
-  await wait(15400);
+  await wait(13000);
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
