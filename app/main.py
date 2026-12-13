@@ -684,7 +684,7 @@ app = FastAPI(
     title="ANDREEVA HAIR LAB",
     lifespan=lifespan,
 )
-
+app.mount("/static", StaticFiles(directory=os.path.join(ROOT, "static")), name="static")
 
 # ---------------------------------------------------------
 # BOOKING API: КЛИЕНТ
