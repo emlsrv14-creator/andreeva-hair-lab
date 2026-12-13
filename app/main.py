@@ -284,6 +284,12 @@ async def decline_consent(callback: CallbackQuery):
 # ---------------------------------------------------------
 
 def verify_telegram_data(init_data):
+        print(
+        "AUTH INPUT CHECK:",
+        "BOT_TOKEN_SET" if BOT_TOKEN else "BOT_TOKEN_MISSING",
+        "INIT_DATA_LENGTH:",
+        len(init_data or "")
+    )
     if not BOT_TOKEN or not init_data:
         raise HTTPException(
             status_code=401,
