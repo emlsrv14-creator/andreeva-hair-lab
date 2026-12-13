@@ -2505,20 +2505,18 @@ async function spin(){
  button.disabled=true;
  button.textContent="Готовим твой подарок…";
  setStatus("✨ Прислушиваемся к шёпоту удачи…");
- await wait(2500);
  try{
-  const response=await fetch("/api/spin",{
+  const request=fetch("/api/spin",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
+  const [response]=await Promise.all([request,wait(2500)]);
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось получить результат");
   const sector=findPrizeSector(data);
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
   currentCode=data.code||"";
-  setStatus("💜 Совсем скоро узнаем, что приготовила для тебя удача…");
-  await wait(3800);
   const index=wheelSectors.indexOf(sector);
   const step=360/wheelSectors.length;
   const target=(360-(index+0.5)*step+360)%360;
