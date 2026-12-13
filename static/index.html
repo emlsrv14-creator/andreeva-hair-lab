@@ -2714,22 +2714,57 @@ function renderWheel(sectors){
    labelAngle+=180;
   }
   label.setAttribute("transform",`rotate(${labelAngle},${tx},${ty})`);
-  /* Не переносим название: подбираем размер под одну строку */
-  const fontSize=count>9?11:18;
+  /* Для 12 секторов длинные названия делим на две читаемые строки. */
+  const fontSize=count>9?10:18;
+  const maxTextWidth=count>9?82:126;
+  const prizeName=safeText(sector.name||"Подарок").trim().replace(/\s+/g," ");
   label.setAttribute("font-size",fontSize);
-  label.textContent=safeText(sector.name||"Подарок").trim().replace(/\s+/g," ");
+  label.textContent=prizeName;
   group.appendChild(label);
-  const maxTextWidth=count>9?78:126;
   const measuredWidth=label.getComputedTextLength();
-  if(measuredWidth>maxTextWidth){
-   const adjustedSize=Math.max(8,fontSize*maxTextWidth/measuredWidth);
-   label.setAttribute("font-size",adjustedSize.toFixed(1));
-   /* Для очень длинных названий сжимаем строку, но не переносим её */
-   const finalWidth=label.getComputedTextLength();
-   if(finalWidth>maxTextWidth){
-    label.setAttribute("textLength",maxTextWidth);
-    label.setAttribute("lengthAdjust","spacingAndGlyphs");
+  if(count>9 && measuredWidth>maxTextWidth){
+   const words=prizeName.split(" ");
+   let bestSplit=-1;
+   let bestScore=Infinity;
+   let bestWidths=[0,0];
+   for(let split=1;split<words.length;split++){
+    const firstLine=words.slice(0,split).join(" ");
+    const secondLine=words.slice(split).join(" ");
+    label.textContent=firstLine;
+    const firstWidth=label.getComputedTextLength();
+    label.textContent=secondLine;
+    const secondWidth=label.getComputedTextLength();
+    const score=Math.max(firstWidth,secondWidth)+Math.abs(firstWidth-secondWidth)*0.08;
+    if(score<bestScore){
+     bestScore=score;
+     bestSplit=split;
+     bestWidths=[firstWidth,secondWidth];
+    }
    }
+   if(bestSplit>0){
+    label.textContent="";
+    const first=document.createElementNS(ns,"tspan");
+    first.setAttribute("x",tx);
+    first.setAttribute("dy","-5");
+    first.textContent=words.slice(0,bestSplit).join(" ");
+    const second=document.createElementNS(ns,"tspan");
+    second.setAttribute("x",tx);
+    second.setAttribute("dy","10");
+    second.textContent=words.slice(bestSplit).join(" ");
+    label.appendChild(first);
+    label.appendChild(second);
+    const widestLine=Math.max(...bestWidths);
+    if(widestLine>maxTextWidth){
+     const adjustedSize=Math.max(8.5,fontSize*maxTextWidth/widestLine);
+     label.setAttribute("font-size",adjustedSize.toFixed(1));
+    }
+   }else{
+    const adjustedSize=Math.max(8.5,fontSize*maxTextWidth/measuredWidth);
+    label.setAttribute("font-size",adjustedSize.toFixed(1));
+   }
+  }else if(measuredWidth>maxTextWidth){
+   const adjustedSize=Math.max(8.5,fontSize*maxTextWidth/measuredWidth);
+   label.setAttribute("font-size",adjustedSize.toFixed(1));
   }
  });
 }
