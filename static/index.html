@@ -2137,6 +2137,15 @@ body{
 .bottom-nav button .nav-icon{width:26px;height:26px;color:#bd91ed;filter:drop-shadow(0 0 4px rgba(188,104,255,.35));transition:color .35s ease,filter .35s ease,transform .35s ease}
 .bottom-nav button.active{color:#fff0ff;background:transparent!important;text-shadow:0 0 9px rgba(205,125,255,.55);transform:translateY(-1px)}
 .bottom-nav button.active .nav-icon{color:#f0c5ff;filter:drop-shadow(0 0 7px #d65cff) drop-shadow(0 0 13px #4c9dff);transform:scale(1.06)}
+/* Price List inside Information */
+.price-list-entry{display:block;width:100%;margin:0 0 18px;padding:0;border:1px solid rgba(174,125,230,.38);border-radius:16px;overflow:hidden;background:linear-gradient(120deg,rgba(55,34,78,.58),rgba(18,12,30,.88));box-shadow:0 6px 20px rgba(0,0,0,.24);cursor:zoom-in}
+.price-list-entry img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
+.price-list-entry:active{transform:scale(.99)}
+.price-list-caption{display:block;padding:11px 14px;color:#eadcf7;font-size:12px;letter-spacing:2px;text-align:center}
+#priceListViewer{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.96);align-items:center;justify-content:center;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#priceListViewer.open{display:flex}
+#priceListViewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;touch-action:pinch-zoom}
+#priceListViewerClose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border:1px solid rgba(220,190,255,.5);border-radius:50%;background:rgba(25,15,35,.9);color:#fff;font-size:28px;line-height:1;z-index:2}
 #informationSection{
  display:none;position:fixed;inset:0;z-index:8;width:100%;height:100dvh;overflow-y:auto;overflow-x:hidden;
  padding:calc(20px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom));
@@ -2332,12 +2341,16 @@ body{
 
 <div id="informationSection">
  <div class="information-inner">
+  <button class="price-list-entry" type="button" onclick="openPriceList()" aria-label="Открыть прайс-лист">
+   <img src="price_list_andreeva.png" alt="Прайс-лист ANDREEVA HAIR LAB" loading="eager">
+   <span class="price-list-caption">PRICE LIST · НАЖМИ, ЧТОБЫ УВЕЛИЧИТЬ</span>
+  </button>
   <div class="information-eyebrow">ANDREEVA HAIR LAB</div>
   <h2>Контакты и информация</h2>
   <p class="information-intro">Будем рады видеть тебя! Свяжись с нами удобным способом.</p>
   <div class="information-list">
    <a class="information-item" href="tel:+79965632950">
-    <span class="information-icon">☎</span><span><small>Телефон</small><strong>8 996 563-29-50</strong></span><span class="information-arrow">↗</span>
+    <span class="information-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a15 15 0 0 0 6 6L16 13l5 2v4c0 1.1-.9 2-2 2C10 21 3 14 3 5c0-1.1.9-2 2-2Z"/></svg></span><span><small>Телефон</small><strong>8 996 563-29-50</strong></span><span class="information-arrow">↗</span>
    </a>
    <div class="information-item information-static">
     <span class="information-icon">⌖</span><span><small>Адрес</small><strong>Новокузнечихинская, 10</strong></span>
@@ -2345,8 +2358,8 @@ body{
    <a class="information-item" href="https://www.instagram.com/andreeva.hair.lab?evlk=ZzIzbDBiN2J1aDIw" target="_blank" rel="noopener noreferrer">
     <span class="information-icon">◎</span><span><small>Instagram</small><strong>andreeva.hair.lab</strong></span><span class="information-arrow">↗</span>
    </a>
-   <a class="information-item" href="https://t.me/wayleebae" target="_blank" rel="noopener noreferrer">
-    <span class="information-icon">➤</span><span><small>Telegram мастера</small><strong>@wayleebae</strong></span><span class="information-arrow">↗</span>
+   <a class="information-item" href="https://t.me/nastaybluu" target="_blank" rel="noopener noreferrer">
+    <span class="information-icon">➤</span><span><small>Telegram мастера</small><strong>@nastaybluu</strong></span><span class="information-arrow">↗</span>
    </a>
    <a class="information-item" href="https://t.me/andreevahairlab" target="_blank" rel="noopener noreferrer">
     <span class="information-icon">✦</span><span><small>Telegram-канал</small><strong>@andreevahairlab</strong></span><span class="information-arrow">↗</span>
@@ -2357,6 +2370,10 @@ body{
   </div>
   <div class="information-footer">WITH LOVE · ANDREEVA HAIR LAB</div>
  </div>
+</div>
+<div id="priceListViewer" onclick="closePriceList(event)" aria-label="Просмотр прайс-листа">
+ <button id="priceListViewerClose" type="button" onclick="closePriceList(event)" aria-label="Закрыть">×</button>
+ <img src="price_list_andreeva.png" alt="Прайс-лист ANDREEVA HAIR LAB">
 </div>
 <div id="celebration"></div>
 <div class="overlay" id="overlay">
@@ -2653,6 +2670,21 @@ function book(){
  const url="https://t.me/nastaybluu?text="+message;
  if(tg)tg.openTelegramLink(url);else window.location.href=url;
 }
+function openPriceList(){
+ const viewer=document.getElementById("priceListViewer");
+ if(viewer){viewer.classList.add("open");document.body.style.overflow="hidden";}
+}
+function closePriceList(event){
+ if(event && event.target!==event.currentTarget && event.target.id!=="priceListViewerClose")return;
+ const viewer=document.getElementById("priceListViewer");
+ if(viewer){viewer.classList.remove("open");document.body.style.overflow="";}
+}
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){
+  const viewer=document.getElementById("priceListViewer");
+  if(viewer && viewer.classList.contains("open")){viewer.classList.remove("open");document.body.style.overflow="";}
+ }
+});
 function setActiveNav(activeId){
  const ids=["navPrizes","navBooking","navInformation","navCabinet"];
  ids.forEach((id,index)=>{
