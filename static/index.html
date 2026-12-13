@@ -2715,7 +2715,7 @@ function renderWheel(sectors){
   }
   label.setAttribute("transform",`rotate(${labelAngle},${tx},${ty})`);
   /* Для 12 секторов длинные названия делим на две читаемые строки. */
-  const fontSize=count>9?10:18;
+  const fontSize=count>9?13:18;
   const maxTextWidth=count>9?82:126;
   const prizeName=safeText(sector.name||"Подарок").trim().replace(/\s+/g," ");
   label.setAttribute("font-size",fontSize);
