@@ -2379,6 +2379,311 @@ body{
 .christmas-overlay .christmas-item:nth-child(56){top:54.0%!important;left:12.0%!important;right:auto!important;bottom:auto!important;font-size:15px!important;--v36-x:-7vw;--v36-y:3vh;--v36-duration:74s;--v36-delay:-66s}
 .christmas-overlay .christmas-item:nth-child(57){top:14.0%!important;left:49.0%!important;right:auto!important;bottom:auto!important;font-size:22px!important;--v36-x:10vw;--v36-y:1vh;--v36-duration:51s;--v36-delay:-4s}
 @media(prefers-reduced-motion:reduce){.christmas-item{animation:none!important}}
+
+/* ===== BOOKING · DARK LUXURY VIOLET ===== */
+
+#bookingSection{
+ background:
+  radial-gradient(ellipse at 50% 0%,#34204d 0%,#1b102b 48%,#080611 100%) !important;
+ color:#fff;
+}
+
+#bookingSection .booking-inner{
+ width:100%;
+ max-width:460px;
+ height:100%;
+ min-height:0;
+ margin:0 auto;
+ padding:7px 12px 5px;
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ overflow:hidden;
+}
+
+#bookingSection .booking-brand{
+ flex-shrink:0;
+ text-align:center;
+ color:#c9a6e8;
+ font-size:9px;
+ letter-spacing:4px;
+ margin-bottom:1px;
+}
+
+#bookingSection h2{
+ color:#f3e8ff;
+ font-family:Georgia,serif;
+ font-size:21px;
+ font-weight:400;
+ letter-spacing:.3px;
+ text-shadow:0 0 12px rgba(183,125,255,.35);
+ margin:0;
+ line-height:1.2;
+}
+
+#bookingSection p{
+ color:#cbb9dc;
+ font-size:11px;
+ margin:0 0 3px;
+}
+
+#bookingSection .booking-section-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ color:#ead9fa;
+ font-size:12px;
+ font-weight:600;
+ flex-shrink:0;
+}
+
+#bookingSection .booking-section-title small{
+ color:#a995bd;
+ font-size:9px;
+ font-weight:400;
+}
+
+#bookingServices{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:5px;
+ flex-shrink:0;
+}
+
+#bookingSection .service-option{
+ min-width:0;
+ min-height:38px;
+ box-sizing:border-box;
+ display:flex !important;
+ align-items:center;
+ gap:7px;
+ padding:5px 7px;
+ margin:0 !important;
+ border:1px solid rgba(169,126,207,.38);
+ border-radius:10px;
+ background:linear-gradient(135deg,rgba(102,66,139,.22),rgba(25,15,39,.72));
+ color:#eee2fa;
+ font-size:10px;
+ line-height:1.2;
+ font-weight:400 !important;
+ transition:.2s ease;
+}
+
+#bookingSection .service-option:has(input:checked){
+ border-color:#c49ae9;
+ background:linear-gradient(135deg,rgba(139,91,184,.42),rgba(66,39,91,.65));
+ box-shadow:0 0 10px rgba(169,112,225,.2);
+}
+
+#bookingSection .service-option input{
+ width:15px !important;
+ height:15px;
+ flex:0 0 15px;
+ margin:0 !important;
+ accent-color:#bd91e8;
+}
+
+#bookingSection .booking-fields{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;
+ flex-shrink:0;
+}
+
+#bookingSection .booking-field{
+ min-width:0;
+}
+
+#bookingSection .booking-field label,
+#bookingSection .booking-main-label{
+ display:block;
+ color:#dfc8f3;
+ font-size:10px;
+ font-weight:500;
+ margin:2px 0 4px;
+}
+
+#bookingSection .booking-field select{
+ width:100%;
+ min-width:0;
+ height:36px;
+ box-sizing:border-box;
+ padding:0 8px;
+ margin:0;
+ border:1px solid rgba(174,132,211,.55);
+ border-radius:9px;
+ background:#21152f;
+ color:#f5eaff;
+ font-size:10px;
+}
+
+#bookingSection .booking-main-label{
+ flex-shrink:0;
+ margin:2px 0 1px;
+}
+
+#bookingSection .booking-calendar{
+ width:100%;
+ box-sizing:border-box;
+ padding:6px 7px;
+ border:1px solid rgba(174,132,211,.42);
+ border-radius:12px;
+ background:rgba(15,9,25,.58);
+ box-shadow:inset 0 0 15px rgba(130,83,170,.08);
+ flex-shrink:0;
+}
+
+#bookingSection .calendar-header{
+ display:grid;
+ grid-template-columns:32px minmax(0,1fr) 32px;
+ align-items:center;
+ gap:7px;
+ margin-bottom:5px;
+}
+
+#bookingSection .calendar-header button{
+ width:30px !important;
+ height:27px;
+ padding:0 !important;
+ margin:0 !important;
+ border:1px solid rgba(190,148,225,.45);
+ border-radius:8px;
+ background:#281a39;
+ color:#e7cdfd;
+ box-shadow:none;
+ font-size:18px;
+}
+
+#bookingSection #calendarMonth{
+ color:#f0e2ff;
+ font-size:11px;
+ font-weight:500;
+ text-align:center;
+ text-transform:capitalize;
+}
+
+#bookingSection .calendar-weekdays,
+#bookingSection .calendar-days{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:4px;
+ text-align:center;
+}
+
+#bookingSection .calendar-weekdays{
+ color:#a994bd;
+ font-size:9px;
+ margin-bottom:4px;
+}
+
+#bookingSection .calendar-day{
+ width:100% !important;
+ height:25px;
+ min-width:0 !important;
+ padding:0 !important;
+ margin:0 !important;
+ border:1px solid rgba(170,132,204,.12);
+ border-radius:7px !important;
+ background:rgba(255,255,255,.035);
+ color:#e8d9f5;
+ box-shadow:none;
+ font-size:10px;
+}
+
+#bookingSection .calendar-day.available{
+ background:rgba(133,83,174,.25);
+ border-color:rgba(190,148,225,.55);
+ color:#f0dcff;
+ box-shadow:0 0 7px rgba(164,103,214,.12);
+}
+
+#bookingSection .calendar-day.selected{
+ background:linear-gradient(135deg,#bd91e8,#8054a8);
+ border-color:#e0c3ff;
+ color:#fff;
+ box-shadow:0 0 12px rgba(184,132,235,.4);
+}
+
+#bookingSection .calendar-day:disabled{
+ opacity:.2;
+}
+
+#bookingSection #bookingSlots{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ align-content:flex-start;
+ gap:5px;
+ min-height:34px;
+ max-height:65px;
+ overflow-y:auto;
+ overflow-x:hidden;
+ padding:4px;
+ margin:0;
+ border:1px solid rgba(174,132,211,.3);
+ border-radius:10px;
+ background:rgba(12,7,20,.4);
+ flex:1 1 auto;
+}
+
+#bookingSection #bookingSlots button{
+ width:auto;
+ min-width:72px;
+ min-height:29px;
+ padding:5px 9px;
+ margin:0;
+ border:1px solid rgba(183,135,222,.55);
+ border-radius:8px;
+ background:rgba(105,67,139,.35);
+ color:#f1e4ff;
+ font-size:10px;
+ box-shadow:none;
+}
+
+#bookingSection #sendBookingButton{
+ width:100%;
+ min-height:39px;
+ flex-shrink:0;
+ margin:2px 0 0;
+ padding:8px 12px;
+ border:1px solid #d5b5f4;
+ border-radius:11px;
+ background:linear-gradient(105deg,#64428c,#9564bb,#75469b);
+ color:#fff;
+ font-size:12px;
+ font-weight:600;
+ letter-spacing:.3px;
+ box-shadow:0 0 12px rgba(153,101,205,.25);
+}
+
+#bookingSection #sendBookingButton:disabled{
+ opacity:.55;
+}
+
+#bookingSection #bookingStatus{
+ flex-shrink:0;
+ min-height:12px;
+ margin:0;
+ color:#e8d3fa;
+ font-size:10px;
+ line-height:1.25;
+ text-align:center;
+}
+
+@media(max-height:740px){
+ #bookingSection .booking-inner{
+  gap:3px;
+  padding-top:4px;
+ }
+ #bookingSection h2{font-size:18px}
+ #bookingSection .service-option{min-height:32px;font-size:9px;padding:4px 5px}
+ #bookingSection .booking-field select{height:31px}
+ #bookingSection .calendar-day{height:22px}
+ #bookingSection #bookingSlots{max-height:48px;min-height:27px}
+ #bookingSection #sendBookingButton{min-height:34px}
+}
+
 </style>
 </head>
 <body>
@@ -2526,62 +2831,81 @@ body{
  </div>
 </div>
 
+
 <div id="bookingSection">
  <div class="booking-inner">
-  <h2>Запись на процедуру 💜</h2>
+
+  <div class="booking-brand">ANDREEVA HAIR LAB</div>
+
+  <h2>Запись на процедуру</h2>
   <p>Выбери услуги и удобное время</p>
+
+  <div class="booking-section-title">
+   <span>Услуги</span>
+   <small>Можно выбрать несколько</small>
+  </div>
+
   <div id="bookingServices">
    <label class="service-option"><input type="checkbox" value="keratin">Кератин / Ботокс</label>
    <label class="service-option"><input type="checkbox" value="cold_restoration">Холодное восстановление</label>
    <label class="service-option"><input type="checkbox" value="spa">SPA-уход</label>
    <label class="service-option"><input type="checkbox" value="consultation">Консультация</label>
    <label class="service-option"><input type="checkbox" value="trimming">Подравнивание кончиков</label>
-   <label class="service-option">
- <input type="checkbox" value="total_reconstruction">
- Тотальная реконструкция волос
-</label>
+   <label class="service-option"><input type="checkbox" value="total_reconstruction">Тотальная реконструкция волос</label>
   </div>
-  <label>Длина волос</label>
-  <select id="hairLength">
-   <option value="">Выберите длину</option>
-   <option value="0">Мастер определит длину сам</option>
-   <option value="35">До 35 см</option>
-   <option value="45">35–45 см</option>
-   <option value="55">45–55 см</option>
-   <option value="65">55–65 см</option>
-   <option value="75">65–75 см</option>
-   <option value="80">Более 75 см</option>
-  </select>
-  <label>Густота волос</label>
-  <select id="hairThickness">
-   <option value="">Не знаю, определит мастер</option>
-   <option value="8">7–8 см</option>
-   <option value="10">9–10 см</option>
-   <option value="11">11 см</option>
-   <option value="12">12 см</option>
-   <option value="13">Более 12 см</option>
-  </select>
- 
-<label>Выбери день записи</label>
-<div id="bookingCalendar" class="booking-calendar">
- <div class="calendar-header">
-  <button type="button" id="calendarPrev">‹</button>
-  <div id="calendarMonth">Загрузка...</div>
-  <button type="button" id="calendarNext">›</button>
- </div>
- <div class="calendar-weekdays">
-  <span>Пн</span><span>Вт</span><span>Ср</span>
-  <span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
- </div>
- <div id="calendarDays" class="calendar-days"></div>
-</div>
-<label>Свободное время</label>
-<div id="bookingSlots"></div>
 
-  <button id="sendBookingButton" onclick="sendBooking()">Отправить заявку мастеру</button>
+  <div class="booking-fields">
+   <div class="booking-field">
+    <label for="hairLength">Длина волос</label>
+    <select id="hairLength">
+     <option value="">Выберите длину</option>
+     <option value="0">Определит мастер</option>
+     <option value="35">До 35 см</option>
+     <option value="45">35–45 см</option>
+     <option value="55">45–55 см</option>
+     <option value="65">55–65 см</option>
+     <option value="75">65–75 см</option>
+     <option value="80">Более 75 см</option>
+    </select>
+   </div>
+
+   <div class="booking-field">
+    <label for="hairThickness">Густота волос</label>
+    <select id="hairThickness">
+     <option value="">Определит мастер</option>
+     <option value="8">7–8 см</option>
+     <option value="10">9–10 см</option>
+     <option value="11">11 см</option>
+     <option value="12">12 см</option>
+     <option value="13">Более 12 см</option>
+    </select>
+   </div>
+  </div>
+
+  <label class="booking-main-label">Выбери день записи</label>
+
+  <div id="bookingCalendar" class="booking-calendar">
+   <div class="calendar-header">
+    <button type="button" id="calendarPrev">‹</button>
+    <div id="calendarMonth">Загрузка...</div>
+    <button type="button" id="calendarNext">›</button>
+   </div>
+   <div class="calendar-weekdays">
+    <span>Пн</span><span>Вт</span><span>Ср</span>
+    <span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+   </div>
+   <div id="calendarDays" class="calendar-days"></div>
+  </div>
+
+  <label class="booking-main-label">Свободное время</label>
+  <div id="bookingSlots"></div>
+
+  <button id="sendBookingButton" onclick="sendBooking()">Записаться →</button>
   <div id="bookingStatus"></div>
+
  </div>
 </div>
+
 
 <div id="informationSection">
  <div class="information-inner">
