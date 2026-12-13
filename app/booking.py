@@ -169,6 +169,19 @@ def init_booking_db():
                 )
             """)
 
+            # Совместимость со старыми и новыми базами данных:
+            # функция создания слотов использует ends_at, поэтому добавляем
+            # столбец, если таблица была создана предыдущей версией приложения.
+            cur.execute("""
+                ALTER TABLE booking_slots
+                ADD COLUMN IF NOT EXISTS ends_at TIMESTAMPTZ
+            """)
+            cur.execute("""
+                UPDATE booking_slots
+                SET ends_at = starts_at + duration_hours * INTERVAL '1 hour'
+                WHERE ends_at IS NULL
+            """)
+
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS appointments (
                     id SERIAL PRIMARY KEY,
@@ -529,8 +542,8 @@ def calculate_service_price(service_code, hair_length=None, hair_thickness=None)
 
 def calculate_earned_bonuses(actual_amount):
     """
-    25 коинов за каждые полные 500 рублей фактической оплаты
-    после вычета скидки.
+    50 коинов за каждые полные 500 рублей фактической оплаты.
+    Скидка отдельно не вычитается.
     """
     try:
         actual_amount = max(0, int(actual_amount))
@@ -1318,11 +1331,10 @@ def update_appointment_payment(
                 appointment["bonuses_awarded"] or 0
             )
 
-            paid_amount = max(0, actual_amount - discount_amount)
             earned = 0
 
             if previous_awarded == 0:
-                earned = calculate_earned_bonuses(paid_amount)
+                earned = calculate_earned_bonuses(actual_amount)
 
                 if earned > 0:
                     cur.execute("""
@@ -1341,7 +1353,7 @@ def update_appointment_payment(
                     """, (
                         telegram_id,
                         earned,
-                        f"Начисление за посещение: {paid_amount} ₽ после скидки",
+                        f"Начисление за посещение: {actual_amount} ₽",
                         appointment_id,
                         BONUS_EXPIRY_MONTHS
                     ))
@@ -1365,11 +1377,41 @@ def update_appointment_payment(
                 "appointment_id": appointment_id,
                 "actual_amount": actual_amount,
                 "discount_amount": discount_amount,
-                "paid_amount": paid_amount,
+                "paid_amount": actual_amount,
                 "bonuses_earned": earned,
                 "bonus_balance": balance
             }
 
+            # Начисляем бонусы только один раз.
+            # При повторном сохранении оплаты повторного начисления не будет.
+            if int(appointment["bonuses_awarded"] or 0) == 0:
+                paid_amount = max(0, actual_amount - discount_amount)
+                earned = calculate_earned_bonuses(paid_amount)
+                if earned:
+                    expires_at = _add_months(datetime.now(TIMEZONE), BONUS_EXPIRY_MONTHS)
+                    cur.execute("""
+                        INSERT INTO bonus_transactions
+                            (telegram_id, amount, transaction_type,
+                             description, appointment_id, expires_at)
+                        VALUES (%s, %s, 'earn', %s, %s, %s)
+                    """, (
+                        appointment["telegram_id"], earned,
+                        f"Начисление за посещение №{appointment_id}",
+                        appointment_id, expires_at
+                    ))
+                cur.execute("""
+                    UPDATE appointments
+                    SET bonuses_awarded = %s
+                    WHERE id = %s
+                """, (earned if earned else -1, appointment_id))
+
+            return {
+                "success": True,
+                "actual_amount": actual_amount,
+                "discount_amount": discount_amount,
+                "paid_amount": max(0, actual_amount - discount_amount),
+                "earned_bonuses": max(0, int(appointment["bonuses_awarded"] or 0))
+            }
 
 
 def get_appointment(appointment_id):
