@@ -1418,6 +1418,59 @@ def get_appointment(appointment_id):
 
 # -------------------- КЛИЕНТЫ И ИСТОРИЯ --------------------
 
+def list_clients(limit=200):
+    """Возвращает общий список клиентов из Telegram participants и записей."""
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                WITH client_rows AS (
+                    SELECT telegram_id, name AS client_name, username
+                    FROM participants
+                    WHERE telegram_id IS NOT NULL
+                    UNION ALL
+                    SELECT telegram_id, client_name, username
+                    FROM appointments
+                    WHERE telegram_id IS NOT NULL
+                ),
+                clients AS (
+                    SELECT
+                        telegram_id,
+                        MAX(client_name) AS client_name,
+                        MAX(username) AS username
+                    FROM client_rows
+                    GROUP BY telegram_id
+                ),
+                visit_stats AS (
+                    SELECT
+                        a.telegram_id,
+                        COUNT(*) FILTER (WHERE a.status = 'attended') AS visits_count,
+                        MAX(s.starts_at) FILTER (WHERE a.status = 'attended') AS last_visit,
+                        COALESCE(SUM(
+                            CASE WHEN a.status = 'attended'
+                            THEN GREATEST(COALESCE(a.actual_amount, 0) - COALESCE(a.discount_amount, 0), 0)
+                            ELSE 0 END
+                        ), 0) AS total_paid
+                    FROM appointments a
+                    LEFT JOIN booking_slots s ON s.id = a.slot_id
+                    GROUP BY a.telegram_id
+                )
+                SELECT
+                    c.telegram_id,
+                    c.client_name,
+                    c.username,
+                    COALESCE(v.visits_count, 0) AS visits_count,
+                    v.last_visit,
+                    COALESCE(v.total_paid, 0) AS total_paid
+                FROM clients c
+                LEFT JOIN visit_stats v ON v.telegram_id = c.telegram_id
+                ORDER BY v.last_visit DESC NULLS LAST,
+                         c.client_name ASC NULLS LAST,
+                         c.telegram_id
+                LIMIT %s
+            """, (max(1, min(int(limit), 500)),))
+            return [dict(row) for row in cur.fetchall()]
+
+
 def search_clients(query, limit=50):
     query = str(query or "").strip()
     if not query:
