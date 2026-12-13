@@ -626,8 +626,25 @@ def init_wheel_db():
 
 
 
-def get_public_wheel_config():
+
+def get_app_settings():
     settings = dict(DEFAULT_APP_SETTINGS)
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("""
+            SELECT setting_key, setting_value
+            FROM app_settings
+        """).fetchall()
+
+    for key, value in rows:
+        if key in settings:
+            settings[key] = value
+
+    return settings
+
+
+def get_public_wheel_config():
+    settings = get_app_settings()
 
     with psycopg.connect(DATABASE_URL) as conn:
         rows = conn.execute("""
@@ -636,15 +653,6 @@ def get_public_wheel_config():
             WHERE is_active = TRUE
             ORDER BY sector_index
         """).fetchall()
-
-        setting_rows = conn.execute("""
-            SELECT setting_key, setting_value
-            FROM app_settings
-        """).fetchall()
-
-    for key, value in setting_rows:
-        if key in settings:
-            settings[key] = value
 
     return {
         **settings,
@@ -658,17 +666,6 @@ def get_public_wheel_config():
             for row in rows
         ],
     }
-    settings = dict(DEFAULT_APP_SETTINGS)
-    with psycopg.connect(DATABASE_URL) as conn:
-        rows = conn.execute("""
-            SELECT setting_key, setting_value
-            FROM app_settings
-        """).fetchall()
-
-    for key, value in rows:
-        if key in settings:
-            settings[key] = value
-    return settings
 
 
 def valid_hex_color(value):
