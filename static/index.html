@@ -2111,6 +2111,53 @@ body{
 .overlay .modal{
   padding-top:17px!important;
 }
+
+/* V22 — Неоновая волна и страница информации */
+.bottom-nav{
+ position:fixed;isolation:isolate;grid-template-columns:repeat(4,minmax(0,1fr));
+ padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+ background:rgba(7,4,16,.97);border-top:1px solid rgba(169,112,255,.48);
+ box-shadow:0 -5px 25px rgba(108,69,255,.2);
+}
+.bottom-nav .nav-wave-indicator{
+ position:absolute;z-index:0;left:10px;top:7px;bottom:calc(7px + env(safe-area-inset-bottom));
+ width:calc((100% - 20px)/4);border-radius:15px;overflow:hidden;pointer-events:none;
+ background:linear-gradient(145deg,rgba(18,12,35,.98),rgba(36,18,64,.96));
+ border:1px solid rgba(174,112,255,.58);
+ box-shadow:inset 0 0 15px rgba(122,70,255,.22),0 0 14px rgba(132,75,255,.25);
+ transform:translateX(0);transition:transform .58s cubic-bezier(.22,.85,.25,1);
+}
+.nav-wave-indicator span{
+ position:absolute;inset:-60% -35%;
+ background:linear-gradient(105deg,transparent 35%,rgba(180,111,255,.04) 43%,rgba(192,127,255,.3) 50%,rgba(100,155,255,.16) 56%,transparent 65%);
+ transform:translateX(-65%) skewX(-18deg);animation:navNeonWave 3.2s ease-in-out infinite;
+}
+@keyframes navNeonWave{0%,100%{transform:translateX(-65%) skewX(-18deg);opacity:.45}50%{transform:translateX(65%) skewX(-18deg);opacity:1}}
+.bottom-nav button{position:relative;z-index:1;min-width:0;min-height:52px;padding:5px 1px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:12px;color:#c5b4db;font-size:clamp(9px,2.7vw,11px);gap:3px;transition:color .35s ease,transform .35s ease;text-shadow:none}
+.bottom-nav button .nav-icon{width:26px;height:26px;color:#bd91ed;filter:drop-shadow(0 0 4px rgba(188,104,255,.35));transition:color .35s ease,filter .35s ease,transform .35s ease}
+.bottom-nav button.active{color:#fff0ff;background:transparent!important;text-shadow:0 0 9px rgba(205,125,255,.55);transform:translateY(-1px)}
+.bottom-nav button.active .nav-icon{color:#f0c5ff;filter:drop-shadow(0 0 7px #d65cff) drop-shadow(0 0 13px #4c9dff);transform:scale(1.06)}
+#informationSection{
+ display:none;position:fixed;inset:0;z-index:8;width:100%;height:100dvh;overflow-y:auto;overflow-x:hidden;
+ padding:calc(20px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom));
+ background:radial-gradient(ellipse at 50% 8%,rgba(108,60,160,.28),transparent 48%),linear-gradient(160deg,#10091d,#080611 75%);color:#fff;
+}
+.information-inner{width:100%;max-width:440px;margin:0 auto;text-align:center}
+.information-eyebrow{color:#c79aff;font-size:10px;letter-spacing:4px;margin:8px 0}
+.information-inner h2{color:#f1ddff;font:400 25px Georgia,serif;text-shadow:0 0 12px rgba(185,120,255,.4);margin:10px 0}
+.information-intro{color:#c9b8d9;font-size:12px;line-height:1.5;margin:8px 0 20px}
+.information-list{display:flex;flex-direction:column;gap:10px}
+.information-item{display:flex;align-items:center;gap:13px;min-height:62px;padding:11px 14px;text-align:left;text-decoration:none;color:#f5eaff;border:1px solid rgba(174,125,230,.34);border-radius:15px;background:linear-gradient(120deg,rgba(55,34,78,.72),rgba(18,12,30,.88));box-shadow:inset 0 0 16px rgba(145,90,220,.07),0 5px 16px rgba(0,0,0,.18);transition:border-color .25s ease,transform .25s ease}
+.information-item:active{transform:scale(.985);border-color:rgba(210,160,255,.75)}
+.information-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(157,100,220,.17);color:#e2c2ff;font-size:19px;text-shadow:0 0 9px rgba(185,120,255,.55)}
+.information-item>span:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.information-item small{color:#bda8d0;font-size:10px;letter-spacing:.5px}
+.information-item strong{color:#f4e8ff;font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.information-arrow{color:#c99aff;font-size:18px}
+.information-static{cursor:default}
+.information-footer{color:#8f7aa5;font-size:9px;letter-spacing:2px;margin:24px 0 8px}
+@media(prefers-reduced-motion:reduce){.bottom-nav .nav-wave-indicator,.nav-wave-indicator span,.bottom-nav button{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -2280,6 +2327,35 @@ body{
 
   <button id="sendBookingButton" onclick="sendBooking()">Отправить заявку мастеру</button>
   <div id="bookingStatus"></div>
+ </div>
+</div>
+
+<div id="informationSection">
+ <div class="information-inner">
+  <div class="information-eyebrow">ANDREEVA HAIR LAB</div>
+  <h2>Контакты и информация</h2>
+  <p class="information-intro">Будем рады видеть тебя! Свяжись с нами удобным способом.</p>
+  <div class="information-list">
+   <a class="information-item" href="tel:+79965632950">
+    <span class="information-icon">☎</span><span><small>Телефон</small><strong>8 996 563-29-50</strong></span><span class="information-arrow">↗</span>
+   </a>
+   <div class="information-item information-static">
+    <span class="information-icon">⌖</span><span><small>Адрес</small><strong>Новокузнечихинская, 10</strong></span>
+   </div>
+   <a class="information-item" href="https://www.instagram.com/andreeva.hair.lab?evlk=ZzIzbDBiN2J1aDIw" target="_blank" rel="noopener noreferrer">
+    <span class="information-icon">◎</span><span><small>Instagram</small><strong>andreeva.hair.lab</strong></span><span class="information-arrow">↗</span>
+   </a>
+   <a class="information-item" href="https://t.me/wayleebae" target="_blank" rel="noopener noreferrer">
+    <span class="information-icon">➤</span><span><small>Telegram мастера</small><strong>@wayleebae</strong></span><span class="information-arrow">↗</span>
+   </a>
+   <a class="information-item" href="https://t.me/andreevahairlab" target="_blank" rel="noopener noreferrer">
+    <span class="information-icon">✦</span><span><small>Telegram-канал</small><strong>@andreevahairlab</strong></span><span class="information-arrow">↗</span>
+   </a>
+   <a class="information-item" href="https://vk.com/nastyabluu" target="_blank" rel="noopener noreferrer">
+    <span class="information-icon">вк</span><span><small>ВКонтакте</small><strong>@nastyabluu</strong></span><span class="information-arrow">↗</span>
+   </a>
+  </div>
+  <div class="information-footer">WITH LOVE · ANDREEVA HAIR LAB</div>
  </div>
 </div>
 <div id="celebration"></div>
@@ -2578,18 +2654,32 @@ function book(){
  if(tg)tg.openTelegramLink(url);else window.location.href=url;
 }
 function setActiveNav(activeId){
- ["navPrizes","navBooking","navCabinet"].forEach(id=>{
+ const ids=["navPrizes","navBooking","navInformation","navCabinet"];
+ ids.forEach((id,index)=>{
   const button=document.getElementById(id);
   if(button)button.classList.toggle("active",id===activeId);
+  if(id===activeId){
+   const indicator=document.getElementById("navWaveIndicator");
+   if(indicator)indicator.style.transform=`translateX(${index*100}%)`;
+  }
  });
 }
 function showHome(){showPrizes();}
 function showPrizes(){
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
+ document.getElementById("informationSection").style.display="none";
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="flex";
  setActiveNav("navPrizes");
+}
+function showInformation(){
+ document.getElementById("overlay").style.display="none";
+ document.getElementById("homeScreen").style.display="none";
+ document.getElementById("bookingSection").style.display="none";
+ document.getElementById("clientCabinet").style.display="none";
+ document.getElementById("informationSection").style.display="block";
+ setActiveNav("navInformation");
 }
 async function openClientCabinet(){
  document.getElementById("overlay").style.display="none";
@@ -2653,11 +2743,13 @@ function openBooking(){
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
+ document.getElementById("informationSection").style.display="none";
  document.getElementById("bookingSection").style.display="block";
  setActiveNav("navBooking");
 }
 function closeBooking(){
  document.getElementById("bookingSection").style.display="none";
+ document.getElementById("informationSection").style.display="none";
  document.getElementById("homeScreen").style.display="flex";
  setActiveNav("navPrizes");
 }
@@ -2941,6 +3033,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 </script>
 <nav class="bottom-nav" id="bottomNav">
+ <div class="nav-wave-indicator" id="navWaveIndicator" aria-hidden="true"><span></span></div>
  <button class="active" id="navPrizes" type="button" onclick="showPrizes()">
   <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 14.5 8l5.3.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8L9.5 8 12 3.2Z"/><path d="M4 20h16"/></svg></span>
   <span>Призы</span>
@@ -2948,6 +3041,10 @@ document.addEventListener("DOMContentLoaded",()=>{
  <button id="navBooking" type="button" onclick="openBooking()">
   <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span>
   <span>Запись</span>
+ </button>
+ <button id="navInformation" type="button" onclick="showInformation()">
+  <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg></span>
+  <span>Информация</span>
  </button>
  <button id="navCabinet" type="button" onclick="openClientCabinet()">
   <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.2 3.2-6.5 7.5-6.5s7 2.3 7.5 6.5"/><path d="m18 4 1.2 1.2L21.5 3"/></svg></span>
