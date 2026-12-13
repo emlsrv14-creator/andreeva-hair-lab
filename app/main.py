@@ -21,7 +21,7 @@ from aiogram.types import (
 )
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
 from pydantic import BaseModel
 
 from app.booking import (
@@ -924,33 +924,20 @@ def db_health():
 @app.get("/api/wheel/config")
 def wheel_public_config():
     if not DATABASE_URL:
-        raise HTTPException(status_code=503, detail="Database unavailable")
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable"
+        )
 
-    with psycopg.connect(DATABASE_URL) as conn:
-        rows = conn.execute("""
-            SELECT sector_index, name, color, is_active
-            FROM wheel_prizes
-            WHERE is_active = TRUE
-            ORDER BY sector_index
-        """).fetchall()
-
-    settings = get_app_settings()
-    return {
-        "wheel_enabled": bool(settings["wheel_enabled"]),
-        "wheel_background": settings["wheel_background"],
-        "app_background": settings["app_background"],
-        "wheel_text_color": settings["wheel_text_color"],
-        "sectors": [
-            {
-                "sector_index": row[0],
-                "name": row[1],
-                "color": row[2],
-                "is_active": row[3],
-            }
-            for row in rows
-        ],
-    }
-
+    try:
+        return get_public_wheel_config()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить настройки колеса"
+        )
 
 @app.get("/api/admin/debug-wheel")
 def debug_wheel():
@@ -1352,8 +1339,35 @@ def privacy():
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(ROOT, "static", "index.html"))
+    html_path = os.path.join(ROOT, "static", "index.html")
 
+    with open(html_path, "r", encoding="utf-8") as file:
+        html = file.read()
+
+    try:
+        wheel_config = get_public_wheel_config()
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        wheel_config = {
+            "wheel_enabled": True,
+            "sectors": [],
+        }
+
+    config_json = json.dumps(
+        wheel_config,
+        ensure_ascii=False
+    ).replace("</", "<\\/")
+
+    initial_script = (
+        "<script>window.__INITIAL_WHEEL_CONFIG__="
+        + config_json
+        + ";</script>"
+    )
+
+    html = html.replace("</head>", initial_script + "</head>", 1)
+
+    return HTMLResponse(content=html)
 
 # ---------------------------------------------------------
 # ADMIN: SERVICE CATALOG
