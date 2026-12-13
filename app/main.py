@@ -1272,6 +1272,72 @@ async def admin_settings_save(request: AdminSettingsSaveRequest):
 
 
 # ---------------------------------------------------------
+# MINI APP PARTICIPANT REGISTRATION / CONSENT
+# ---------------------------------------------------------
+
+@app.post("/api/participant/register")
+async def register_mini_app_participant(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    telegram_id = int(user["id"])
+    first_name = str(user.get("first_name") or "").strip()
+    last_name = str(user.get("last_name") or "").strip()
+    name = " ".join(part for part in (first_name, last_name) if part) or None
+    username = user.get("username")
+
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Сервис временно недоступен")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute("""
+            INSERT INTO participants (telegram_id, name, username)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (telegram_id)
+            DO UPDATE SET
+                name = EXCLUDED.name,
+                username = EXCLUDED.username
+        """, (telegram_id, name, username))
+
+        participant = conn.execute("""
+            SELECT consent_at
+            FROM participants
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+    return {"registered": True, "consent": bool(participant and participant[0])}
+
+
+@app.post("/api/participant/consent")
+async def accept_mini_app_consent(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    telegram_id = int(user["id"])
+
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Сервис временно недоступен")
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        participant = conn.execute("""
+            SELECT telegram_id
+            FROM participants
+            WHERE telegram_id = %s
+            FOR UPDATE
+        """, (telegram_id,)).fetchone()
+
+        if not participant:
+            raise HTTPException(
+                status_code=404,
+                detail="Сначала открой приложение через Telegram",
+            )
+
+        conn.execute("""
+            UPDATE participants
+            SET consent_at = COALESCE(consent_at, NOW())
+            WHERE telegram_id = %s
+        """, (telegram_id,))
+
+    return {"success": True, "consent": True}
+
+
+# ---------------------------------------------------------
 # SPIN
 # ---------------------------------------------------------
 
@@ -1971,27 +2037,4 @@ async def admin_marketing_update(request: ClientMarketingConsentRequest):
 @router.message(Command("admin"))
 async def admin_command(message: Message):
     if not is_admin(message.from_user.id):
-        await message.answer("Доступ запрещён.")
-        return
-
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(
-            text="Открыть админ-панель 🔐",
-            web_app=WebAppInfo(url=WEBAPP_URL + "admin"),
-        )
-    ]])
-    await message.answer(
-        "Панель управления ANDREEVA HAIR LAB 💜",
-        reply_markup=keyboard,
-    )
-
-
-# ---------------------------------------------------------
-# ADMIN PAGE
-# ---------------------------------------------------------
-
-@app.get("/admin")
-def admin_page():
-    return FileResponse(
-        os.path.join(ROOT, "static", "admin.html")
-    )
+        await message.answer("Доступ зап
