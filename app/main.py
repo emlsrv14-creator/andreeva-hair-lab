@@ -2037,4 +2037,4 @@ async def admin_marketing_update(request: ClientMarketingConsentRequest):
 @router.message(Command("admin"))
 async def admin_command(message: Message):
     if not is_admin(message.from_user.id):
-        await message.answer("Доступ зап
+               await message.answer("Доступ запрещён.")
