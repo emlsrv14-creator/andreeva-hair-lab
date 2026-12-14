@@ -803,8 +803,6 @@ async def lifespan(app):
                     consent_at TIMESTAMPTZ
                 )
             """)
-
-            """)
             conn.execute("""
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ
