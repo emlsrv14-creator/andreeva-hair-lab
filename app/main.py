@@ -1503,13 +1503,80 @@ async def accept_mini_app_consent(request: AdminRequest):
 # SPIN
 # ---------------------------------------------------------
 
+
 @app.post("/api/spin")
 async def spin(request: SpinRequest):
     user = verify_telegram_data(request.init_data)
     telegram_id = int(user["id"])
 
+    # Сначала проверяем участника и наличие ранее выданного приза.
+    with psycopg.connect(DATABASE_URL) as conn:
+        participant = conn.execute("""
+            SELECT name, username, prize, code,
+                   consent_at, prize_sector_id
+            FROM participants
+            WHERE telegram_id = %s
+        """, (telegram_id,)).fetchone()
+
+    if not participant:
+        raise HTTPException(
+            status_code=403,
+            detail="Start the bot first",
+        )
+
+    name, username, old_prize, old_code, consent_at, old_sector = participant
+
+    if not consent_at:
+        raise HTTPException(status_code=403, detail="Consent required")
+
+    # Уже выданный приз сохраняется, даже если человек отписался.
+    if old_prize:
+        return {
+            "prize": old_prize,
+            "code": old_code,
+            "sector_index": old_sector,
+            "already_played": True,
+        }
+
+    # Проверяем подписку непосредственно перед новой выдачей.
+    if not bot:
+        raise HTTPException(
+            status_code=503,
+            detail="Проверка подписки временно недоступна",
+        )
+
+    try:
+        member = await bot.get_chat_member(
+            chat_id=CHANNEL_ID,
+            user_id=telegram_id,
+        )
+
+        subscribed = (
+            member.status in ("creator", "administrator", "member")
+            or (
+                member.status == "restricted"
+                and getattr(member, "is_member", False)
+            )
+        )
+
+    except Exception as error:
+        print(f"Subscription check error: {error}")
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось проверить подписку. Попробуй позже.",
+        )
+
+    if not subscribed:
+        raise HTTPException(
+            status_code=403,
+            detail="Для получения приза необходимо подписаться на канал",
+        )
+
+    # Повторно проверяем участника под блокировкой,
+    # чтобы исключить повторную выдачу при одновременных запросах.
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute("SELECT pg_advisory_xact_lock(847291)")
+
         participant = conn.execute("""
             SELECT name, username, prize, code,
                    consent_at, prize_sector_id
@@ -1573,6 +1640,7 @@ async def spin(request: SpinRequest):
         )[0]
 
         sector_index, prize_name, prize_code = selected[:3]
+
         conn.execute("""
             UPDATE participants
             SET prize = %s, code = %s, prize_sector_id = %s
@@ -1600,6 +1668,7 @@ async def spin(request: SpinRequest):
         "sector_index": sector_index,
         "already_played": False,
     }
+
 
 
 # ---------------------------------------------------------
