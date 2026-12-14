@@ -67,6 +67,45 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
  .sidebar-brand{padding-bottom:19px}.sidebar .navbtn{min-height:48px}.price-row{grid-template-columns:1fr 1fr}.price-row button{grid-column:span 2}.sector{grid-template-columns:25px minmax(0,1fr) 58px 48px;gap:6px}.modal-backdrop{padding:8px}.modal{margin:8px auto;padding:15px}.client-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:390px){header{padding-left:61px;padding-right:11px}main{padding-left:10px;padding-right:10px}.grid{gap:7px}.stat{padding:11px}.stat b{font-size:20px}.card{padding:13px}.client-summary{gap:5px}.client-summary .stat{padding:9px}.client-summary .stat b{font-size:17px}.actions button{flex:1 1 auto}}
+
+/* ===== Компактный интерфейс: календарь, колесо, услуги ===== */
+#page-wheel .card{padding:14px;margin-bottom:12px}
+#page-wheel .wheel-preview-wrap{padding:10px;margin:8px 0 10px;gap:12px}
+#page-wheel .wheel-preview{width:112px;height:112px}
+#page-wheel .notice{padding:9px 11px;margin:8px 0;font-size:11px}
+#page-wheel .sector{padding:8px 0;gap:7px}
+#page-wheel .sector-fields{gap:7px;margin-top:5px}
+#page-wheel .sector-fields input,#page-wheel .sector input{padding:9px 10px}
+#page-bookings .card{padding:13px;margin-bottom:11px}
+#page-bookings .calendar{gap:5px}
+#page-bookings .day{min-height:43px;padding:5px 2px;border-radius:9px}
+#page-bookings .day .count{font-size:9px}
+#page-bookings .legend{gap:6px 10px;font-size:10px}
+#page-bookings #dayEvents .card{padding:10px;margin:6px 0}
+#page-bookings #dayEvents .actions{gap:6px;margin-top:8px}
+#page-bookings #dayEvents button{padding:7px 9px;font-size:10px}
+#page-bookings .slot-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+#page-bookings .slot-form-grid label{margin-top:5px}
+#page-bookings .slot-form-grid .actions{grid-column:1/-1;margin-top:2px}
+#page-services .card{padding:14px;margin-bottom:11px}
+#page-services #servicesList .setting-row{padding:9px 0;gap:9px}
+#page-services #servicesList .actions{gap:6px}
+#page-services #servicesList button{padding:7px 9px}
+#page-services .service-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#page-services .service-form-grid .full{grid-column:1/-1}
+#page-services .service-form-grid label{margin-top:8px}
+#page-services .price-row{gap:7px;margin:7px 0}
+#page-services .price-row input{padding:9px}
+@media(max-width:650px){
+ #page-wheel .wheel-preview{width:88px;height:88px}
+ #page-wheel .sector{grid-template-columns:24px minmax(0,1fr) 48px 45px;gap:5px}
+ #page-wheel .sector-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-bookings .slot-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-bookings .slot-form-grid .actions{grid-column:1/-1}
+ #page-services .service-form-grid{grid-template-columns:1fr 1fr;gap:0 8px}
+ #page-services .service-form-grid .full{grid-column:1/-1}
+}
+
 </style>
 </head>
 <body>
@@ -222,10 +261,12 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
  </div>
  <div class="card">
   <h3>Добавить свободное время</h3>
-  <label>Дата</label><input id="slotDate" type="date">
-  <label>Время начала</label><input id="slotTime" type="time" value="08:00">
-  <label>Длительность</label><select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select>
-  <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
+  <div class="slot-form-grid">
+   <div><label>Дата</label><input id="slotDate" type="date"></div>
+   <div><label>Время начала</label><input id="slotTime" type="time" value="08:00"></div>
+   <div><label>Длительность</label><select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select></div>
+   <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
+  </div>
   <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Время вводится по Москве.</div>
  </div>
 </section>
@@ -249,6 +290,7 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
  <div class="card">
   <h3>Добавить или изменить услугу</h3>
   <input type="hidden" id="serviceOriginalCode">
+  <div class="service-form-grid">
   <label>Код услуги (латиница, цифры и _)</label>
   <input id="serviceCode" placeholder="например, keratin">
   <div class="smalltext">Для существующей услуги код менять не нужно.</div>
@@ -258,11 +300,12 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
    <option value="fixed">Фиксированная цена / диапазон</option>
    <option value="hair">По длине и густоте волос</option>
   </select>
-  <div id="pricingEditor"></div>
-  <div class="notice" id="pricingHint">Для фиксированной услуги укажи минимальную и максимальную цену.</div>
+  <div id="pricingEditor" class="full"></div>
+  <div class="notice full" id="pricingHint">Для фиксированной услуги укажи минимальную и максимальную цену.</div>
   <label>Порядок отображения</label><input id="serviceSortOrder" type="number" step="1" value="0">
-  <label>Описание</label><textarea id="serviceDescription" rows="2" placeholder="Описание услуги"></textarea>
-  <label style="display:flex;align-items:center;gap:8px"><input id="serviceActive" type="checkbox" checked>Услуга активна</label>
+  <div class="full"><label>Описание</label><textarea id="serviceDescription" rows="2" placeholder="Описание услуги"></textarea></div>
+  <label class="full" style="display:flex;align-items:center;gap:8px"><input id="serviceActive" type="checkbox" checked>Услуга активна</label>
+  </div>
   <div class="actions">
    <button onclick="saveService()">Сохранить услугу</button>
    <button class="secondary" onclick="clearServiceForm()">Очистить</button>
@@ -412,7 +455,7 @@ function renderSectors(){
    <div class="probability-line smalltext"><span>Расчётная вероятность</span><strong class="probability-value" id="secProbability${n}">${escapeHtml(s.probability??0)}%</strong></div>
   </div>`;
  }).join("");
- sectors.forEach((s,i)=>{const n=Number(s.sector_index??i+1);["Name","Code","Color","Weight","Max","Active"].forEach(k=>sectorField(n,k)?.addEventListener("input",renderWheelPreview))});
+ sectors.forEach((s,i)=>{const n=Number(s.sector_index??i+1);["Name","Code","Color","Weight","Max","Active"].forEach(k=>{const field=sectorField(n,k);field?.addEventListener("input",renderWheelPreview);field?.addEventListener("change",renderWheelPreview);});});
  renderWheelPreview();
 }
 function selectAllSectors(value){
@@ -426,8 +469,11 @@ async function saveSelectedSectors(){
   return {sector_index:n,name:document.getElementById("secName"+n).value.trim(),code:document.getElementById("secCode"+n).value.trim(),color:document.getElementById("secColor"+n).value,weight:Number(document.getElementById("secWeight"+n).value),max_wins:max===0?null:max,is_active:document.getElementById("secActive"+n).value==="true"};
  });
  if(prizes.some(p=>!p.name||!p.code||!Number.isInteger(p.weight)||p.weight<0||p.weight>1000000||(p.is_active&&p.weight===0)||(p.max_wins!==null&&(!Number.isInteger(p.max_wins)||p.max_wins<0))))return toast("Проверь названия, коды, вес (активным — больше 0) и лимиты");
- try{const d=await api("/api/admin/wheel/save","POST",{prizes});toast(`Сохранено секторов: ${Array.isArray(d.saved_sectors)?d.saved_sectors.length:prizes.length}`);await loadWheel()}
- catch(e){toast(e.message)}
+ try{
+  const d=await api("/api/admin/wheel/save","POST",{prizes});
+  await loadWheel();
+  toast(`Сохранено секторов: ${Array.isArray(d.saved_sectors)?d.saved_sectors.length:prizes.length}`);
+ }catch(e){toast("Не удалось сохранить сектора: "+e.message)}
 }
 
 // НАСТРОЙКИ
@@ -438,7 +484,7 @@ async function loadSettings(){
   if(/^#[0-9a-f]{6}$/i.test(s.app_background||""))document.getElementById("appBackground").value=s.app_background;
   if(/^#[0-9a-f]{6}$/i.test(s.wheel_background||""))document.getElementById("wheelBackground").value=s.wheel_background;
   if(/^#[0-9a-f]{6}$/i.test(s.wheel_text_color||""))document.getElementById("wheelTextColor").value=s.wheel_text_color;
- }catch(e){console.warn("settings",e)}
+ }catch(e){toast("Не удалось загрузить настройки: "+e.message)}
 }
 async function saveSettings(){
  const payload={wheel_enabled:document.getElementById("wheelEnabled").checked,app_background:document.getElementById("appBackground").value,wheel_background:document.getElementById("wheelBackground").value,wheel_text_color:document.getElementById("wheelTextColor").value};
