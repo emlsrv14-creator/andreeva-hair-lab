@@ -786,7 +786,7 @@ async def reminder_worker():
 @asynccontextmanager
 async def lifespan(app):
     print("LIFESPAN_DIAGNOSTIC_STARTED", flush=True)
-
+print("BEFORE_DATABASE_CHECK", flush=True)
     if DATABASE_URL:
         with psycopg.connect(DATABASE_URL) as conn:
             conn.execute("""
@@ -849,6 +849,7 @@ async def lifespan(app):
     except Exception as e:
         print("WEBHOOK_DIAGNOSTIC_ERROR:", type(e).__name__)
 
+    print("BEFORE_WEBHOOK_DIAGNOSTIC", flush=True)
     webhook_enabled = os.getenv("TELEGRAM_WEBHOOK_ENABLED", "false").strip().lower() == "true"
     webhook_base_url = os.getenv("TELEGRAM_WEBHOOK_URL", "").strip().rstrip("/")
     if webhook_enabled:
