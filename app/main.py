@@ -784,6 +784,7 @@ async def reminder_worker():
 
 @asynccontextmanager
 async def lifespan(app):
+        print("LIFESPAN_DIAGNOSTIC_STARTED", flush=True)
     if DATABASE_URL:
         with psycopg.connect(DATABASE_URL) as conn:
             conn.execute("""
