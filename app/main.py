@@ -371,6 +371,25 @@ async def track_channel_membership(event: ChatMemberUpdated):
              old_status, new_status, event_at, event.chat.id),
         )
 
+    # Уведомляем администраторов только после успешной записи события в БД.
+    if bot:
+        action = "подписался на канал" if event_type == "subscribed" else "отписался от канала"
+        username_line = f"\nTelegram: @{member.username}" if member.username else ""
+        notification = (
+            ("🟢 Новая подписка" if event_type == "subscribed" else "🔴 Отписка от канала")
+            + f"\n\nИмя: {member.full_name}"
+            + username_line
+            + f"\nTelegram ID: {member.id}"
+            + f"\nДействие: {action}"
+            + f"\nКанал: @{event_username or configured_username}"
+            + f"\nВремя: {event_at.astimezone(TIMEZONE).strftime('%d.%m.%Y %H:%M:%S')} (МСК)"
+        )
+        for admin_id in admin_ids():
+            try:
+                await bot.send_message(int(admin_id), notification)
+            except Exception as error:
+                print(f"Membership notification failed for admin {admin_id}: {error}")
+
 
 # ---------------------------------------------------------
 # TELEGRAM AUTHENTICATION
