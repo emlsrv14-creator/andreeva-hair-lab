@@ -1458,6 +1458,20 @@ def privacy():
     }
 
 
+@app.get("/admin", response_class=HTMLResponse)
+def admin_page():
+    admin_html_path = os.path.join(ROOT, "static", "admin.html")
+
+    if not os.path.isfile(admin_html_path):
+        raise HTTPException(
+            status_code=404,
+            detail="Файл панели администратора не найден в static/admin.html",
+        )
+
+    with open(admin_html_path, "r", encoding="utf-8") as file:
+        return HTMLResponse(content=file.read())
+
+
 @app.get("/")
 def index():
     html_path = os.path.join(ROOT, "static", "index.html")
