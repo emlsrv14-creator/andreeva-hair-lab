@@ -542,7 +542,7 @@ def calculate_service_price(service_code, hair_length=None, hair_thickness=None)
 
 def calculate_earned_bonuses(actual_amount):
     """
-    50 коинов за каждые полные 500 рублей фактической оплаты.
+    25 коинов за каждые полные 500 рублей фактической оплаты.
     Скидка отдельно не вычитается.
     """
     try:
