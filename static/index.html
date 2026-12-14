@@ -2904,38 +2904,6 @@ body.profile-open .christmas-item:nth-child(even){
  opacity:1 !important;
  color:#e8c5ff !important;
 }
-
-/* FINAL FIX: гарантированно показываем содержимое кнопки «Мой кабинет» */
-.bottom-nav{isolation:isolate !important;}
-.bottom-nav .nav-wave-indicator{z-index:0 !important;pointer-events:none !important;}
-.bottom-nav > button{position:relative !important;z-index:2 !important;min-width:0 !important;}
-.bottom-nav > #navCabinet{display:flex !important;visibility:visible !important;opacity:1 !important;color:#e8c5ff !important;}
-.bottom-nav > #navCabinet > .nav-icon,
-.bottom-nav > #navCabinet > span:last-child{position:relative !important;z-index:3 !important;display:flex !important;visibility:visible !important;opacity:1 !important;}
-.bottom-nav > #navCabinet > .nav-icon{width:27px !important;height:27px !important;align-items:center !important;justify-content:center !important;color:#e8baff !important;}
-.bottom-nav > #navCabinet > .nav-icon > svg{display:block !important;width:27px !important;height:27px !important;visibility:visible !important;opacity:1 !important;stroke:currentColor !important;}
-.bottom-nav > #navCabinet > span:last-child{display:block !important;color:#e8c5ff !important;font-size:11px !important;line-height:1.2 !important;white-space:nowrap !important;}
-
-
-/* FINAL DECOR TUNING: плавное движение и приглушённое свечение */
-.christmas-overlay{
-  z-index:0 !important;
-  pointer-events:none !important;
-}
-.christmas-item{
-  opacity:.44 !important;
-  filter:
-    brightness(.92)
-    saturate(.88)
-    drop-shadow(0 0 3px rgba(154,125,255,.34))
-    drop-shadow(0 0 7px rgba(255,130,210,.16)) !important;
-  animation:emojiDrift 48s ease-in-out infinite alternate !important;
-  will-change:transform,opacity;
-}
-@media(prefers-reduced-motion:reduce){
-  .christmas-item{animation:none !important;}
-}
-
 </style>
 </head>
 <body>
@@ -3277,7 +3245,9 @@ const NEON_COLORS=[
 ];
 
 function sectorColor(color,index){
- return NEON_COLORS[index%NEON_COLORS.length];
+ return /^#[0-9a-f]{6}$/i.test(color||"")
+  ? color
+  : NEON_COLORS[index%NEON_COLORS.length];
 }
 
 /* Каждая подпись — строго одна строка вдоль радиуса сектора */
@@ -3380,12 +3350,19 @@ function renderWheel(sectors){
 function applySettings(settings){
  appSettings=settings||{};
  const appColor=settings.app_background;
+ const wheelColor=settings.wheel_background;
  const textColor=settings.wheel_text_color;
  if(/^#[0-9a-f]{6}$/i.test(appColor||"")){
   document.body.style.background=`radial-gradient(ellipse at 50% 20%, ${appColor} 0%, ${appColor} 45%, #10091c 100%)`;
  }
- /* Неоновый обод и цвета секторов задаются дизайном колеса */
- document.querySelector(".wheel-frame").style.background="";
+ /* Цвет внутреннего фона рамки колеса задаётся из настроек админки. */
+ const wheelFrame=document.querySelector(".wheel-frame");
+ if(wheelFrame){
+  const innerColor=/^#[0-9a-f]{6}$/i.test(wheelColor||"")?wheelColor:"#080510";
+  wheelFrame.style.background=`linear-gradient(${innerColor},${innerColor}) padding-box, conic-gradient(from 0deg,#9b42d7,#d34bd2,#7851df,#4d8fe8,#a34be0,#9b42d7) border-box`;
+ }
+ const center=document.querySelector("#wheel .center");
+ if(center&&/^#[0-9a-f]{6}$/i.test(wheelColor||""))center.setAttribute("fill",wheelColor);
  if(/^#[0-9a-f]{6}$/i.test(textColor||"")){
   document.documentElement.style.setProperty("--wheel-text-color",textColor);
  }
@@ -4094,6 +4071,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       <path d="m17 5 2 2 3-3"/>
     </svg>
   </span>
-  <span>Мой кабинет</span>
+  <span>Профиль</span>
 </button>
 </nav>
