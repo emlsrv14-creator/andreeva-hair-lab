@@ -2904,9 +2904,40 @@ body.profile-open .christmas-item:nth-child(even){
  opacity:1 !important;
  color:#e8c5ff !important;
 }
+
+/* Экран обязательной подписки */
+#subscriptionGate{
+ position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;
+ padding:28px 22px calc(28px + env(safe-area-inset-bottom));
+ background:radial-gradient(ellipse at 50% 35%,rgba(145,20,220,.28),transparent 55%),linear-gradient(145deg,#05020c 0%,#10051e 55%,#030612 100%);
+}
+#subscriptionGate[hidden]{display:none!important}
+.subscription-card{
+ width:100%;max-width:390px;padding:34px 25px;border:1px solid rgba(217,181,109,.42);border-radius:25px;
+ background:linear-gradient(145deg,rgba(35,22,47,.96),rgba(12,8,20,.98));
+ box-shadow:0 0 35px rgba(145,20,220,.22),inset 0 0 24px rgba(217,181,109,.04);
+}
+.subscription-mark{font-size:34px;color:#e8c879;margin-bottom:15px;text-shadow:0 0 18px rgba(232,200,121,.45)}
+.subscription-card h2{margin:0 0 12px;color:#f5dfb0;font-size:23px;letter-spacing:.3px}
+.subscription-card p{color:#d8c9e2;line-height:1.55;font-size:14px;margin:0 0 22px}
+.subscription-card a{display:flex;align-items:center;justify-content:center;min-height:48px;margin-bottom:11px;border:1px solid rgba(232,200,121,.65);border-radius:14px;color:#171020;background:linear-gradient(110deg,#f1d99b,#c69b50);font-weight:700;text-decoration:none}
+#subscriptionCheckButton{width:100%;min-height:48px;border:1px solid rgba(194,145,255,.55);border-radius:14px;background:rgba(116,65,158,.22);color:#f4eaff;font-weight:700;font-size:14px}
+#subscriptionCheckButton:disabled{opacity:.6}
+#subscriptionGateStatus{min-height:20px;margin:14px 0 0;color:#d9b56d;font-size:12px;line-height:1.4}
+
 </style>
 </head>
 <body>
+<div id="subscriptionGate" role="dialog" aria-modal="true" aria-labelledby="subscriptionGateTitle">
+ <div class="subscription-card">
+  <div class="subscription-mark">✦</div>
+  <h2 id="subscriptionGateTitle">Доступ к ANDREEVA HAIR LAB</h2>
+  <p>Чтобы пользоваться приложением, подпишись на наш Telegram-канал. После подписки нажми кнопку проверки.</p>
+  <a href="https://t.me/andreevahairlab" target="_blank" rel="noopener">Подписаться на канал</a>
+  <button id="subscriptionCheckButton" type="button" onclick="refreshSubscriptionAccess()">Проверить подписку</button>
+  <div id="subscriptionGateStatus" aria-live="polite">Проверяем подписку…</div>
+ </div>
+</div>
 <div class="christmas-overlay" aria-hidden="true">
   <span class="christmas-item tree-a">🎄</span>
   <span class="christmas-item star-a">⭐</span>
@@ -3215,6 +3246,29 @@ body.profile-open .christmas-item:nth-child(even){
 </div>
 <script>
 const tg=window.Telegram?.WebApp||null;
+let appAccessGranted=false;
+function hasAppAccess(){return appAccessGranted;}
+function lockAppForSubscription(message){
+ appAccessGranted=false;
+ const gate=document.getElementById("subscriptionGate");
+ if(gate)gate.hidden=false;
+ const status=document.getElementById("subscriptionGateStatus");
+ if(status)status.textContent=message||"Подписка не подтверждена. Подпишись на канал и проверь ещё раз.";
+}
+async function recheckActiveSubscription(){
+ if(!appAccessGranted||!tg?.initData||document.hidden)return;
+ try{
+  const response=await fetch("/api/participant/access",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData}),cache:"no-store"
+  });
+  const data=await response.json();
+  if(!response.ok||!data.subscribed)lockAppForSubscription(data.detail||"Подписка не найдена. Подпишись на канал и нажми проверку.");
+ }catch(error){
+  lockAppForSubscription("Не удалось подтвердить подписку. Доступ временно закрыт. Нажми «Проверить подписку».");
+ }
+}
+
 if(tg){tg.ready();tg.expand();}
 const SHARE_URL="https://t.me/andreevawheelbot";
 const SHARE_TEXT="Попробуй получить подарок от ANDREEVA HAIR LAB 💜";
@@ -3237,17 +3291,17 @@ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
 
 /* Dark Luxury Violet — спокойная сливово-фиолетовая палитра */
-const NEON_COLORS=[
- "#241632", // глубокая слива
- "#302044", // тёмный фиолетовый
- "#3B2854", // аметист
- "#493365"  // приглушённая лаванда
+const DARK_LUXURY_COLORS=[
+ "#241A30", // глубокая сливовая тень
+ "#30213D", // тёмный баклажановый
+ "#3B2A4B", // приглушённый аметист
+ "#49365A"  // мягкий сливово-фиолетовый
 ];
 
 function sectorColor(color,index){
  return /^#[0-9a-f]{6}$/i.test(color||"")
   ? color
-  : NEON_COLORS[index%NEON_COLORS.length];
+  : DARK_LUXURY_COLORS[index%DARK_LUXURY_COLORS.length];
 }
 
 /* Каждая подпись — строго одна строка вдоль радиуса сектора */
@@ -3402,7 +3456,7 @@ async function loadWheelConfig(){
   const controller=new AbortController();
   const timeoutId=setTimeout(()=>controller.abort(),8000);
   let response;
-  try{response=await fetch("/api/wheel/config",{signal:controller.signal,cache:"no-store"});}
+  try{response=await fetch("/api/wheel/config?init_data="+encodeURIComponent(tg?.initData||""),{signal:controller.signal,cache:"no-store"});}
   finally{clearTimeout(timeoutId);}
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось загрузить колесо");
@@ -3467,22 +3521,65 @@ function findPrizeSector(data){
  )||null;
 }
 async function registerMiniAppParticipant(){
- if(!tg||!tg.initData)return;
+ const gate=document.getElementById("subscriptionGate");
+ const status=document.getElementById("subscriptionGateStatus");
+ const button=document.getElementById("subscriptionCheckButton");
+ gate.hidden=false;
+ if(!tg||!tg.initData){status.textContent="Открой приложение через Telegram-бота.";return;}
+ button.disabled=true;
+ status.textContent="Проверяем подписку…";
  try{
   const response=await fetch("/api/participant/register",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
+   method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
   const data=await response.json();
-  if(!response.ok)throw new Error(data.detail||"Не удалось зарегистрировать участника");
-  if(!data.consent){
-   document.getElementById("participantConsentOverlay").style.display="flex";
+  if(!response.ok)throw new Error(data.detail||"Не удалось проверить подписку");
+  if(!data.subscribed){
+   appAccessGranted=false;
+   status.textContent="Подписка пока не найдена. Подпишись на канал и нажми проверку.";
+   return;
   }
+  appAccessGranted=true;
+  gate.hidden=true;
+  await loadWheelConfig();
+  showPrizes();
+  if(!data.consent)document.getElementById("participantConsentOverlay").style.display="flex";
  }catch(error){
-  console.error("Participant registration:",error);
-  setStatus("Не удалось подготовить участие. Закрой и снова открой приложение через бота.");
- }
+  appAccessGranted=false;
+  status.textContent=error.message||"Не удалось проверить подписку. Попробуй позже.";
+  console.error("Participant access:",error);
+ }finally{button.disabled=false;}
+}
+
+async function refreshSubscriptionAccess(){
+ const status=document.getElementById("subscriptionGateStatus");
+ const button=document.getElementById("subscriptionCheckButton");
+ if(!tg||!tg.initData){status.textContent="Открой приложение через Telegram-бота.";return;}
+ button.disabled=true;status.textContent="Проверяем подписку…";
+ try{
+  const response=await fetch("/api/participant/access",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Не удалось проверить подписку");
+  if(!data.subscribed){status.textContent="Подписка пока не найдена. Подпишись и попробуй ещё раз.";return;}
+  appAccessGranted=true;
+  document.getElementById("subscriptionGate").hidden=true;
+  const registration=await fetch("/api/participant/register",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({init_data:tg.initData})
+  });
+  const registered=await registration.json();
+  if(!registration.ok||!registered.subscribed)throw new Error(registered.detail||"Не удалось открыть приложение");
+  await loadWheelConfig();showPrizes();
+  if(!registered.consent)document.getElementById("participantConsentOverlay").style.display="flex";
+ }catch(error){
+  appAccessGranted=false;
+  document.getElementById("subscriptionGate").hidden=false;
+  status.textContent=error.message||"Проверка временно недоступна. Попробуй позже.";
+ }finally{button.disabled=false;}
 }
 
 async function acceptParticipantConsent(){
@@ -3517,6 +3614,7 @@ function declineParticipantConsent(){
 }
 
 async function spin(){
+ if(!hasAppAccess())return;
  if(spinning)return;
  if(!tg||!tg.initData){
   setStatus("Открой колесо через Telegram-бота @andreevawheelbot.");
@@ -3635,6 +3733,7 @@ function setActiveNav(activeId){
 }
 function showHome(){showPrizes();}
 function showPrizes(){
+ if(!hasAppAccess())return;
  document.body.classList.remove("profile-open");
  document.getElementById("bookingSection").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
@@ -3644,6 +3743,7 @@ function showPrizes(){
  setActiveNav("navPrizes");
 }
 function showInformation(){
+ if(!hasAppAccess())return;
  document.body.classList.remove("profile-open");
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
@@ -3653,6 +3753,7 @@ function showInformation(){
  setActiveNav("navInformation");
 }
 async function openClientCabinet(){
+ if(!hasAppAccess())return;
  document.body.classList.add("profile-open");
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
@@ -3727,6 +3828,7 @@ function closeCoinInfo(event){
 }
 let bookingCalendarInitialized=false;
 function openBooking(){
+ if(!hasAppAccess())return;
  document.body.classList.remove("profile-open");
  if(!bookingCalendarInitialized){bookingCalendarInitialized=true;initBookingCalendar();}
  document.getElementById("overlay").style.display="none";
@@ -3782,7 +3884,7 @@ async function loadCalendarDates(){
 
  try{
   const response=await fetch(
-   `/api/booking/dates?start_date=${startDate}&end_date=${endDate}`
+   `/api/booking/dates?start_date=${startDate}&end_date=${endDate}&init_data=${encodeURIComponent(tg?.initData||"")}`
   );
   const data=await response.json();
 
@@ -3915,7 +4017,7 @@ async function loadBookingSlots(date){
 
  try{
   const response=await fetch(
-   "/api/booking/slots/"+encodeURIComponent(date)
+   "/api/booking/slots/"+encodeURIComponent(date)+"?init_data="+encodeURIComponent(tg?.initData||"")
   );
 
   const data=await response.json();
@@ -3981,6 +4083,7 @@ function showBookingNotice(title,message){
 }
 
 async function sendBooking(){
+ if(!hasAppAccess())return;
  const status=document.getElementById("bookingStatus");
  if(!tg||!tg.initData){
   status.textContent="Открой приложение через Telegram.";
@@ -4041,9 +4144,13 @@ async function sendBooking(){
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
- loadWheelConfig();
- showPrizes();
+ const gate=document.getElementById("subscriptionGate");
+ if(gate)gate.hidden=false;
+ if(tg?.ready)tg.ready();
  registerMiniAppParticipant();
+ window.addEventListener("focus",recheckActiveSubscription);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)recheckActiveSubscription();});
+ setInterval(recheckActiveSubscription,30000);
 });
 
 </script>
