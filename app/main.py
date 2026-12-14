@@ -69,18 +69,18 @@ TIMEZONE = ZoneInfo("Europe/Moscow")
 
 
 DEFAULT_WHEEL_PRIZES = [
-    {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 12, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 2, "name": "Купон на 1 000 ₽", "code": "ЛЕПЕСТОК1000", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 3, "name": "Холодный уход", "code": "ШЁЛК", "weight": 12, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 4, "name": "Скидка 10%", "code": "КОМЕТА10", "weight": 12, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 5, "name": "Скидка 15%", "code": "ЖЕМЧУГ15", "weight": 7, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 6, "name": "Скидка 20%", "code": "МАГИЯ20", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 7, "name": "Бесплатная услуга", "code": "FREE_SERVICE", "weight": 1, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 8, "name": "Шампунь Tefia", "code": "TEFIA_SHAMPOO", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 9, "name": "Маска Tefia", "code": "TEFIA_MASK", "weight": 6, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 10, "name": "Расчёска Zinger", "code": "ZINGER_COMB", "weight": 10, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 11, "name": "Набор резинок", "code": "HAIR_TIES", "weight": 13, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 12, "name": "Скидка 5%", "code": "DISCOUNT5", "weight": 9, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 12, "max_wins": None, "is_active": True, "color": "#241A30"},
+    {"sector_index": 2, "name": "Купон на 1 000 ₽", "code": "ЛЕПЕСТОК1000", "weight": 6, "max_wins": None, "is_active": True, "color": "#30213D"},
+    {"sector_index": 3, "name": "Холодный уход", "code": "ШЁЛК", "weight": 12, "max_wins": None, "is_active": True, "color": "#3B2A4B"},
+    {"sector_index": 4, "name": "Скидка 10%", "code": "КОМЕТА10", "weight": 12, "max_wins": None, "is_active": True, "color": "#49365A"},
+    {"sector_index": 5, "name": "Скидка 15%", "code": "ЖЕМЧУГ15", "weight": 7, "max_wins": None, "is_active": True, "color": "#241A30"},
+    {"sector_index": 6, "name": "Скидка 20%", "code": "МАГИЯ20", "weight": 6, "max_wins": None, "is_active": True, "color": "#30213D"},
+    {"sector_index": 7, "name": "Бесплатная услуга", "code": "FREE_SERVICE", "weight": 1, "max_wins": None, "is_active": True, "color": "#3B2A4B"},
+    {"sector_index": 8, "name": "Шампунь Tefia", "code": "TEFIA_SHAMPOO", "weight": 6, "max_wins": None, "is_active": True, "color": "#49365A"},
+    {"sector_index": 9, "name": "Маска Tefia", "code": "TEFIA_MASK", "weight": 6, "max_wins": None, "is_active": True, "color": "#241A30"},
+    {"sector_index": 10, "name": "Расчёска Zinger", "code": "ZINGER_COMB", "weight": 10, "max_wins": None, "is_active": True, "color": "#30213D"},
+    {"sector_index": 11, "name": "Набор резинок", "code": "HAIR_TIES", "weight": 13, "max_wins": None, "is_active": True, "color": "#3B2A4B"},
+    {"sector_index": 12, "name": "Скидка 5%", "code": "DISCOUNT5", "weight": 9, "max_wins": None, "is_active": True, "color": "#49365A"},
 ]
 
 DEFAULT_APP_SETTINGS = {
@@ -115,6 +115,44 @@ def require_admin(init_data):
     user = verify_telegram_data(init_data)
     if not is_admin(user.get("id")):
         raise HTTPException(status_code=403, detail="Access denied")
+    return user
+
+
+async def ensure_channel_subscription(telegram_id: int) -> bool:
+    """Проверяет подписку в Telegram. При ошибке запрещает доступ."""
+    if not bot or not CHANNEL_ID:
+        raise HTTPException(
+            status_code=503,
+            detail="Проверка подписки временно недоступна. Попробуй позже.",
+        )
+    try:
+        member = await bot.get_chat_member(
+            chat_id=CHANNEL_ID,
+            user_id=int(telegram_id),
+        )
+    except Exception as error:
+        print(f"Subscription check error for {telegram_id}: {type(error).__name__}")
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось проверить подписку. Попробуй позже.",
+        )
+
+    return (
+        member.status in ("creator", "administrator", "member")
+        or (
+            member.status == "restricted"
+            and getattr(member, "is_member", False)
+        )
+    )
+
+
+async def require_channel_subscription(init_data: str):
+    user = verify_telegram_data(init_data)
+    if not await ensure_channel_subscription(int(user["id"])):
+        raise HTTPException(
+            status_code=403,
+            detail="Для доступа к приложению подпишись на канал @andreevahairlab.",
+        )
     return user
 
 
@@ -659,6 +697,25 @@ def init_wheel_db():
                 ON CONFLICT (setting_key) DO NOTHING
             """, (migration_key,))
 
+        # Однократная миграция цветов секторов к актуальному стилю Dark Luxury Violet.
+        # Не меняет названия, веса, активность, лимиты или уже выданные призы.
+        color_migration_key = "wheel_dark_luxury_violet_v1"
+        color_migration_done = conn.execute(
+            "SELECT 1 FROM app_settings WHERE setting_key = %s",
+            (color_migration_key,),
+        ).fetchone()
+        if not color_migration_done:
+            dark_luxury_colors = ("#241A30", "#30213D", "#3B2A4B", "#49365A")
+            for sector_index in range(1, 13):
+                conn.execute(
+                    "UPDATE wheel_prizes SET color = %s, updated_at = NOW() WHERE sector_index = %s",
+                    (dark_luxury_colors[(sector_index - 1) % len(dark_luxury_colors)], sector_index),
+                )
+            conn.execute(
+                "INSERT INTO app_settings (setting_key, setting_value) VALUES (%s, 'true'::jsonb) ON CONFLICT (setting_key) DO NOTHING",
+                (color_migration_key,),
+            )
+
         # Добавляем настройки приложения, если их ещё нет.
         for key, value in DEFAULT_APP_SETTINGS.items():
             conn.execute("""
@@ -940,7 +997,8 @@ async def admin_membership_events(request: AdminRequest):
 # ---------------------------------------------------------
 
 @app.get("/api/booking/slots/{booking_date}")
-def booking_slots(booking_date: str):
+async def booking_slots(booking_date: str, init_data: str):
+    await require_channel_subscription(init_data)
     try:
         selected_date = date.fromisoformat(booking_date)
         return {"slots": get_available_slots(selected_date)}
@@ -953,7 +1011,8 @@ def booking_slots(booking_date: str):
         )
 
 @app.get("/api/booking/dates")
-def booking_dates(start_date: str, end_date: str):
+async def booking_dates(start_date: str, end_date: str, init_data: str):
+    await require_channel_subscription(init_data)
     try:
         selected_start = date.fromisoformat(start_date)
         selected_end = date.fromisoformat(end_date)
@@ -980,7 +1039,8 @@ def booking_dates(start_date: str, end_date: str):
 
 
 @app.get("/api/booking/services")
-def booking_services():
+async def booking_services(init_data: str):
+    await require_channel_subscription(init_data)
     try:
         return {"services": list_services(active_only=True)}
     except Exception:
@@ -993,7 +1053,7 @@ def booking_services():
 
 @app.post("/api/booking/create")
 async def booking_create(request: BookingRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
 
     try:
         result = create_appointment(
@@ -1041,7 +1101,7 @@ async def booking_create(request: BookingRequest):
 
 @app.post("/api/client/bonuses")
 async def client_bonuses(request: AdminRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
     telegram_id = int(user["id"])
     return {
         "balance": get_bonus_balance(telegram_id),
@@ -1050,7 +1110,7 @@ async def client_bonuses(request: AdminRequest):
 
 @app.post("/api/client/history")
 async def client_history(request: AdminRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
     telegram_id = int(user["id"])
 
     try:
@@ -1062,7 +1122,7 @@ async def client_history(request: AdminRequest):
         )
 @app.post("/api/client/marketing-consent")
 async def client_marketing_consent(request: ClientMarketingConsentRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
     return set_marketing_consent(
         int(user["id"]),
         request.consent,
@@ -1071,7 +1131,7 @@ async def client_marketing_consent(request: ClientMarketingConsentRequest):
 
 @app.post("/api/client/appointment-request")
 async def client_appointment_request(request: ClientAppointmentRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
     try:
         return create_appointment_request(
             appointment_id=request.appointment_id,
@@ -1090,7 +1150,7 @@ async def client_appointment_request(request: ClientAppointmentRequest):
 
 @app.post("/api/client/bonuses/redeem")
 async def client_redeem_bonuses(request: ClientBonusRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
     try:
         return redeem_bonuses(
             telegram_id=int(user["id"]),
@@ -1139,7 +1199,8 @@ def db_health():
 
 
 @app.get("/api/wheel/config")
-def wheel_public_config():
+async def wheel_public_config(init_data: str):
+    await require_channel_subscription(init_data)
     if not DATABASE_URL:
         raise HTTPException(
             status_code=503,
@@ -1157,7 +1218,8 @@ def wheel_public_config():
         )
 
 @app.get("/api/admin/debug-wheel")
-def debug_wheel():
+async def debug_wheel(init_data: str):
+    await require_channel_subscription(init_data)
     if not DATABASE_URL:
         raise HTTPException(status_code=503, detail="Database unavailable")
 
@@ -1441,6 +1503,10 @@ async def admin_settings_save(request: AdminSettingsSaveRequest):
 async def register_mini_app_participant(request: AdminRequest):
     user = verify_telegram_data(request.init_data)
     telegram_id = int(user["id"])
+
+    if not await ensure_channel_subscription(telegram_id):
+        return {"registered": False, "subscribed": False, "consent": False}
+
     first_name = str(user.get("first_name") or "").strip()
     last_name = str(user.get("last_name") or "").strip()
     name = " ".join(part for part in (first_name, last_name) if part) or None
@@ -1458,19 +1524,25 @@ async def register_mini_app_participant(request: AdminRequest):
                 name = EXCLUDED.name,
                 username = EXCLUDED.username
         """, (telegram_id, name, username))
-
         participant = conn.execute("""
             SELECT consent_at
             FROM participants
             WHERE telegram_id = %s
         """, (telegram_id,)).fetchone()
 
-    return {"registered": True, "consent": bool(participant and participant[0])}
+    return {"registered": True, "subscribed": True, "consent": bool(participant and participant[0])}
+
+
+@app.post("/api/participant/access")
+async def check_mini_app_access(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    subscribed = await ensure_channel_subscription(int(user["id"]))
+    return {"subscribed": subscribed}
 
 
 @app.post("/api/participant/consent")
 async def accept_mini_app_consent(request: AdminRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
     telegram_id = int(user["id"])
 
     if not DATABASE_URL:
@@ -1506,7 +1578,7 @@ async def accept_mini_app_consent(request: AdminRequest):
 
 @app.post("/api/spin")
 async def spin(request: SpinRequest):
-    user = verify_telegram_data(request.init_data)
+    user = await require_channel_subscription(request.init_data)
     telegram_id = int(user["id"])
 
     # Сначала проверяем участника и наличие ранее выданного приза.
@@ -1537,40 +1609,6 @@ async def spin(request: SpinRequest):
             "sector_index": old_sector,
             "already_played": True,
         }
-
-    # Проверяем подписку непосредственно перед новой выдачей.
-    if not bot:
-        raise HTTPException(
-            status_code=503,
-            detail="Проверка подписки временно недоступна",
-        )
-
-    try:
-        member = await bot.get_chat_member(
-            chat_id=CHANNEL_ID,
-            user_id=telegram_id,
-        )
-
-        subscribed = (
-            member.status in ("creator", "administrator", "member")
-            or (
-                member.status == "restricted"
-                and getattr(member, "is_member", False)
-            )
-        )
-
-    except Exception as error:
-        print(f"Subscription check error: {error}")
-        raise HTTPException(
-            status_code=503,
-            detail="Не удалось проверить подписку. Попробуй позже.",
-        )
-
-    if not subscribed:
-        raise HTTPException(
-            status_code=403,
-            detail="Для получения приза необходимо подписаться на канал",
-        )
 
     # Повторно проверяем участника под блокировкой,
     # чтобы исключить повторную выдачу при одновременных запросах.
@@ -1709,29 +1747,6 @@ def index():
 
     with open(html_path, "r", encoding="utf-8") as file:
         html = file.read()
-
-    try:
-        wheel_config = get_public_wheel_config()
-    except Exception:
-        import traceback
-        traceback.print_exc()
-        wheel_config = {
-            "wheel_enabled": True,
-            "sectors": [],
-        }
-
-    config_json = json.dumps(
-        wheel_config,
-        ensure_ascii=False
-    ).replace("</", "<\\/")
-
-    initial_script = (
-        "<script>window.__INITIAL_WHEEL_CONFIG__="
-        + config_json
-        + ";</script>"
-    )
-
-    html = html.replace("</head>", initial_script + "</head>", 1)
 
     return HTMLResponse(content=html)
 
