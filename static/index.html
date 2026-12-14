@@ -2592,10 +2592,10 @@ body{
 }
 
 #bookingSection .calendar-day.available{
- background:rgba(133,83,174,.25);
- border-color:rgba(190,148,225,.55);
- color:#f0dcff;
- box-shadow:0 0 7px rgba(164,103,214,.12);
+ background:linear-gradient(145deg,rgba(255,91,184,.34),rgba(176,65,147,.28));
+ border-color:rgba(255,145,211,.78);
+ color:#ffe2f3;
+ box-shadow:0 0 9px rgba(255,92,181,.24),inset 0 0 8px rgba(255,160,216,.08);
 }
 
 #bookingSection .calendar-day.selected{
@@ -3081,6 +3081,22 @@ body.profile-open .christmas-item:nth-child(even){
 
   <div class="cabinet-footer">WITH LOVE · ANDREEVA HAIR LAB</div>
 
+ </div>
+</div>
+
+<div id="rescheduleModal" style="display:none;position:fixed;inset:0;z-index:120;background:rgba(5,2,14,.88);align-items:center;justify-content:center;padding:18px;">
+ <div style="width:min(100%,390px);padding:20px;border:1px solid rgba(255,145,211,.55);border-radius:18px;background:linear-gradient(145deg,#24132d,#100b19);color:#fff;text-align:left;box-shadow:0 15px 50px rgba(0,0,0,.5);">
+  <div style="font-size:10px;letter-spacing:2px;color:#ff9bd5;">ANDREEVA HAIR LAB</div>
+  <h3 style="margin:8px 0 14px;color:#ffe0f2;">Перенести запись</h3>
+  <label for="rescheduleDate" style="display:block;margin:8px 0 5px;font-size:12px;">Новая дата</label>
+  <input id="rescheduleDate" type="date" style="width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,145,211,.35);background:#130d1c;color:#fff;">
+  <label for="rescheduleSlot" style="display:block;margin:12px 0 5px;font-size:12px;">Свободное время</label>
+  <select id="rescheduleSlot" style="width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,145,211,.35);background:#130d1c;color:#fff;"><option value="">Сначала выбери дату</option></select>
+  <div id="rescheduleStatus" style="min-height:18px;margin-top:8px;font-size:11px;color:#e8cde4;"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;">
+   <button type="button" onclick="closeRescheduleModal()" style="flex:1;background:transparent;color:#ead9ec;border:1px solid rgba(255,255,255,.2);">Назад</button>
+   <button type="button" onclick="submitRescheduleRequest()" style="flex:1;background:linear-gradient(105deg,#d95ca9,#9b58cf);color:#fff;border:1px solid #eea8d7;">Отправить запрос</button>
+  </div>
  </div>
 </div>
 
@@ -3787,7 +3803,7 @@ async function openClientCabinet(){
    history.textContent="Пока операций с коинами нет.";
   }else{
    history.innerHTML=data.history.map(item=>
-    `<div class="notice"><strong>${escapeHtml(item.description||item.transaction_type||"Операция")}</strong> — ${Number(item.amount||0)} коинов<br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small></div>`
+    `<div class="notice"><strong>${escapeHtml(item.description||item.transaction_type||"Операция")}</strong> — ${item.transaction_type==="redeem"?"−":"+"}${Number(item.amount||0)} коинов<br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small></div>`
    ).join("");
   }
  }catch(error){
@@ -3805,14 +3821,74 @@ async function openClientCabinet(){
   if(!appointments.length){
    bookingHistory.textContent="Пока посещений и записей нет.";
   }else{
-   bookingHistory.innerHTML=appointments.map(item=>
-    `<div class="notice"><strong>${item.starts_at&&!isNaN(new Date(item.starts_at).getTime())?new Date(item.starts_at).toLocaleString("ru-RU"):"Дата не указана"}</strong><br>${escapeHtml(item.services||"Услуги не указаны")}<br>Статус: ${escapeHtml(item.status||"не указан")}<br>Оплачено: ${Number(item.actual_amount||0)} ₽</div>`
-   ).join("");
+   const statusLabels={pending:"Ожидает подтверждения",confirmed:"Подтверждена",attended:"Посещение состоялось",cancelled:"Отменена",rejected:"Отклонена",no_show:"Неявка",expired:"Истекла"};
+   bookingHistory.innerHTML=appointments.map(item=>{
+    const canManage=item.status==="confirmed";
+    const dateText=item.starts_at&&!isNaN(new Date(item.starts_at).getTime())?new Date(item.starts_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",hourCycle:"h23"}):"Дата не указана";
+    return `<div class="notice"><strong>${escapeHtml(dateText)}</strong><br>${escapeHtml(item.services||"Услуги не указаны")}<br>Статус: ${escapeHtml(statusLabels[item.status]||item.status||"не указан")}<br>Примерная стоимость: ${item.estimated_min!=null&&item.estimated_max!=null?Number(item.estimated_min).toLocaleString("ru-RU")+"–"+Number(item.estimated_max).toLocaleString("ru-RU")+" ₽":"уточняется"}<br>Оплачено: ${Number(item.actual_amount||0)} ₽${canManage?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button type="button" class="cabinet-info-button" onclick="requestAppointmentChange(${Number(item.appointment_id)},'cancel')">Отменить запись</button><button type="button" class="cabinet-info-button" onclick="openRescheduleModal(${Number(item.appointment_id)})">Перенести запись</button></div>`:""}</div>`;
+   }).join("");
   }
  }catch(error){
   bookingHistory.textContent="Не удалось загрузить историю посещений.";
  }
 }
+let rescheduleAppointmentId=null;
+function openRescheduleModal(appointmentId){
+ if(!tg?.initData)return;
+ rescheduleAppointmentId=Number(appointmentId);
+ const modal=document.getElementById("rescheduleModal");
+ const dateInput=document.getElementById("rescheduleDate");
+ const today=getMoscowToday();
+ dateInput.min=today;dateInput.value="";
+ document.getElementById("rescheduleSlot").innerHTML='<option value="">Сначала выбери дату</option>';
+ document.getElementById("rescheduleStatus").textContent="Выбери дату — покажем свободные окна.";
+ modal.style.display="flex";
+ dateInput.onchange=loadRescheduleSlots;
+}
+function closeRescheduleModal(){
+ const modal=document.getElementById("rescheduleModal");if(modal)modal.style.display="none";
+ rescheduleAppointmentId=null;
+}
+async function loadRescheduleSlots(){
+ const date=document.getElementById("rescheduleDate").value;
+ const select=document.getElementById("rescheduleSlot");
+ const status=document.getElementById("rescheduleStatus");
+ select.innerHTML='<option value="">Загружаем…</option>';
+ if(!date)return;
+ try{
+  const response=await fetch("/api/booking/slots/"+encodeURIComponent(date)+"?init_data="+encodeURIComponent(tg?.initData||""));
+  const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось загрузить время");
+  const slots=data.slots||[];
+  if(!slots.length){select.innerHTML='<option value="">Нет свободного времени</option>';status.textContent="На эту дату нет доступных окон.";return;}
+  select.innerHTML='<option value="">Выбери время</option>'+slots.map(slot=>{
+   const time=new Date(slot.starts_at).toLocaleTimeString("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+   return `<option value="${escapeHtml(slot.starts_at)}">${time} · ${Number(slot.duration_hours)} ч.</option>`;
+  }).join("");
+  status.textContent="Запрос отправится мастеру на подтверждение.";
+ }catch(error){select.innerHTML='<option value="">Ошибка загрузки</option>';status.textContent=error.message;}
+}
+async function submitRescheduleRequest(){
+ const requestedStartsAt=document.getElementById("rescheduleSlot").value;
+ const status=document.getElementById("rescheduleStatus");
+ if(!rescheduleAppointmentId||!requestedStartsAt){status.textContent="Выбери доступное время.";return;}
+ try{
+  const response=await fetch("/api/client/appointment-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({init_data:tg.initData,appointment_id:rescheduleAppointmentId,request_type:"reschedule",requested_starts_at:requestedStartsAt})});
+  const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось отправить запрос");
+  closeRescheduleModal();alert("Запрос на перенос отправлен мастеру. Ты получишь уведомление после решения.");
+  await openClientCabinet();
+ }catch(error){status.textContent=error.message||"Ошибка отправки запроса";}
+}
+async function requestAppointmentChange(appointmentId,requestType){
+ if(requestType!=="cancel"||!tg?.initData)return;
+ if(!confirm("Отправить мастеру запрос на отмену записи? Отмена вступит в силу после подтверждения."))return;
+ try{
+  const response=await fetch("/api/client/appointment-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({init_data:tg.initData,appointment_id:appointmentId,request_type:"cancel",requested_starts_at:null})});
+  const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось отправить запрос");
+  alert("Запрос отправлен мастеру. Ты получишь уведомление после решения.");
+  await openClientCabinet();
+ }catch(error){alert(error.message||"Ошибка отправки запроса");}
+}
+
 function openCoinInfo(){
  const modal=document.getElementById("coinInfoModal");
  if(!modal)return;
@@ -4132,10 +4208,11 @@ async function sendBooking(){
   });
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку");
-  status.textContent="Заявка №"+data.appointment_id+" отправлена! Мастер подтвердит запись. 💜";
+  status.textContent="Заявка №"+data.appointment_id+" отправлена! Мастер подтвердит запись. 💜"+(data.client_notification_sent===false?" Не удалось отправить сообщение в Telegram — проверь, что ты запускала бота командой /start.":"");
   selectedBookingSlot=null;
   document.getElementById("bookingSlots").innerHTML="";
   document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>item.checked=false);
+  await loadCalendarDates();
  }catch(error){
   status.textContent=error.message;
  }finally{
