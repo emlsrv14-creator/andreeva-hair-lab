@@ -16,9 +16,9 @@ from aiogram import Bot, Dispatcher, Router, F
 from aiogram.filters import CommandStart, Command
 from aiogram.types import (
     Message, CallbackQuery, InlineKeyboardMarkup,
-    InlineKeyboardButton, WebAppInfo,
+    InlineKeyboardButton, WebAppInfo, Update, ChatMemberUpdated,
 )
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
 from pydantic import BaseModel
@@ -63,6 +63,7 @@ ADMIN_TELEGRAM_ID = os.getenv("ADMIN_TELEGRAM_ID")
 ADMIN_TELEGRAM_IDS = os.getenv("ADMIN_TELEGRAM_IDS", "")
 EXTRA_ADMIN_IDS = {"1166841393"}
 CHANNEL_ID = os.getenv("CHANNEL_ID", "@andreevahairlab")
+TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 WEBAPP_URL = "https://graceful-sparkle-production-573e5804.up.railway.app/"
 TIMEZONE = ZoneInfo("Europe/Moscow")
 
@@ -277,6 +278,60 @@ async def decline_consent(callback: CallbackQuery):
     await callback.message.answer(
         "Понимаю. Если передумаешь, снова нажми /start."
     )
+
+
+@router.chat_member()
+async def track_channel_membership(event: ChatMemberUpdated):
+    """Сохраняет изменения статуса участников канала, где бот администратор."""
+    if not DATABASE_URL:
+        return
+
+    # Принимаем события только от целевого канала, а не от любых чатов.
+    configured_channel = str(CHANNEL_ID or "").strip()
+    event_username = (event.chat.username or "").strip().lstrip("@")
+    configured_username = configured_channel.lstrip("@")
+    if configured_channel.startswith("-"):
+        if str(event.chat.id) != configured_channel:
+            return
+    elif configured_username and event_username.lower() != configured_username.lower():
+        return
+
+    member = event.new_chat_member.user
+    old_status = event.old_chat_member.status
+    new_status = event.new_chat_member.status
+
+    # Не записываем обновления, которые не меняют факт членства.
+    member_statuses = {"creator", "administrator", "member"}
+    old_is_member = old_status in member_statuses or (
+        old_status == "restricted"
+        and getattr(event.old_chat_member, "is_member", False)
+    )
+    new_is_member = new_status in member_statuses or (
+        new_status == "restricted"
+        and getattr(event.new_chat_member, "is_member", False)
+    )
+    if old_is_member == new_is_member:
+        return
+
+    event_type = "subscribed" if new_is_member else "unsubscribed"
+    event_at = event.date
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute(
+            """INSERT INTO participants (telegram_id, name, username)
+               VALUES (%s, %s, %s)
+               ON CONFLICT (telegram_id) DO UPDATE SET
+                 name = EXCLUDED.name, username = EXCLUDED.username""",
+            (member.id, member.full_name, member.username),
+        )
+        conn.execute(
+            """INSERT INTO channel_membership_events
+               (telegram_id, username, full_name, event_type,
+                old_status, new_status, event_at, chat_id)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+            (member.id, member.username, member.full_name, event_type,
+             old_status, new_status, event_at, event.chat.id),
+        )
 
 
 # ---------------------------------------------------------
@@ -753,12 +808,46 @@ async def lifespan(app):
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS coupon_used BOOLEAN DEFAULT FALSE
             """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS channel_membership_events (
+                    id BIGSERIAL PRIMARY KEY,
+                    telegram_id BIGINT NOT NULL,
+                    username TEXT,
+                    full_name TEXT,
+                    event_type TEXT NOT NULL CHECK (event_type IN ('subscribed', 'unsubscribed')),
+                    old_status TEXT,
+                    new_status TEXT,
+                    event_at TIMESTAMPTZ NOT NULL,
+                    chat_id BIGINT
+                )
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_channel_membership_events_time
+                ON channel_membership_events (event_at DESC)
+            """)
 
         init_booking_db()
         init_wheel_db()
 
         polling_task = None
     reminders_task = None
+
+    webhook_enabled = os.getenv("TELEGRAM_WEBHOOK_ENABLED", "false").strip().lower() == "true"
+    webhook_base_url = os.getenv("TELEGRAM_WEBHOOK_URL", "").strip().rstrip("/")
+    if webhook_enabled:
+        if not bot or not TELEGRAM_WEBHOOK_SECRET or not webhook_base_url:
+            raise RuntimeError(
+                "Webhook enabled but BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET or TELEGRAM_WEBHOOK_URL is missing"
+            )
+        await bot.set_webhook(
+            url=f"{webhook_base_url}/telegram/webhook",
+            secret_token=TELEGRAM_WEBHOOK_SECRET,
+            allowed_updates=dp.resolve_used_update_types(),
+            drop_pending_updates=False,
+        )
+        print("Telegram webhook configured; allowed updates:", dp.resolve_used_update_types())
+    else:
+        print("Telegram webhook is disabled; no Telegram updates will be consumed by this service")
 
     try:
         yield
@@ -772,6 +861,62 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.mount("/static", StaticFiles(directory=os.path.join(ROOT, "static")), name="static")
+
+
+@app.post("/telegram/webhook")
+async def telegram_webhook(request: Request):
+    """Принимает Telegram updates. Webhook включается отдельно при миграции."""
+    if not bot or not TELEGRAM_WEBHOOK_SECRET:
+        raise HTTPException(status_code=503, detail="Telegram webhook is not configured")
+
+    supplied_secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+    if not hmac.compare_digest(supplied_secret, TELEGRAM_WEBHOOK_SECRET):
+        raise HTTPException(status_code=403, detail="Invalid webhook secret")
+
+    try:
+        payload = await request.json()
+        update = Update.model_validate(payload, context={"bot": bot})
+        await dp.feed_update(bot, update)
+    except HTTPException:
+        raise
+    except Exception as error:
+        print(f"Telegram webhook error: {error}")
+        raise HTTPException(status_code=400, detail="Invalid Telegram update")
+
+    return {"ok": True}
+
+
+@app.post("/api/admin/membership/events")
+async def admin_membership_events(request: AdminRequest):
+    require_admin(request.init_data)
+    if not DATABASE_URL:
+        raise HTTPException(status_code=503, detail="Database is not configured")
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            rows = conn.execute(
+                """SELECT e.telegram_id, e.username, e.full_name, e.event_type,
+                          e.old_status, e.new_status, e.event_at,
+                          latest.event_type AS current_event_type
+                   FROM channel_membership_events e
+                   LEFT JOIN LATERAL (
+                       SELECT event_type FROM channel_membership_events x
+                       WHERE x.telegram_id = e.telegram_id AND x.chat_id = e.chat_id
+                       ORDER BY event_at DESC, id DESC LIMIT 1
+                   ) latest ON TRUE
+                   ORDER BY e.event_at DESC, e.id DESC
+                   LIMIT 300"""
+            ).fetchall()
+        events = [{
+            "telegram_id": row[0], "username": row[1], "full_name": row[2],
+            "event_type": row[3], "old_status": row[4], "new_status": row[5],
+            "event_at": row[6].isoformat() if row[6] else None,
+            "is_subscribed": row[7] == "subscribed",
+        } for row in rows]
+        return {"events": events}
+    except Exception as error:
+        print(f"Membership events query error: {error}")
+        raise HTTPException(status_code=500, detail="Не удалось загрузить события подписки")
+
 
 # ---------------------------------------------------------
 # BOOKING API: КЛИЕНТ
@@ -2031,4 +2176,4 @@ async def admin_marketing_update(request: ClientMarketingConsentRequest):
 @router.message(Command("admin"))
 async def admin_command(message: Message):
     if not is_admin(message.from_user.id):
-               await message.answer("Доступ запрещён.")
+           
