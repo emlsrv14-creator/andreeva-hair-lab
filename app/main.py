@@ -1826,7 +1826,7 @@ async def admin_redeem_appointment_bonuses(
         )
 
 
-@app.post("/api/admin/appointments/get")
+
 
 
 
