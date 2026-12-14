@@ -11,8 +11,8 @@ from psycopg.rows import dict_row
 DATABASE_URL = os.getenv("DATABASE_URL")
 TIMEZONE = ZoneInfo("Europe/Moscow")
 
-WORK_START = 8
-WORK_END = 20
+WORK_START = 0
+WORK_END = 24
 PENDING_MINUTES = 30
 
 BONUS_PER_500_RUB = 25
@@ -631,6 +631,113 @@ def get_bonus_history(telegram_id, limit=50):
 
             return [dict(row) for row in cur.fetchall()]
 
+def adjust_bonus_balance(telegram_id, delta, reason="Корректировка администратором", admin_telegram_id=None):
+    """Аудируемая ручная корректировка баланса, в том числе для участников колеса без визитов."""
+    try:
+        telegram_id = int(telegram_id)
+        delta = int(delta)
+    except (TypeError, ValueError):
+        raise ValueError("Некорректный Telegram ID или количество коинов")
+    if telegram_id <= 0 or delta == 0:
+        raise ValueError("Укажи клиента и ненулевое изменение коинов")
+    if abs(delta) > 100000:
+        raise ValueError("Слишком большое изменение баланса")
+
+    reason = str(reason or "Корректировка администратором").strip()[:500]
+    if not reason:
+        reason = "Корректировка администратором"
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", (telegram_id,))
+            balance = _get_bonus_balance_cursor(cur, telegram_id)
+            if delta < 0 and abs(delta) > balance:
+                raise ValueError(f"Недостаточно коинов. Доступно: {balance}")
+
+            admin_label = (
+                f"Администратор Telegram ID {int(admin_telegram_id)}"
+                if admin_telegram_id else "Администратор"
+            )
+            description = f"Ручная корректировка ({admin_label}): {reason}"
+            transaction_ids = []
+
+            if delta > 0:
+                cur.execute("""
+                    INSERT INTO bonus_transactions
+                        (telegram_id, amount, transaction_type, description, expires_at)
+                    VALUES (%s, %s, 'earn', %s, %s)
+                    RETURNING id
+                """, (
+                    telegram_id, delta, description,
+                    _add_months(datetime.now(TIMEZONE), BONUS_EXPIRY_MONTHS),
+                ))
+                transaction_ids.append(cur.fetchone()["id"])
+            else:
+                # Allocate deductions to active earn transactions, FIFO. This keeps
+                # future earnings from being consumed by an old manual deduction.
+                remaining = abs(delta)
+                cur.execute("""
+                    SELECT COALESCE(SUM(ABS(amount)), 0) AS redeemed
+                    FROM bonus_transactions
+                    WHERE telegram_id = %s
+                      AND transaction_type = 'redeem'
+                      AND source_transaction_id IS NULL
+                """, (telegram_id,))
+                legacy_remaining = int(cur.fetchone()["redeemed"] or 0)
+                cur.execute("""
+                    SELECT
+                        e.id,
+                        e.amount,
+                        COALESCE((
+                            SELECT SUM(ABS(r.amount))
+                            FROM bonus_transactions r
+                            WHERE r.transaction_type = 'redeem'
+                              AND r.source_transaction_id = e.id
+                        ), 0) AS already_redeemed
+                    FROM bonus_transactions e
+                    WHERE e.telegram_id = %s
+                      AND e.transaction_type = 'earn'
+                      AND (e.expires_at IS NULL OR e.expires_at > NOW())
+                    ORDER BY e.created_at ASC, e.id ASC
+                    FOR UPDATE
+                """, (telegram_id,))
+                earnings = cur.fetchall()
+                for earning in earnings:
+                    available = max(
+                        0,
+                        int(earning["amount"]) - int(earning["already_redeemed"] or 0),
+                    )
+                    legacy_consumed = min(available, legacy_remaining)
+                    available -= legacy_consumed
+                    legacy_remaining -= legacy_consumed
+                    if not available:
+                        continue
+                    take = min(available, remaining)
+                    cur.execute("""
+                        INSERT INTO bonus_transactions
+                            (telegram_id, amount, transaction_type, description,
+                             source_transaction_id, expires_at)
+                        VALUES (%s, %s, 'redeem', %s, %s, NULL)
+                        RETURNING id
+                    """, (telegram_id, take, description, earning["id"]))
+                    transaction_ids.append(cur.fetchone()["id"])
+                    remaining -= take
+                    if remaining == 0:
+                        break
+                if remaining:
+                    raise ValueError("Не удалось распределить списание по начислениям коинов")
+
+            new_balance = _get_bonus_balance_cursor(cur, telegram_id)
+            return {
+                "success": True,
+                "transaction_ids": transaction_ids,
+                "telegram_id": telegram_id,
+                "delta": delta,
+                "balance": new_balance,
+                "reason": reason,
+                "admin_telegram_id": int(admin_telegram_id) if admin_telegram_id else None,
+            }
+
 def redeem_bonuses(appointment_id, bonus_amount):
     """
     Ручное списание коинов администратором.
@@ -828,6 +935,14 @@ def get_available_slots(booking_date):
                       WHERE a.slot_id = s.id
                         AND a.status IN ('pending', 'confirmed')
                   )
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM appointments busy
+                      JOIN booking_slots busy_slot ON busy_slot.id = busy.slot_id
+                      WHERE busy.status IN ('pending', 'confirmed')
+                        AND s.starts_at < busy_slot.ends_at
+                        AND s.ends_at > busy_slot.starts_at
+                  )
                 ORDER BY s.starts_at
             """, (booking_date,))
             return [{
@@ -863,6 +978,14 @@ def get_available_dates(start_date, end_date):
                       WHERE a.slot_id = s.id
                         AND a.status IN ('pending', 'confirmed')
                   )
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM appointments busy
+                      JOIN booking_slots busy_slot ON busy_slot.id = busy.slot_id
+                      WHERE busy.status IN ('pending', 'confirmed')
+                        AND s.starts_at < busy_slot.ends_at
+                        AND s.ends_at > busy_slot.starts_at
+                  )
                 ORDER BY booking_date
             """, (start_date, end_date))
 
@@ -872,7 +995,7 @@ def get_available_dates(start_date, end_date):
             ]
 
 
-def create_booking_slot(starts_at, duration_hours):
+def create_booking_slot(starts_at, duration_hours, allow_overlap=False):
     if isinstance(starts_at, str):
         starts_at = datetime.fromisoformat(
             starts_at.replace("Z", "+00:00")
@@ -898,29 +1021,25 @@ def create_booking_slot(starts_at, duration_hours):
     if local_start.minute != 0 or local_start.second != 0:
         raise ValueError("Время начала должно быть ровно в час")
 
-    if local_start.hour < WORK_START:
-        raise ValueError("Рабочий день начинается в 08:00")
-
-    if local_end.hour > WORK_END or (
-        local_end.hour == WORK_END and local_end.minute > 0
-    ):
-        raise ValueError("Рабочий день заканчивается в 20:00")
+    # Администратор может создавать дополнительные окна в любое время суток.
+    # Проверка пересечений выполняется отдельно: для админского окна она отключена,
+    # но клиентская выдача ниже скрывает окна, пересекающиеся с занятыми записями.
 
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT pg_advisory_xact_lock(741852)")
 
-            cur.execute("""
-                SELECT id
-                FROM booking_slots
-                WHERE starts_at < %s
-                  AND ends_at > %s
-                  AND status != 'cancelled'
-                LIMIT 1
-            """, (local_end, local_start))
-
-            if cur.fetchone():
-                raise ValueError("Это время пересекается с другим окном")
+            if not allow_overlap:
+                cur.execute("""
+                    SELECT id
+                    FROM booking_slots
+                    WHERE starts_at < %s
+                      AND ends_at > %s
+                      AND status != 'cancelled'
+                    LIMIT 1
+                """, (local_end, local_start))
+                if cur.fetchone():
+                    raise ValueError("Это время пересекается с другим окном")
 
             cur.execute("""
                 INSERT INTO booking_slots (
@@ -1098,7 +1217,7 @@ def update_appointment_status(appointment_id, new_status):
             return {"success": True, "status": new_status}
 
 
-def create_appointment(telegram_id, client_name, username, slot_id, services):
+def create_appointment(telegram_id, client_name, username, slot_id, services, allow_overlap=False):
     if not telegram_id:
         raise ValueError("Не удалось определить Telegram ID")
     if not services or not isinstance(services, list):
@@ -1162,12 +1281,29 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
                 raise ValueError("Это время уже занято")
 
             cur.execute("""
+                SELECT starts_at, ends_at FROM booking_slots WHERE id = %s
+            """, (slot_id,))
+            candidate_slot = cur.fetchone()
+            cur.execute("""
                 SELECT id FROM appointments
                 WHERE slot_id = %s AND status IN ('pending', 'confirmed')
                 LIMIT 1
             """, (slot_id,))
             if cur.fetchone():
                 raise ValueError("Это время уже занято")
+
+            if not allow_overlap:
+                cur.execute("""
+                    SELECT a.id
+                    FROM appointments a
+                    JOIN booking_slots busy_slot ON busy_slot.id = a.slot_id
+                    WHERE a.status IN ('pending', 'confirmed')
+                      AND busy_slot.starts_at < %s
+                      AND busy_slot.ends_at > %s
+                    LIMIT 1
+                """, (candidate_slot["ends_at"], candidate_slot["starts_at"]))
+                if cur.fetchone():
+                    raise ValueError("Это время пересекается с уже занятой записью")
 
             cur.execute("""
                 INSERT INTO appointments (
@@ -1220,7 +1356,7 @@ def create_admin_appointment(
     notes=None, status="confirmed"
 ):
     result = create_appointment(
-        telegram_id, client_name, username, slot_id, services
+        telegram_id, client_name, username, slot_id, services, allow_overlap=True
     )
     appointment_id = result["appointment_id"]
 
@@ -1684,6 +1820,8 @@ def decide_appointment_request(request_id, approve):
                 raise ValueError("Запрос не найден")
             if request["status"] != "pending":
                 raise ValueError("Запрос уже обработан")
+            if request["appointment_status"] != "confirmed":
+                raise ValueError("Эта запись уже не активна. Обнови запросы.")
 
             if not approve:
                 cur.execute("""
@@ -1716,9 +1854,18 @@ def decide_appointment_request(request_id, approve):
                           WHERE slot_id = booking_slots.id
                             AND status IN ('pending', 'confirmed')
                       )
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM appointments busy
+                          JOIN booking_slots busy_slot ON busy_slot.id = busy.slot_id
+                          WHERE busy.status IN ('pending', 'confirmed')
+                            AND busy.id != %s
+                            AND booking_slots.starts_at < busy_slot.ends_at
+                            AND booking_slots.ends_at > busy_slot.starts_at
+                      )
                     LIMIT 1
                     FOR UPDATE
-                """, (new_start,))
+                """, (new_start, request["appointment_id"]))
                 new_slot = cur.fetchone()
                 if not new_slot:
                     raise ValueError("Запрошенное время уже недоступно")
