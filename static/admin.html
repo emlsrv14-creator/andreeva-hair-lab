@@ -50,6 +50,7 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px;background:rgba(9,9,13,.2)}th,td{text-align:left;padding:13px 11px;border-bottom:1px solid rgba(215,183,119,.11);vertical-align:middle}th{color:var(--gold-soft);font-weight:720;background:rgba(215,183,119,.07)}tr:last-child td{border-bottom:0}
 .pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;background:#302a37;color:#e5d6f7}.pill.green{background:#18392d;color:#9be0bc}.pill.yellow{background:#46391e;color:#f2d795}.pill.blue{background:#1d3042;color:#b3d6f5}.pill.purple{background:#382b49;color:#d4b8f5}.pill.red{background:#48272e;color:#ffb8be}.pill.gray{background:#303039;color:#c1c1c8}
 .sector{display:grid;grid-template-columns:30px minmax(0,1fr) 85px 65px;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.sector:last-child{border-bottom:0}.sector .number{font-weight:800;color:var(--gold)}.sector input[type=checkbox]{justify-self:center}.sector input[type=color]{width:100%}.sector-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sector-fields label{margin-top:0}
+.wheel-preview-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(8,8,12,.45);margin:12px 0 15px}.wheel-preview{width:142px;height:142px;flex:0 0 142px;border-radius:50%;border:5px solid #d7b777;box-shadow:0 0 0 4px rgba(215,183,119,.08),0 0 25px rgba(168,137,214,.16);background:conic-gradient(#75569f 0 100%);position:relative}.wheel-preview:after{content:"";position:absolute;inset:43%;border-radius:50%;background:#17131b;border:2px solid #d7b777}.wheel-preview-meta{flex:1;min-width:150px}.wheel-preview-meta strong{display:block;color:var(--gold-soft);font-size:14px;margin-bottom:4px}.wheel-preview-meta span{display:block;color:var(--muted);font-size:11px;line-height:1.6}.probability-line{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:8px}.probability-value{color:var(--gold-soft);font-weight:750;font-variant-numeric:tabular-nums}
 .setting-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(215,183,119,.13)}.setting-row:last-child{border-bottom:0}.setting-row input[type=checkbox]{width:21px;height:21px}
 .monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.monthbar strong{font-size:15px;color:var(--gold-soft)}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.dayname{text-align:center;color:var(--muted);font-size:10px;padding:5px 0}.day{min-height:60px;background:rgba(9,9,13,.62);border:1px solid var(--line);border-radius:10px;padding:7px 4px;font-size:11px;cursor:pointer;color:var(--text);box-shadow:none}.day.today{border-color:var(--gold);box-shadow:0 0 0 1px rgba(215,183,119,.13)}.day.selected{background:linear-gradient(145deg,rgba(119,86,159,.35),rgba(75,58,93,.3));border-color:#b99bdc}.day .count{display:block;margin-top:5px;font-size:10px;color:var(--gold-soft)}.legend{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 2px}.legend span{font-size:10px;color:var(--muted)}.empty{padding:21px;text-align:center;color:var(--muted);font-size:12px}
 .bottomnav{display:none!important}.hidden{display:none!important}#toast{position:fixed;z-index:120;top:14px;left:50%;transform:translateX(-50%);background:rgba(31,28,38,.98);border:1px solid rgba(215,183,119,.42);color:white;padding:12px 17px;border-radius:12px;display:none;max-width:90%;text-align:center;box-shadow:0 12px 40px #0009;backdrop-filter:blur(15px)}
@@ -180,14 +181,15 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
  </div>
  <div class="card">
   <h3>Сектора колеса</h3>
-  <div class="notice">Отметь галочками только те сектора, которые нужно сохранить. Остальные настройки останутся без изменений.</div>
+  <div class="notice">Изменения попадут в клиентское колесо после сохранения. Неактивные сектора не показываются клиентам. Вес влияет на вероятность выигрыша.</div>
+  <div class="wheel-preview-wrap"><div id="wheelPreview" class="wheel-preview" aria-label="Предпросмотр активных секторов"></div><div class="wheel-preview-meta"><strong id="wheelPreviewTitle">Предпросмотр колеса</strong><span id="wheelPreviewInfo">Загрузка секторов…</span><span id="wheelPreviewWeight"></span></div></div>
   <div class="actions" style="margin:0 0 12px">
    <button class="secondary small" onclick="selectAllSectors(true)">Выбрать все</button>
    <button class="secondary small" onclick="selectAllSectors(false)">Снять выбор</button>
    <button class="small" onclick="saveSelectedSectors()">Сохранить выбранные</button>
   </div>
   <div id="sectors"><div class="empty">Загрузка секторов…</div></div>
-  <div class="actions"><button onclick="saveSelectedSectors()">Сохранить выбранные сектора</button></div>
+  <div class="actions"><button onclick="selectAllSectors(true);saveSelectedSectors()">Сохранить все 12 секторов</button><button class="secondary" onclick="saveSelectedSectors()">Сохранить выбранные</button></div>
  </div>
 </section>
 
@@ -372,9 +374,26 @@ async function loadWheel(){
  try{const d=await api("/api/admin/wheel/list");sectors=arr(d,"prizes","sectors","items","data");renderSectors()}
  catch(e){document.getElementById("sectors").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
+function sectorField(n,key){return document.getElementById(`sec${key}${n}`)}
+function getSectorDraft(s,i){
+ const n=Number(s.sector_index??i+1);
+ return {sector_index:n,name:sectorField(n,"Name")?.value?.trim()??s.name??"",code:sectorField(n,"Code")?.value?.trim()??s.code??"",color:sectorField(n,"Color")?.value??s.color??"#8b55ca",weight:Number(sectorField(n,"Weight")?.value??s.weight??0),max_wins:Number(sectorField(n,"Max")?.value??s.max_wins??0),is_active:(sectorField(n,"Active")?.value??String(s.is_active!==false))==="true"};
+}
+function renderWheelPreview(){
+ const drafts=sectors.map(getSectorDraft),active=drafts.filter(s=>s.is_active&&s.weight>0),total=active.reduce((a,s)=>a+s.weight,0);
+ const preview=document.getElementById("wheelPreview");
+ if(!preview)return;
+ let angle=0;const stops=[];
+ active.forEach(s=>{const next=angle+(s.weight/Math.max(total,1))*360;stops.push(`${s.color} ${angle.toFixed(2)}deg ${next.toFixed(2)}deg`);angle=next});
+ preview.style.background=stops.length?`conic-gradient(${stops.join(",")})`:"conic-gradient(#302a37 0 100%)";
+ document.getElementById("wheelPreviewTitle").textContent=`Активных секторов: ${active.length} из ${sectors.length}`;
+ document.getElementById("wheelPreviewInfo").textContent=active.length?active.map(s=>`${s.sector_index}. ${s.name||"Без названия"} — ${(s.weight/total*100).toFixed(1)}%`).join(" · "):"Нет активных секторов с положительным весом";
+ document.getElementById("wheelPreviewWeight").textContent=`Суммарный вес: ${total}`;
+ drafts.forEach(s=>{const out=document.getElementById(`secProbability${s.sector_index}`);if(out)out.textContent=s.is_active&&s.weight>0&&total>0?`${(s.weight/total*100).toFixed(2)}%`:`0%`});
+}
 function renderSectors(){
  const el=document.getElementById("sectors");
- if(!sectors.length){el.innerHTML='<div class="empty">Сектора не найдены</div>';return}
+ if(!sectors.length){el.innerHTML='<div class="empty">Сектора не найдены</div>';renderWheelPreview();return}
  el.innerHTML=sectors.map((s,i)=>{
   const n=Number(s.sector_index??i+1);
   return `<div class="card" style="margin:0 0 9px;padding:12px">
@@ -386,13 +405,15 @@ function renderSectors(){
    </div>
    <div class="sector-fields">
     <div><label>Код приза</label><input id="secCode${n}" value="${escapeHtml(s.code??"")}" placeholder="CODE"></div>
-    <div><label>Вес / вероятность</label><input id="secWeight${n}" type="number" min="0" step="1" value="${escapeHtml(s.weight??1)}"></div>
+    <div><label>Вес / вероятность</label><input id="secWeight${n}" type="number" min="0" max="1000000" step="1" value="${escapeHtml(s.weight??1)}"></div>
     <div><label>Лимит выигрышей (0 — без лимита)</label><input id="secMax${n}" type="number" min="0" step="1" value="${escapeHtml(s.max_wins??0)}"></div>
     <div><label>Активен</label><select id="secActive${n}"><option value="true" ${s.is_active!==false?"selected":""}>Да</option><option value="false" ${s.is_active===false?"selected":""}>Нет</option></select></div>
    </div>
-   <div class="smalltext" style="margin-top:7px">Текущая вероятность: ${escapeHtml(s.probability??"—")}</div>
+   <div class="probability-line smalltext"><span>Расчётная вероятность</span><strong class="probability-value" id="secProbability${n}">${escapeHtml(s.probability??0)}%</strong></div>
   </div>`;
  }).join("");
+ sectors.forEach((s,i)=>{const n=Number(s.sector_index??i+1);["Name","Code","Color","Weight","Max","Active"].forEach(k=>sectorField(n,k)?.addEventListener("input",renderWheelPreview))});
+ renderWheelPreview();
 }
 function selectAllSectors(value){
  sectors.forEach((s,i)=>{const n=Number(s.sector_index??i+1);const el=document.getElementById("secSelected"+n);if(el)el.checked=value});
@@ -400,11 +421,11 @@ function selectAllSectors(value){
 async function saveSelectedSectors(){
  const selected=sectors.filter((s,i)=>document.getElementById("secSelected"+Number(s.sector_index??i+1))?.checked);
  if(!selected.length)return toast("Сначала выбери хотя бы один сектор");
- const prizes=selected.map(s=>{
-  const n=Number(s.sector_index??1),max=Number(document.getElementById("secMax"+n).value);
+ const prizes=selected.map((s,i)=>{
+  const n=Number(s.sector_index??i+1),max=Number(document.getElementById("secMax"+n).value);
   return {sector_index:n,name:document.getElementById("secName"+n).value.trim(),code:document.getElementById("secCode"+n).value.trim(),color:document.getElementById("secColor"+n).value,weight:Number(document.getElementById("secWeight"+n).value),max_wins:max===0?null:max,is_active:document.getElementById("secActive"+n).value==="true"};
  });
- if(prizes.some(p=>!p.name||!p.code||!Number.isInteger(p.weight)||p.weight<0||(p.max_wins!==null&&(!Number.isInteger(p.max_wins)||p.max_wins<0))))return toast("Проверь названия, коды, целый вес и лимиты");
+ if(prizes.some(p=>!p.name||!p.code||!Number.isInteger(p.weight)||p.weight<0||p.weight>1000000||(p.is_active&&p.weight===0)||(p.max_wins!==null&&(!Number.isInteger(p.max_wins)||p.max_wins<0))))return toast("Проверь названия, коды, вес (активным — больше 0) и лимиты");
  try{const d=await api("/api/admin/wheel/save","POST",{prizes});toast(`Сохранено секторов: ${Array.isArray(d.saved_sectors)?d.saved_sectors.length:prizes.length}`);await loadWheel()}
  catch(e){toast(e.message)}
 }
