@@ -832,6 +832,20 @@ async def lifespan(app):
         polling_task = None
     reminders_task = None
 
+    
+    try:
+        webhook_info = await bot.get_webhook_info()
+        print(
+            "WEBHOOK_DIAGNOSTIC:",
+            {
+                "url_is_set": bool(webhook_info.url),
+                "pending_updates": webhook_info.pending_update_count,
+                "allowed_updates": webhook_info.allowed_updates,
+            },
+        )
+    except Exception as e:
+        print("WEBHOOK_DIAGNOSTIC_ERROR:", type(e).__name__)
+
     webhook_enabled = os.getenv("TELEGRAM_WEBHOOK_ENABLED", "false").strip().lower() == "true"
     webhook_base_url = os.getenv("TELEGRAM_WEBHOOK_URL", "").strip().rstrip("/")
     if webhook_enabled:
