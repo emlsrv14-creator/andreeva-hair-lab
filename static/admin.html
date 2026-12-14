@@ -174,6 +174,7 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
   <button class="navbtn" data-page="winners" onclick="showPage('winners')" title="Выигрыши"><span class="ico"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/><path d="m12 6 .8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.3 1.8-.3z"/></svg></span><span>Выигрыши и призы</span></button>
   <button class="navbtn" data-page="wheel" onclick="showPage('wheel')" title="Колесо"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m12 3 2 7M21 12l-7 2M12 21l-2-7M3 12l7-2"/></svg></span><span>Колесо и настройки</span></button>
   <button class="navbtn" data-page="services" onclick="showPage('services')" title="Услуги"><span class="ico"><svg viewBox="0 0 24 24"><path d="m14 7 3-3a2.1 2.1 0 0 1 3 3l-3 3M5 19l9-9M4 20l4-1-3-3zM14 7l3 3M4 4l16 16"/></svg></span><span>Услуги и цены</span></button>
+  <button class="navbtn" data-page="membership" onclick="showPage('membership')" title="Подписки"><span class="ico">◎</span><span>Подписки и отписки</span></button>
  </nav>
  <div class="sidebar-footer">ANDREEVA HAIR LAB<br>Панель управления · Neon Purple</div>
 </aside>
@@ -310,6 +311,15 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
    <button onclick="saveService()">Сохранить услугу</button>
    <button class="secondary" onclick="clearServiceForm()">Очистить</button>
   </div>
+ </div>
+</section>
+<section class="page" id="page-membership">
+ <h2>Подписки и отписки</h2>
+ <div class="card">
+  <div class="row-between"><div><h3>История изменений</h3><div class="smalltext">События, которые Telegram передал боту после включения webhook.</div></div><button class="secondary" onclick="loadMembershipEvents()">Обновить</button></div>
+  <div class="grid" style="margin:12px 0"><div class="stat"><b id="membershipSubscribed">—</b><span>Подписки в загруженной истории</span></div><div class="stat"><b id="membershipUnsubscribed">—</b><span>Отписки в загруженной истории</span></div></div>
+  <div class="tablewrap"><table><thead><tr><th>Участник</th><th>Событие</th><th>Текущий статус</th><th>Дата и время</th></tr></thead><tbody id="membershipEventsTable"><tr><td colspan="4" class="empty">Нажми «Обновить»</td></tr></tbody></table></div>
+  <div class="smalltext" style="margin-top:10px">События начнут поступать после переключения Telegram на webhook. Историю до этого момента Telegram задним числом не передаст.</div>
  </div>
 </section>
 </main>
@@ -947,6 +957,24 @@ async function saveService(){
 async function toggleService(code,active){
  try{await api("/api/admin/services/toggle","POST",{code,is_active:active});toast("Статус услуги изменён");await loadServices()}
  catch(e){toast(e.message)}
+}
+
+// ПОДПИСКИ И ОТПИСКИ
+async function loadMembershipEvents(){
+ const target=document.getElementById("membershipEventsTable");if(!target)return;
+ target.innerHTML='<tr><td colspan="4" class="empty">Загрузка…</td></tr>';
+ try{
+  const d=await api("/api/admin/membership/events");const rows=arr(d,"events","items","data");
+  document.getElementById("membershipSubscribed").textContent=rows.filter(x=>x.event_type==="subscribed").length;
+  document.getElementById("membershipUnsubscribed").textContent=rows.filter(x=>x.event_type==="unsubscribed").length;
+  if(!rows.length){target.innerHTML='<tr><td colspan="4" class="empty">Пока нет событий подписки и отписки.</td></tr>';return}
+  target.innerHTML=rows.map(x=>{
+   const joined=x.event_type==="subscribed",current=x.is_subscribed===true;
+   const name=x.full_name||x.username||("ID "+x.telegram_id);
+   const when=x.event_at?new Date(x.event_at).toLocaleString("ru-RU"):"—";
+   return `<tr><td>${escapeHtml(name)}<div class="smalltext">${escapeHtml(x.username?"@"+x.username:x.telegram_id)}</div></td><td><span class="pill ${joined?"green":"red"}">${joined?"Подписался":"Отписался"}</span></td><td><span class="pill ${current?"green":"gray"}">${current?"Подписан":"Не подписан"}</span></td><td>${escapeHtml(when)}</td></tr>`;
+  }).join("");
+ }catch(e){target.innerHTML=`<tr><td colspan="4" class="empty">${escapeHtml(e.message)}</td></tr>`}
 }
 
 // ЗАПУСК
