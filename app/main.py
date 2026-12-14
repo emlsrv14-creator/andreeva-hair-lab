@@ -270,6 +270,49 @@ async def accept_consent(callback: CallbackQuery):
 
 
 @router.callback_query(F.data == "decline_consent")
+@router.chat_member()
+async def track_channel_membership(event: ChatMemberUpdated):
+    if str(event.chat.id) != str(CHANNEL_ID):
+        return
+
+    old_status = event.old_chat_member.status
+    new_status = event.new_chat_member.status
+
+    active_statuses = {"creator", "administrator", "member"}
+
+    was_subscribed = old_status in active_statuses
+    is_subscribed = (
+        new_status in active_statuses
+        or (
+            new_status == "restricted"
+            and getattr(event.new_chat_member, "is_member", False)
+        )
+    )
+
+    if was_subscribed == is_subscribed:
+        return
+
+    event_type = "subscribed" if is_subscribed else "unsubscribed"
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute("""
+            INSERT INTO channel_membership_events (
+                telegram_id, username, full_name,
+                event_type, old_status, new_status,
+                event_at, chat_id
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, NOW(), %s)
+        """, (
+            event.from_user.id,
+            event.from_user.username,
+            event.from_user.full_name,
+            event_type,
+            old_status,
+            new_status,
+            event.chat.id,
+        ))
+
+    print("MEMBERSHIP_EVENT:", event_type, flush=True)
 async def decline_consent(callback: CallbackQuery):
     await callback.answer("Без согласия участие невозможно.")
     await callback.message.answer(
