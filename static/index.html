@@ -2904,6 +2904,18 @@ body.profile-open .christmas-item:nth-child(even){
  opacity:1 !important;
  color:#e8c5ff !important;
 }
+
+/* FINAL FIX: гарантированно показываем содержимое кнопки «Мой кабинет» */
+.bottom-nav{isolation:isolate !important;}
+.bottom-nav .nav-wave-indicator{z-index:0 !important;pointer-events:none !important;}
+.bottom-nav > button{position:relative !important;z-index:2 !important;min-width:0 !important;}
+.bottom-nav > #navCabinet{display:flex !important;visibility:visible !important;opacity:1 !important;color:#e8c5ff !important;}
+.bottom-nav > #navCabinet > .nav-icon,
+.bottom-nav > #navCabinet > span:last-child{position:relative !important;z-index:3 !important;display:flex !important;visibility:visible !important;opacity:1 !important;}
+.bottom-nav > #navCabinet > .nav-icon{width:27px !important;height:27px !important;align-items:center !important;justify-content:center !important;color:#e8baff !important;}
+.bottom-nav > #navCabinet > .nav-icon > svg{display:block !important;width:27px !important;height:27px !important;visibility:visible !important;opacity:1 !important;stroke:currentColor !important;}
+.bottom-nav > #navCabinet > span:last-child{display:block !important;color:#e8c5ff !important;font-size:11px !important;line-height:1.2 !important;white-space:nowrap !important;}
+
 </style>
 </head>
 <body>
@@ -4062,6 +4074,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       <path d="m17 5 2 2 3-3"/>
     </svg>
   </span>
-  <span>Профиль</span>
+  <span>Мой кабинет</span>
 </button>
 </nav>
