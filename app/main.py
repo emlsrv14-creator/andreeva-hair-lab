@@ -1826,27 +1826,7 @@ async def admin_redeem_appointment_bonuses(
         )
 
 
-@app.post("/api/admin/appointments/redeem-bonuses")
-async def admin_redeem_appointment_bonuses(
-    request: AdminRedeemBonusesRequest
-):
-    require_admin(request.init_data)
-
-    try:
-        result = redeem_bonuses(
-            appointment_id=request.appointment_id,
-            bonus_amount=request.bonus_amount,
-        )
-        return result
-
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
-
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Не удалось списать коины",
-        )
+@app.post("/api/admin/appointments/get")
 
 
 
