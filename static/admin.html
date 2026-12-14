@@ -105,6 +105,80 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
  #page-services .service-form-grid .full{grid-column:1/-1}
 }
 
+
+/* Compact Dark Luxury admin refresh */
+:root{--bg:#090910;--panel:#13131d;--panel2:#191927;--line:rgba(190,157,235,.16);--line-strong:rgba(190,157,235,.34);--gold:#c8a9f1;--gold2:#9470c6;--gold-soft:#eadcff;--purple:#c59cf5;--purple2:#8057b6;--shadow:0 12px 32px rgba(0,0,0,.24)}
+body{background:radial-gradient(ellipse at 75% -10%,rgba(139,91,196,.16),transparent 35%),#090910;font-size:13px}
+.sidebar{width:226px;padding:18px 12px 14px;background:#101019;border-color:var(--line)}
+.sidebar-brand{padding:3px 10px 16px;margin-bottom:12px}
+.sidebar-brand strong{font-size:17px;margin-top:8px}
+.sidebar .navbtn{min-height:40px;padding:0 10px;gap:10px;border-radius:10px;font-size:12px}
+.sidebar .navbtn .ico{color:#c19ce9}
+.sidebar .navbtn.active{background:rgba(153,111,205,.15);border-color:rgba(190,157,235,.23);box-shadow:inset 3px 0 #b88be8}
+.sidebar-footer{font-size:9px;padding:11px 8px}
+header{margin-left:226px;padding:17px 24px 14px;background:rgba(15,15,24,.92);border-color:var(--line)}
+header h1{font-size:21px;margin:5px 0 1px}
+main{margin-left:226px;padding:20px 24px 36px;max-width:1600px}
+section.page>h2{font-size:19px;margin-bottom:13px}
+.card{padding:14px;border-radius:13px;margin-bottom:11px;background:linear-gradient(145deg,#171723,#12121b);border-color:var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.stat{padding:13px;border-radius:12px;background:#191925;border-color:var(--line)}
+.stat b{font-size:23px;color:#d9bafc}
+button{background:linear-gradient(135deg,#c8a4ed,#9569c5);color:#140d1e;box-shadow:none;border-radius:9px;padding:9px 13px;font-size:12px}
+button.secondary{background:#242333;color:#e4d3f7;border-color:var(--line-strong)}
+input,select,textarea{padding:10px 11px;border-radius:9px;background:#0d0d15;border-color:rgba(190,157,235,.19);font-size:13px}
+label{font-size:11px;margin:9px 0 5px}
+th,td{padding:10px 9px}
+.coins-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.coins-head h2{margin:0 0 3px}
+.coins-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.coins-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.4fr);gap:12px;align-items:start}
+.coins-list-card,.coins-profile-card{min-width:0}
+.coins-clients-list{display:flex;flex-direction:column;gap:5px;margin-top:10px;max-height:65vh;overflow:auto}
+.coin-client{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#191925;border:1px solid transparent;color:#f4edf9;padding:9px;border-radius:10px;box-shadow:none}
+.coin-client.selected{border-color:rgba(190,157,235,.55);background:#242033}
+.coin-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#35264a;color:#e4caff;display:grid;place-items:center;font-weight:800}
+.coin-client-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.coin-client-main b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.coin-client-main small,.coin-history-row small{color:#9e96aa;font-size:10px}
+.coin-client>strong{font-size:11px;color:#d8b8fb;white-space:nowrap}
+.coin-profile-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coin-profile-top h3{font-size:17px;margin:4px 0}
+.coin-balance{padding:10px 13px;border-radius:11px;background:#2a2039;border:1px solid rgba(190,157,235,.2);text-align:right}
+.coin-balance small,.coin-metrics small{display:block;color:#a99eb5;font-size:10px}
+.coin-balance b{font-size:20px;color:#e2c9ff;white-space:nowrap}
+.coin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0}
+.coin-metrics>div{background:#1b1a27;border:1px solid var(--line);padding:9px;border-radius:9px;min-width:0}
+.coin-metrics b{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.coin-adjust{padding:12px;border:1px solid var(--line);border-radius:11px;background:#171622;margin:12px 0}
+.coin-adjust h3,.coin-history-block h3{margin:0 0 6px}
+.coin-adjust button{margin-top:10px;width:100%}
+.coin-history-block{margin-top:14px}
+.coin-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}
+.coin-history-row>span{min-width:0;overflow-wrap:anywhere}
+.coin-history-row small{grid-column:1/-1}
+.coin-history-row b{color:#d8b8fb;white-space:nowrap}
+.coin-history-row b.negative{color:#f09aa8}
+@media(max-width:850px){
+ header,main{margin-left:0}
+ .sidebar{width:270px;transform:translateX(-105%);transition:transform .22s}
+ body.sidebar-open .sidebar{transform:translateX(0)}
+ .coins-layout{grid-template-columns:1fr}
+ .coins-clients-list{max-height:38vh}
+}
+@media(max-width:520px){
+ header{padding:14px 15px 12px}
+ main{padding:14px 12px 30px}
+ .coins-stats{gap:7px}
+ .coin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .coin-profile-top{align-items:flex-start;flex-direction:column}
+ .coin-balance{text-align:left}
+}
+
+
+.request-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.request-row:last-child{border-bottom:0}
+.request-row .actions{margin:0;flex-shrink:0}
+@media(max-width:600px){.request-row{align-items:flex-start;flex-direction:column}.request-row .actions{width:100%}}
 </style>
 </head>
 <body>
@@ -170,6 +244,7 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
   <button class="navbtn active" data-page="home" onclick="showPage('home')" title="Главная"><span class="ico"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Главная</span></button>
   <button class="navbtn" data-page="bookings" onclick="showPage('bookings')" title="Записи"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/></svg></span><span>Записи и календарь</span></button>
   <button class="navbtn" data-page="clients" onclick="showPage('clients')" title="Клиенты"><span class="ico"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20"/><circle cx="10" cy="7" r="4"/><path d="M17 11a4 4 0 0 0 0-8M20 20v-1.5a4.5 4.5 0 0 0-3-4.25"/></svg></span><span>Клиенты</span></button>
+  <button class="navbtn" data-page="coins" onclick="showPage('coins')" title="Коины"><span class="ico">◈</span><span>Коины и балансы</span></button>
   <button class="navbtn" data-page="winners" onclick="showPage('winners')" title="Выигрыши"><span class="ico"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/><path d="m12 6 .8 1.6 1.8.3-1.3 1.3.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.3 1.8-.3z"/></svg></span><span>Выигрыши и призы</span></button>
   <button class="navbtn" data-page="wheel" onclick="showPage('wheel')" title="Колесо"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="m12 3 2 7M21 12l-7 2M12 21l-2-7M3 12l7-2"/></svg></span><span>Колесо и настройки</span></button>
   <button class="navbtn" data-page="services" onclick="showPage('services')" title="Услуги"><span class="ico"><svg viewBox="0 0 24 24"><path d="m14 7 3-3a2.1 2.1 0 0 1 3 3l-3 3M5 19l9-9M4 20l4-1-3-3zM14 7l3 3M4 4l16 16"/></svg></span><span>Услуги и цены</span></button>
@@ -232,6 +307,27 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
  </div>
 </section>
 
+<section class="page" id="page-coins">
+ <div class="coins-head">
+  <div><h2>Коины клиентов</h2><div class="smalltext">Участники колеса и клиенты студии — в одном списке.</div></div>
+  <button class="secondary small" onclick="loadCoinsClients()">Обновить</button>
+ </div>
+ <div class="coins-stats">
+  <div class="stat"><b id="coinsClientsCount">—</b><span>Участники</span></div>
+  <div class="stat"><b id="coinsTotalBalance">—</b><span>Коинов на балансах</span></div>
+ </div>
+ <div class="coins-layout">
+  <div class="card coins-list-card">
+   <label for="coinsSearch">Поиск по имени, username или Telegram ID</label>
+   <input id="coinsSearch" type="search" placeholder="Начни вводить…" oninput="renderCoinsClients()">
+   <div id="coinsClientsList" class="coins-clients-list"><div class="empty">Загрузка участников…</div></div>
+  </div>
+  <div class="card coins-profile-card">
+   <div id="coinsClientProfile" class="empty">Выбери клиента, чтобы открыть его полную карточку.</div>
+  </div>
+ </div>
+</section>
+
 <section class="page" id="page-winners">
  <h2>Выигрыши</h2>
  <div class="card">
@@ -260,23 +356,23 @@ label{display:block;color:#c5bbc9;font-size:12px;font-weight:650;margin:13px 0 6
   <div id="dayEvents" class="empty">Выбери дату в календаре.</div>
  </div>
  <div class="card">
-  <div class="row-between"><h3>Запросы клиентов на отмену и перенос</h3><button class="secondary small" onclick="loadRequests()">Обновить</button></div>
-  <div id="appointmentRequests" class="empty">Загрузка запросов…</div>
- </div>
- <div class="card">
   <h3>Добавить свободное время</h3>
   <div class="slot-form-grid">
    <div><label>Дата</label><input id="slotDate" type="date"></div>
-   <div><label>Время начала (по Москве)</label><input id="slotTime" type="time" value="00:00"></div>
+   <div><label>Время начала</label><input id="slotTime" type="time" value="00:00"></div>
    <div><label>Длительность</label><select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select></div>
    <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
   </div>
-  <div class="smalltext">Можно открывать время круглосуточно — с 00:00 до 24:00. Пересекающиеся окна разрешены только администратору; клиентам показываются только окна без пересечения с подтверждёнными или ожидающими записями. Время вводится по Москве.</div>
+  <div class="smalltext">Окна можно открывать круглосуточно, в том числе с переходом на следующий день. Время вводится по Москве.</div>
+ </div>
+ <div class="card">
+  <div class="row-between"><div><h3>Запросы на отмену и перенос</h3><div class="smalltext">Подтверждай или отклоняй действия клиентов.</div></div><button class="secondary small" onclick="loadAppointmentRequests()">Обновить</button></div>
+  <div id="appointmentRequestsList" class="empty">Загрузка запросов…</div>
  </div>
 </section>
 
 <section class="page" id="page-clients">
- <h2>Клиенты и коины</h2>
+ <h2>Архив клиентов</h2>
  <div class="card">
   <div class="row-between"><h3>Все клиенты</h3><button class="secondary" onclick="loadClients()">Обновить список</button></div>
   <div class="smalltext">Клиенты автоматически загружаются из базы Telegram и записей.</div>
@@ -362,10 +458,11 @@ function showPage(name){
  document.querySelectorAll(".sidebar .navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
  toggleSidebar(false);
  window.scrollTo({top:0,behavior:"smooth"});
- if(name==="bookings"){loadCalendar();loadRequests();}
+ if(name==="bookings"){loadCalendar();loadAppointmentRequests();}
  if(name==="winners")loadParticipants();
  if(name==="services")loadServices();
  if(name==="clients")loadClients();
+ if(name==="coins")loadCoinsClients();
  if(name==="membership")loadMembershipEvents();
 }
 function fmt(v){return v===null||v===undefined||v===""?"—":v}
@@ -376,16 +473,14 @@ function localDateKey(v){
  if(!v)return "";
  const raw=String(v);
  if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
- const d=new Date(raw);
- if(Number.isNaN(d.getTime()))return raw.slice(0,10);
+ const d=new Date(v);if(Number.isNaN(d.getTime()))return raw.slice(0,10);
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
- const get=t=>parts.find(p=>p.type===t)?.value||"";
- return `${get("year")}-${get("month")}-${get("day")}`;
+ const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+ return `${p.year}-${p.month}-${p.day}`;
 }
 function localTime(v){
  if(!v)return "";
- const d=new Date(v);
- if(Number.isNaN(d.getTime()))return String(v).slice(11,16);
+ const d=new Date(v);if(Number.isNaN(d.getTime()))return String(v).slice(11,16);
  return new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
 }
 
@@ -521,35 +616,7 @@ async function saveSettings(){
 }
 
 // КАЛЕНДАРЬ
-async function loadRequests(){
- const target=document.getElementById("appointmentRequests");
- if(!target)return;
- target.innerHTML='<div class="empty">Загружаем запросы…</div>';
- try{
-  const data=await api("/api/admin/requests/list","POST",{status:"pending"});
-  const requests=arr(data,"requests");
-  if(!requests.length){target.innerHTML='<div class="empty">Ожидающих запросов нет.</div>';return;}
-  target.innerHTML=requests.map(r=>{
-   const type=r.request_type==="cancel"?"Отмена записи":"Перенос записи";
-   const current=formatClientDate(r.current_starts_at);
-   const wanted=r.requested_starts_at?formatClientDate(r.requested_starts_at):"—";
-   return `<div class="client-detail-row"><strong>${escapeHtml(type)} №${Number(r.appointment_id)}</strong><br>Клиент: ${escapeHtml(r.client_name||r.username||"Клиент")}<br>Текущее время: ${escapeHtml(current)}${r.request_type==="reschedule"?`<br>Желаемое время: ${escapeHtml(wanted)}`:""}<br>Telegram ID: ${escapeHtml(r.telegram_id)}<div class="actions" style="margin-top:8px"><button class="small" onclick="decideAppointmentRequest(${Number(r.id)},true)">Одобрить</button><button class="small danger" onclick="decideAppointmentRequest(${Number(r.id)},false)">Отклонить</button></div></div>`;
-  }).join("");
- }catch(e){target.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
-}
-async function decideAppointmentRequest(requestId,approve){
- if(!confirm(approve?"Одобрить запрос клиента?":"Отклонить запрос клиента?"))return;
- try{await api("/api/admin/requests/decide","POST",{request_id:Number(requestId),approve});toast(approve?"Запрос одобрен":"Запрос отклонён");await loadRequests();await loadCalendar();}
- catch(e){toast(e.message||"Не удалось обработать запрос");}
-}
-
-function moscowTodayParts(){
- const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const get=t=>Number(parts.find(p=>p.type===t)?.value||0);
- return {year:get("year"),month:get("month")-1,day:get("day")};
-}
-const moscowToday=moscowTodayParts();
-let calendarDate=new Date(moscowToday.year,moscowToday.month,1),calendarEvents=[],selectedDate="";
+let calendarDate=new Date(),calendarEvents=[],selectedDate="";
 const monthNames=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
 function changeMonth(delta){calendarDate.setMonth(calendarDate.getMonth()+delta);loadCalendar()}
@@ -560,8 +627,8 @@ async function loadCalendar(){
   const d=await api("/api/admin/calendar","POST",{year:y,month:m});
   calendarEvents=arr(d,"events","items","appointments","data");renderCalendar();
   if(selectedDate)renderDay(selectedDate);
-  else if(y===moscowToday.year&&m===moscowToday.month+1){
-   selectedDate=dateKey(moscowToday.year,moscowToday.month,moscowToday.day);renderDay(selectedDate);
+  else if(y===new Date().getFullYear()&&m===new Date().getMonth()+1){
+   selectedDate=dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());renderDay(selectedDate);
   }
  }catch(e){document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
@@ -575,7 +642,7 @@ function renderCalendar(){
  for(let i=0;i<offset;i++)html+="<div></div>";
  for(let day=1;day<=days;day++){
   const key=dateKey(y,m,day),events=calendarEvents.filter(e=>eventDate(e)===key);
-  const today=key===localDateKey(new Date().toISOString());
+  const today=new Date().toDateString()===new Date(y,m,day).toDateString();
   html+=`<div class="day ${today?"today":""} ${selectedDate===key?"selected":""}" onclick="selectDay('${key}')"><b>${day}</b>${events.length?`<span class="count">${events.length} окон</span>`:""}</div>`;
  }
  document.getElementById("calendar").innerHTML=html;
@@ -591,8 +658,6 @@ function renderDay(key){
   const cls={available:"green",pending:"yellow",confirmed:"blue",attended:"purple",no_show:"red",cancelled:"gray",rejected:"gray",expired:"gray"}[status]||"gray";
   const label={available:"Свободно",pending:"Ожидает",confirmed:"Подтверждена",attended:"Пришёл",no_show:"Неявка",cancelled:"Отменена",rejected:"Отклонена",expired:"Истекла"}[status]||status;
   const time=localTime(e.starts_at)||String(e.time||e.start_time||"").slice(0,5);
-  const endDate=e.starts_at?new Date(new Date(e.starts_at).getTime()+Number(e.duration_hours||0)*3600000):null;
-  const endTime=endDate&&!Number.isNaN(endDate.getTime())?localTime(endDate.toISOString()):"";
   const name=e.client_name||e.name||e.username||"Свободное окно";
   const service=e.services||e.service_name||"";
   const estimate=e.estimated_min!==null&&e.estimated_min!==undefined?`${rub(e.estimated_min)} – ${rub(e.estimated_max)}`:(e.needs_consultation?"Цена после консультации":"");
@@ -602,10 +667,9 @@ function renderDay(key){
   if(status==="confirmed"&&aid)buttons+=`<button class="small" onclick="setBookingStatus('${aid}','attended')">Пришёл</button><button class="small danger" onclick="setBookingStatus('${aid}','no_show')">Неявка</button><button class="small secondary" onclick="setBookingStatus('${aid}','cancelled')">Отменить</button>`;
   if(status==="available"&&sid)buttons+=`<button class="small danger" onclick="cancelSlot('${sid}')">Удалить окно</button>`;
   return `<div class="card" style="margin:8px 0;padding:12px">
-   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${escapeHtml(time)}${endTime?"–"+escapeHtml(endTime):""} · ${escapeHtml(name)}</b><span class="pill ${cls}">${label}</span></div>
-   ${e.duration_hours?`<div class="smalltext">Продолжительность: ${Number(e.duration_hours)} ч.</div>`:""}
+   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${escapeHtml(time)} · ${escapeHtml(name)}</b><span class="pill ${cls}">${label}</span></div>
    ${service?`<div class="smalltext" style="margin-top:5px">${escapeHtml(service)}</div>`:""}
-   ${estimate?`<div class="smalltext">Ориентир: ${escapeHtml(estimate)}</div>`:""}
+   ${estimate?`<div class="smalltext">${escapeHtml(estimate)}</div>`:""}
    ${e.telegram_id?`<div class="smalltext">Telegram ID: ${escapeHtml(e.telegram_id)}</div>`:""}
    ${e.actual_amount!==null&&e.actual_amount!==undefined?`<div class="smalltext">Оплачено: ${rub(e.actual_amount)} · Скидка: ${rub(e.discount_amount||0)}</div>`:""}
    ${e.notes?`<div class="smalltext">${escapeHtml(e.notes)}</div>`:""}
@@ -795,7 +859,7 @@ function formatClientDate(value){
  if(!value)return "—";
  const d=new Date(value);
  if(Number.isNaN(d.getTime()))return String(value);
- return d.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ return d.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
 }
 function clientDisplayName(c){return c.client_name || (c.username ? "@"+String(c.username).replace(/^@/,"") : "Клиент")}
 async function loadClients(){
@@ -817,21 +881,9 @@ async function loadClientHistory(telegramId){
   const totalPaid=Number(d.total_paid??attended.reduce((sum,a)=>sum+Math.max(0,Number(a.actual_amount||0)-Number(a.discount_amount||0)),0));
   const lastVisit=d.last_visit||attended[0]?.starts_at,statusNames={attended:"Пришёл",confirmed:"Подтверждена",pending:"Ожидает",no_show:"Неявка",cancelled:"Отменена"};
   const visitHtml=appointments.length?appointments.map(a=>`<div class="client-detail-row"><strong>${escapeHtml(formatClientDate(a.starts_at))} · ${escapeHtml(statusNames[a.status]||a.status||"—")}</strong><br>Услуги: ${escapeHtml(a.services||"—")}<br>Оплата: ${rub(Math.max(0,Number(a.actual_amount||0)-Number(a.discount_amount||0)))}${Number(a.discount_amount||0)>0?' · скидка '+rub(a.discount_amount):''}${a.notes?'<br>Заметка: '+escapeHtml(a.notes):''}</div>`).join(""):'<div class="empty">История записей пуста.</div>';
-  const bonusHtml=bonuses.length?bonuses.map(b=>`<div class="client-detail-row"><strong>${escapeHtml(formatClientDate(b.created_at))} · ${b.transaction_type==="earn"?"Начисление":b.transaction_type==="redeem"?"Списание":escapeHtml(b.transaction_type||"Операция")}</strong><br>${b.transaction_type==="redeem"?"−":"+"}${escapeHtml(b.amount)} коинов · ${escapeHtml(b.description||"—")}</div>`).join(""):'<div class="empty">Операций с коинами пока нет.</div>';
-  target.innerHTML=`<div class="smalltext">Telegram ID: ${escapeHtml(telegramId)} · Согласие на рассылку: ${d.marketing_consent?"Да":"Нет"}</div><div class="client-summary" style="margin:12px 0"><div class="stat"><b>${visitCount}</b><span>Посещений</span></div><div class="stat"><b>${rub(totalPaid)}</b><span>Потрачено</span></div><div class="stat"><b>${Number(d.bonus_balance||0)}</b><span>Коинов</span></div></div><div class="notice">Последний визит: ${escapeHtml(formatClientDate(lastVisit))}</div><div class="card" style="margin:14px 0;padding:13px"><h3>Изменить баланс коинов</h3><div class="smalltext">Положительное число добавит коины, отрицательное — спишет. Клиент получит уведомление в Telegram.</div><input id="coinDeltaInput" type="number" step="1" placeholder="Например: 50 или -20" style="width:100%;margin:8px 0;padding:10px;border-radius:9px;background:#0d0b12;color:#fff;border:1px solid var(--line)"><input id="coinReasonInput" type="text" maxlength="500" placeholder="Причина изменения" style="width:100%;margin:0 0 8px;padding:10px;border-radius:9px;background:#0d0b12;color:#fff;border:1px solid var(--line)"><button class="small" onclick="adjustClientCoins(${Number(telegramId)})">Сохранить баланс</button></div><h3 style="margin-top:16px">История посещений</h3>${visitHtml}<h3 style="margin-top:18px">История коинов</h3>${bonusHtml}`;
+  const bonusHtml=bonuses.length?bonuses.map(b=>`<div class="client-detail-row"><strong>${escapeHtml(formatClientDate(b.created_at))} · ${b.transaction_type==="earn"?"Начисление":b.transaction_type==="redeem"?"Списание":escapeHtml(b.transaction_type||"Операция")}</strong><br>${Number(b.amount)>0?"+":""}${escapeHtml(b.amount)} коинов · ${escapeHtml(b.description||"—")}</div>`).join(""):'<div class="empty">Операций с коинами пока нет.</div>';
+  target.innerHTML=`<div class="smalltext">Telegram ID: ${escapeHtml(telegramId)} · Согласие на рассылку: ${d.marketing_consent?"Да":"Нет"}</div><div class="client-summary" style="margin:12px 0"><div class="stat"><b>${visitCount}</b><span>Посещений</span></div><div class="stat"><b>${rub(totalPaid)}</b><span>Потрачено</span></div><div class="stat"><b>${Number(d.bonus_balance||0)}</b><span>Коинов</span></div></div><div class="notice">Последний визит: ${escapeHtml(formatClientDate(lastVisit))}</div><h3 style="margin-top:16px">История посещений</h3>${visitHtml}<h3 style="margin-top:18px">История коинов</h3>${bonusHtml}`;
  }catch(e){target.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
-}
-
-async function adjustClientCoins(telegramId){
- const delta=Number(document.getElementById("coinDeltaInput")?.value);
- const reason=document.getElementById("coinReasonInput")?.value||"Корректировка администратором";
- if(!Number.isInteger(delta)||delta===0)return toast("Укажи целое ненулевое изменение коинов");
- if(!confirm(`${delta>0?"Добавить":"Списать"} ${Math.abs(delta)} коинов? Клиент получит уведомление.`))return;
- try{
-  const result=await api("/api/admin/clients/bonuses/adjust","POST",{telegram_id:Number(telegramId),delta,reason});
-  toast(result.notification_sent?`Баланс изменён. Теперь ${result.balance} коинов; уведомление отправлено`:`Баланс изменён (${result.balance} коинов), но уведомление не доставлено`);
-  await loadClientHistory(telegramId);
- }catch(e){toast(e.message||"Не удалось изменить баланс")}
 }
 
 // РЕДАКТОР УСЛУГ И ЦЕН
@@ -1049,6 +1101,129 @@ document.addEventListener("DOMContentLoaded",()=>{
  document.getElementById("slotDate").value=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
  clearServiceForm();loadAll();
 });
+
+
+async function loadAppointmentRequests(){
+ const root=document.getElementById("appointmentRequestsList");
+ if(!root)return;
+ root.innerHTML='<div class="empty">Загружаю запросы…</div>';
+ try{
+  const d=await api("/api/admin/requests/list","POST",{status:"pending"});
+  const rows=arr(d,"requests");
+  if(!rows.length){root.innerHTML='<div class="empty">Ожидающих запросов нет.</div>';return}
+  root.innerHTML=rows.map(r=>{
+   const type=r.request_type==="cancel"?"Отмена записи":"Перенос записи";
+   const date=v=>v?new Date(v).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"}):"—";
+   const wanted=r.requested_starts_at?`<br>Новое время: ${escapeHtml(date(r.requested_starts_at))}`:"";
+   return `<div class="request-row">
+    <div><b>${escapeHtml(r.client_name||"Клиент")} · ${type}</b>
+     <div class="smalltext">Текущая запись: ${escapeHtml(date(r.current_starts_at))}${wanted}<br>Telegram ID: ${escapeHtml(r.telegram_id)} · Запрос №${r.id}</div>
+    </div>
+    <div class="actions"><button class="small" onclick="decideAppointmentRequest(${Number(r.id)},true)">Одобрить</button><button class="secondary small" onclick="decideAppointmentRequest(${Number(r.id)},false)">Отклонить</button></div>
+   </div>`;
+  }).join("");
+ }catch(e){root.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
+}
+async function decideAppointmentRequest(requestId,approve){
+ const action=approve?"одобрить":"отклонить";
+ if(!confirm(`Точно ${action} запрос?`))return;
+ try{
+  await api("/api/admin/requests/decide","POST",{request_id:requestId,approve});
+  toast(approve?"Запрос одобрен":"Запрос отклонён");
+  await loadAppointmentRequests();
+  await loadCalendar();
+ }catch(e){toast(e.message)}
+}
+let coinsClientsCache=[];
+let coinsWinsCache=[];
+let selectedCoinsClient=null;
+
+async function loadCoinsClients(){
+ const list=document.getElementById("coinsClientsList");
+ if(list)list.innerHTML='<div class="empty">Загружаю клиентов и балансы…</div>';
+ try{
+  const [d,w]=await Promise.all([
+   api("/api/admin/coins/clients"),
+   api("/api/admin/participants")
+  ]);
+  coinsClientsCache=arr(d,"clients");
+  coinsWinsCache=arr(w,"participants");
+  const total=coinsClientsCache.reduce((s,c)=>s+Number(c.bonus_balance||0),0);
+  document.getElementById("coinsClientsCount").textContent=coinsClientsCache.length;
+  document.getElementById("coinsTotalBalance").textContent=total.toLocaleString("ru-RU");
+  renderCoinsClients();
+ }catch(e){if(list)list.innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>'}
+}
+function renderCoinsClients(){
+ const q=(document.getElementById("coinsSearch")?.value||"").trim().toLowerCase();
+ const rows=coinsClientsCache.filter(c=>
+  [c.client_name,c.username,c.telegram_id].some(v=>String(v??"").toLowerCase().includes(q))
+ );
+ const el=document.getElementById("coinsClientsList");
+ if(!rows.length){el.innerHTML='<div class="empty">Клиенты не найдены.</div>';return}
+ el.innerHTML=rows.map(c=>{
+  const id=Number(c.telegram_id);
+  const active=selectedCoinsClient&&Number(selectedCoinsClient.telegram_id)===id;
+  return `<button type="button" class="coin-client ${active?'selected':''}" onclick="openCoinsClient(${id})">
+   <span class="coin-avatar">${escapeHtml((c.client_name||"К").trim().slice(0,1).toUpperCase())}</span>
+   <span class="coin-client-main"><b>${escapeHtml(c.client_name||"Без имени")}</b><small>${c.username?'@'+escapeHtml(c.username):'ID '+id}</small></span>
+   <strong>${Number(c.bonus_balance||0).toLocaleString("ru-RU")} ◈</strong>
+  </button>`;
+ }).join("");
+}
+async function openCoinsClient(telegramId){
+ const client=coinsClientsCache.find(c=>Number(c.telegram_id)===Number(telegramId));
+ if(!client)return;
+ selectedCoinsClient=client;renderCoinsClients();
+ const el=document.getElementById("coinsClientProfile");
+ el.innerHTML='<div class="empty">Загружаю карточку клиента…</div>';
+ try{
+  const h=await api("/api/admin/clients/history","POST",{telegram_id:Number(telegramId)});
+  const visits=arr(h,"appointments");
+  const bonuses=arr(h,"bonus_history");
+  const winRows=bonuses.filter(x=>String(x.description||"").toLowerCase().includes("колесе"));
+  el.innerHTML=`
+   <div class="coin-profile-top">
+    <div><div class="smalltext">КАРТОЧКА КЛИЕНТА</div><h3>${escapeHtml(client.client_name||"Без имени")}</h3>
+     <div class="smalltext">${client.username?'@'+escapeHtml(client.username)+' · ':''}Telegram ID: ${telegramId}</div></div>
+    <div class="coin-balance"><small>Баланс</small><b>${Number(h.bonus_balance||0).toLocaleString("ru-RU")} ◈</b></div>
+   </div>
+   <div class="coin-metrics">
+    <div><small>Потрачено</small><b>${rub(h.total_paid)}</b></div>
+    <div><small>Посещения</small><b>${Number(h.visits_count||0)}</b></div>
+    <div><small>Последний визит</small><b>${h.last_visit?escapeHtml(new Date(h.last_visit).toLocaleDateString("ru-RU",{timeZone:"Europe/Moscow"})):"—"}</b></div>
+   </div>
+   <button class="secondary small" onclick="showPage('clients');loadClientHistory(${telegramId})">Открыть полную карточку клиента</button>
+   <div class="coin-adjust">
+    <h3>Изменить баланс</h3>
+    <div class="smalltext">Положительное число — начислить, отрицательное — списать. Клиент получит уведомление.</div>
+    <label>Изменение коинов</label><input id="coinAdjustAmount" type="number" step="1" placeholder="Например, 500 или -100">
+    <label>Причина</label><input id="coinAdjustReason" maxlength="300" placeholder="Например, компенсация / корректировка">
+    <button onclick="submitCoinAdjustment(${telegramId})">Сохранить и уведомить клиента</button>
+   </div>
+   <div class="coin-history-block"><h3>Выигрыши в колесе</h3>
+    ${coinsWinsCache.filter(x=>Number(x.telegram_id)===telegramId).length?coinsWinsCache.filter(x=>Number(x.telegram_id)===telegramId).map(x=>`<div class="coin-history-row"><span><b>${escapeHtml(x.prize||"Выигрыш")}</b><small>${escapeHtml(x.code||"")} · ${x.created_at?escapeHtml(new Date(x.created_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"})):""}</small></span><b>${x.coupon_used?"Использован":"Не использован"}</b></div>`).join(""):'<div class="smalltext">Выигрышей пока нет.</div>'}
+   </div>
+   <div class="coin-history-block"><h3>История коинов</h3>
+    ${bonuses.length?bonuses.map(x=>`<div class="coin-history-row"><span>${escapeHtml(x.description||x.transaction_type||"Операция")}</span><b class="${x.transaction_type==='redeem'?'negative':''}">${x.transaction_type==='redeem'?'−':'+'}${Number(x.amount||0)} ◈</b><small>${x.created_at?escapeHtml(new Date(x.created_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"})):""}</small></div>`).join(""):'<div class="smalltext">История пуста.</div>'}
+   </div>
+   <div class="coin-history-block"><h3>Посещения и записи</h3>
+    ${visits.length?visits.map(x=>`<div class="coin-history-row"><span><b>${escapeHtml(x.services||"Запись")}</b><small>${x.starts_at?escapeHtml(new Date(x.starts_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"})):"Дата не указана"} · ${escapeHtml(x.status||"")}</small><button class="secondary small" onclick="openAppointment(${Number(x.appointment_id)})">Открыть запись</button></span><b>${rub(x.paid_amount??x.actual_amount)}</b></div>`).join(""):'<div class="smalltext">Посещений и записей пока нет.</div>'}
+   </div>`;
+ }catch(e){el.innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>'}
+}
+async function submitCoinAdjustment(telegramId){
+ const amount=Number(document.getElementById("coinAdjustAmount")?.value);
+ const reason=(document.getElementById("coinAdjustReason")?.value||"").trim();
+ if(!Number.isInteger(amount)||amount===0){toast("Укажи целое ненулевое количество коинов");return}
+ if(!reason){toast("Укажи причину изменения");return}
+ try{
+  const d=await api("/api/admin/coins/adjust","POST",{telegram_id:telegramId,amount,reason});
+  toast(d.notification_sent?"Баланс изменён, уведомление отправлено.":"Баланс изменён, но уведомление не доставлено.");
+  await loadCoinsClients();
+  await openCoinsClient(telegramId);
+ }catch(e){toast(e.message)}
+}
 </script>
 </body>
 </html>
