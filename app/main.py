@@ -782,9 +782,11 @@ async def reminder_worker():
 # LIFESPAN
 # ---------------------------------------------------------
 
+
 @asynccontextmanager
 async def lifespan(app):
-        print("LIFESPAN_DIAGNOSTIC_STARTED", flush=True)
+    print("LIFESPAN_DIAGNOSTIC_STARTED", flush=True)
+
     if DATABASE_URL:
         with psycopg.connect(DATABASE_URL) as conn:
             conn.execute("""
@@ -800,6 +802,8 @@ async def lifespan(app):
                     coupon_used BOOLEAN DEFAULT FALSE,
                     consent_at TIMESTAMPTZ
                 )
+            """)
+
             """)
             conn.execute("""
                 ALTER TABLE participants
