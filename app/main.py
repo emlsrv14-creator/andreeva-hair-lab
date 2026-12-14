@@ -44,7 +44,6 @@ from app.booking import (
     get_client_history,
     get_bonus_balance,
     get_bonus_history,
-    adjust_bonus_balance,
     redeem_bonuses,
     set_marketing_consent,
     get_marketing_consent,
@@ -220,60 +219,8 @@ async def notify_appointment(telegram_id, message):
     try:
         await bot.send_message(int(telegram_id), message)
         return True
-    except Exception as error:
-        print(f"Telegram notification failed for {telegram_id}: {type(error).__name__}")
+    except Exception:
         return False
-
-
-def appointment_confirmation_text(appointment, heading="💜 Запись в ANDREEVA HAIR LAB"):
-    starts_at = appointment.get("starts_at")
-    if isinstance(starts_at, str):
-        try:
-            starts_at = datetime.fromisoformat(starts_at.replace("Z", "+00:00"))
-        except ValueError:
-            starts_at = None
-    if starts_at and starts_at.tzinfo is None:
-        starts_at = starts_at.replace(tzinfo=TIMEZONE)
-    if starts_at:
-        starts_at = starts_at.astimezone(TIMEZONE)
-        date_text = starts_at.strftime("%d.%m.%Y")
-        time_text = starts_at.strftime("%H:%M")
-    else:
-        date_text, time_text = "уточняется", "уточняется"
-
-    services = appointment.get("services") or []
-    if isinstance(services, str):
-        try:
-            services = json.loads(services)
-        except Exception:
-            services = [services]
-    service_names = []
-    for service in services:
-        if isinstance(service, dict):
-            service_names.append(service.get("service_name") or service.get("name") or "Услуга")
-        elif service:
-            service_names.append(str(service))
-    services_text = ", ".join(service_names) if service_names else "уточняются"
-
-    low, high = appointment.get("estimated_min"), appointment.get("estimated_max")
-    if appointment.get("needs_consultation") or low is None or high is None:
-        price_text = "уточняется после консультации"
-    elif int(low) == int(high):
-        price_text = f"{int(low):,} ₽".replace(",", " ")
-    else:
-        price_text = f"{int(low):,}–{int(high):,} ₽".replace(",", " ")
-
-    return (
-        f"{heading}\n\n"
-        f"📅 Дата: {date_text}\n"
-        f"🕒 Время: {time_text}\n"
-        f"✂️ Услуги: {services_text}\n"
-        f"💳 Примерная стоимость: {price_text}\n\n"
-        "📍 Адрес: Новокузнечихинская, 10\n"
-        "☎️ Телефон мастера: 8 996 066-69-39\n"
-        "📲 Telegram-канал: https://t.me/andreevahairlab\n\n"
-        "До встречи! 💜"
-    )
 
 
 @router.message(CommandStart())
@@ -632,11 +579,11 @@ class AdminClientHistoryRequest(BaseModel):
     telegram_id: int
 
 
-class AdminBonusAdjustRequest(BaseModel):
+class AdminCoinAdjustRequest(BaseModel):
     init_data: str
     telegram_id: int
-    delta: int
-    reason: str = "Корректировка администратором"
+    amount: int
+    reason: str
 
 
 class AdminRequestDecision(BaseModel):
@@ -1143,7 +1090,42 @@ async def booking_create(request: BookingRequest):
             services=request.services,
         )
 
-        appointment = get_appointment(result["appointment_id"])
+        # Подробная квитанция-заявка клиенту. Статус остаётся pending
+        # до подтверждения мастером.
+        appointment_info = get_appointment(result["appointment_id"])
+        starts_value = appointment_info.get("starts_at") if appointment_info else None
+        if starts_value:
+            starts_dt = starts_value if isinstance(starts_value, datetime) else datetime.fromisoformat(str(starts_value).replace("Z", "+00:00"))
+            if starts_dt.tzinfo is None:
+                starts_dt = starts_dt.replace(tzinfo=TIMEZONE)
+            starts_local = starts_dt.astimezone(TIMEZONE)
+            date_label = starts_local.strftime("%d.%m.%Y")
+            time_label = starts_local.strftime("%H:%M")
+        else:
+            date_label, time_label = "уточняется", "уточняется"
+        if result.get("needs_consultation"):
+            cost_label = "Определяется после консультации"
+        else:
+            low = result.get("estimated_min")
+            high = result.get("estimated_max")
+            if low is not None and high is not None and int(low) != int(high):
+                cost_label = f"примерно {int(low):,}–{int(high):,} ₽".replace(",", " ")
+            elif low is not None:
+                cost_label = f"примерно {int(low):,} ₽".replace(",", " ")
+            else:
+                cost_label = "уточняется мастером"
+        await notify_appointment(
+            int(user["id"]),
+            "💜 Заявка на запись отправлена!\n\n"
+            f"Дата: {date_label}\n"
+            f"Время: {time_label} (МСК)\n"
+            f"Примерная стоимость: {cost_label}\n"
+            "Адрес: Новокузнечихинская, 10\n"
+            "Телефон мастера: 8 996 066-69-39\n"
+            "Telegram-канал: https://t.me/andreevahairlab\n\n"
+            "Мастер подтвердит запись отдельным сообщением."
+        )
+
         if bot:
             for admin_id in admin_ids():
                 try:
@@ -1159,12 +1141,6 @@ async def booking_create(request: BookingRequest):
                 except Exception:
                     import traceback
                     traceback.print_exc()
-        result["client_notification_sent"] = await notify_appointment(
-            int(user["id"]),
-            appointment_confirmation_text(
-                appointment, "💜 Заявка на запись получена! Время предварительное — мастер подтвердит его отдельно."
-            ),
-        )
 
         return result
 
@@ -1225,18 +1201,21 @@ async def client_appointment_request(request: ClientAppointmentRequest):
             request_type=request.request_type,
             requested_starts_at=request.requested_starts_at,
         )
-        appointment = get_appointment(request.appointment_id)
-        action = "отмену" if request.request_type == "cancel" else "перенос"
-        requested = request.requested_starts_at or "не указано"
-        for admin_id in admin_ids():
-            await notify_appointment(
-                admin_id,
-                f"📩 Клиент запросил {action} записи №{request.appointment_id}.\n"
-                f"Telegram ID: {user['id']}\n"
-                f"Текущее время: {appointment.get('starts_at') if appointment else 'неизвестно'}\n"
-                f"Желаемое время: {requested}\n\n"
-                "Открой админ-панель, чтобы принять решение.",
-            )
+        if bot:
+            request_label = "отмену" if request.request_type == "cancel" else "перенос"
+            for admin_id in admin_ids():
+                try:
+                    await bot.send_message(
+                        int(admin_id),
+                        f"🔔 Клиент запросил {request_label} записи.\\n"
+                        f"Клиент: {user.get('first_name') or 'Не указано'}\\n"
+                        f"Telegram ID: {user['id']}\\n"
+                        f"Номер записи: {request.appointment_id}\\n"
+                        f"Номер запроса: {result['request_id']}\\n\\n"
+                        "Открой админ-панель → Записи и календарь."
+                    )
+                except Exception:
+                    pass
         return result
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
@@ -1784,6 +1763,30 @@ async def spin(request: SpinRequest):
             WHERE telegram_id = %s
         """, (prize_name, prize_code, sector_index, telegram_id))
 
+        # Денежный купон сразу конвертируется в коины один раз,
+        # в той же транзакции, что и фиксация выигрыша.
+        money_match = re.search(
+            r"(?:купон|сертификат).*?(\d[\d\s]*)\s*(?:₽|руб)",
+            str(prize_name),
+            flags=re.IGNORECASE,
+        )
+        coin_credit = 0
+        if money_match:
+            try:
+                coin_credit = int(re.sub(r"\D", "", money_match.group(1)))
+            except (TypeError, ValueError):
+                coin_credit = 0
+        if coin_credit > 0:
+            conn.execute("""
+                INSERT INTO bonus_transactions
+                    (telegram_id, amount, transaction_type, description, expires_at)
+                VALUES (%s, %s, 'earn', %s, NULL)
+            """, (
+                telegram_id,
+                coin_credit,
+                f"Выигрыш в колесе: {prize_name}",
+            ))
+
     if bot:
         for admin_id in admin_ids():
             try:
@@ -1799,11 +1802,27 @@ async def spin(request: SpinRequest):
             except Exception:
                 pass
 
+    if coin_credit > 0:
+        if bot:
+            try:
+                new_balance = get_bonus_balance(telegram_id)
+                await notify_appointment(
+                    telegram_id,
+                    f"🎉 Поздравляем с выигрышем!\\n\\n"
+                    f"{prize_name}\\n"
+                    f"💎 На баланс сразу зачислено: {coin_credit} коинов.\\n"
+                    f"Текущий баланс: {new_balance} коинов.\\n\\n"
+                    "Коины можно использовать для скидки на услуги."
+                )
+            except Exception:
+                pass
+
     return {
         "prize": prize_name,
         "code": prize_code,
         "sector_index": sector_index,
         "already_played": False,
+        "coin_credit": coin_credit,
     }
 
 
@@ -2105,20 +2124,11 @@ async def admin_create_appointment(request: AdminCreateAppointmentRequest):
             status=request.status,
         )
 
-        if request.status == "confirmed":
-            appointment = get_appointment(result["appointment_id"])
-            await notify_appointment(
-                request.telegram_id,
-                appointment_confirmation_text(appointment),
-            )
-        else:
-            appointment = get_appointment(result["appointment_id"])
-            await notify_appointment(
-                request.telegram_id,
-                appointment_confirmation_text(
-                    appointment, "💜 Заявка на запись получена! Время предварительное — мастер подтвердит его отдельно."
-                ),
-            )
+        await notify_appointment(
+            request.telegram_id,
+            "💛 Для тебя создана запись в ANDREEVA HAIR LAB. "
+            "Подробности можно уточнить у мастера.",
+        )
         return result
 
     except ValueError as error:
@@ -2245,12 +2255,10 @@ async def admin_update_appointment(request: AdminAppointmentStatusRequest):
                     "Если хочешь записаться снова, будем рады помочь."
                 ),
             }
-            message = (
-                appointment_confirmation_text(appointment, "💜 Твоя запись подтверждена!")
-                if request.status == "confirmed"
-                else messages[request.status]
+            await notify_appointment(
+                appointment["telegram_id"],
+                messages[request.status],
             )
-            await notify_appointment(appointment["telegram_id"], message)
         return result
 
     except ValueError as error:
@@ -2302,27 +2310,86 @@ async def admin_client_history(request: AdminClientHistoryRequest):
         )
 
 
-@app.post("/api/admin/clients/bonuses/adjust")
-async def admin_adjust_client_bonuses(request: AdminBonusAdjustRequest):
-    admin_user = require_admin(request.init_data)
+@app.post("/api/admin/coins/clients")
+async def admin_coins_clients(request: AdminClientsListRequest):
+    require_admin(request.init_data)
     try:
-        result = adjust_bonus_balance(
-            telegram_id=request.telegram_id,
-            delta=request.delta,
-            reason=request.reason,
-            admin_telegram_id=admin_user.get("id"),
-        )
-        sign = "+" if request.delta > 0 else ""
-        result["notification_sent"] = await notify_appointment(
-            request.telegram_id,
-            f"💎 Баланс коинов ANDREEVA HAIR LAB изменён.\n\n"
-            f"Изменение: {sign}{request.delta} коинов\n"
-            f"Новый баланс: {result['balance']} коинов\n"
-            f"Причина: {request.reason.strip() or 'Корректировка администратором'}",
-        )
-        return result
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+        clients = list_clients(limit=500)
+        result = []
+        for client in clients:
+            item = dict(client)
+            item["bonus_balance"] = get_bonus_balance(item["telegram_id"])
+            result.append(item)
+        return {"clients": result}
+    except Exception:
+        raise HTTPException(status_code=500, detail="Не удалось загрузить балансы коинов")
+
+
+@app.post("/api/admin/coins/adjust")
+async def admin_coins_adjust(request: AdminCoinAdjustRequest):
+    admin = require_admin(request.init_data)
+    amount = int(request.amount)
+    reason = str(request.reason or "").strip()[:300]
+    if amount == 0:
+        raise HTTPException(status_code=400, detail="Укажи ненулевое изменение")
+    if not reason:
+        raise HTTPException(status_code=400, detail="Укажи причину изменения")
+    if abs(amount) > 100000:
+        raise HTTPException(status_code=400, detail="Слишком большое изменение")
+    telegram_id = int(request.telegram_id)
+    try:
+        with psycopg.connect(DATABASE_URL) as conn:
+            conn.execute("SELECT pg_advisory_xact_lock(%s)", (telegram_id,))
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT COALESCE(SUM(
+                    GREATEST(e.amount - COALESCE((
+                        SELECT SUM(ABS(r.amount)) FROM bonus_transactions r
+                        WHERE r.transaction_type='redeem'
+                          AND r.source_transaction_id=e.id
+                    ),0),0)
+                ),0)
+                FROM bonus_transactions e
+                WHERE e.telegram_id=%s AND e.transaction_type='earn'
+                  AND (e.expires_at IS NULL OR e.expires_at > NOW())
+            """, (telegram_id,))
+            earned = int(cur.fetchone()[0] or 0)
+            cur.execute("""
+                SELECT COALESCE(SUM(ABS(amount)),0)
+                FROM bonus_transactions
+                WHERE telegram_id=%s AND transaction_type='redeem'
+                  AND source_transaction_id IS NULL
+            """, (telegram_id,))
+            balance = max(0, earned - int(cur.fetchone()[0] or 0))
+            if amount < 0 and abs(amount) > balance:
+                raise HTTPException(status_code=400, detail=f"Недостаточно коинов. Баланс: {balance}")
+            cur.execute("""
+                INSERT INTO bonus_transactions
+                    (telegram_id, amount, transaction_type, description, expires_at)
+                VALUES (%s,%s,%s,%s,NULL)
+            """, (
+                telegram_id, abs(amount), "earn" if amount > 0 else "redeem",
+                f"Ручная корректировка администратором {admin.get('id')}: {reason}"
+            ))
+            new_balance = balance + amount
+        notification_sent = False
+        if bot:
+            sign = "+" if amount > 0 else ""
+            notification_sent = await notify_appointment(
+                telegram_id,
+                f"💎 Изменение баланса коинов\n\n"
+                f"Изменение: {sign}{amount} коинов\n"
+                f"Причина: {reason}\n"
+                f"Новый баланс: {new_balance} коинов"
+            )
+        return {
+            "success": True,
+            "balance": new_balance,
+            "change": amount,
+            "notification_sent": notification_sent,
+        }
+    except HTTPException:
+        raise
     except Exception:
         import traceback
         traceback.print_exc()
@@ -2360,20 +2427,34 @@ async def admin_requests_decide(request: AdminRequestDecision):
             """, (request.request_id,)).fetchone()
 
         if row:
-            if result["status"] == "approved":
-                if row[1] == "reschedule":
-                    approved_appointment = get_appointment(int(row[2]))
-                    message = appointment_confirmation_text(
-                        approved_appointment, "💜 Твоя запись перенесена!"
-                    )
-                else:
-                    message = "Твоя запись отменена по запросу. Если захочешь записаться снова, будем рады тебя видеть! 💜"
-            else:
+            telegram_id, request_type, appointment_id = row
+            if result["status"] != "approved":
                 message = (
                     "Твой запрос на изменение записи не был одобрен. "
                     "Пожалуйста, свяжись с мастером."
                 )
-            await notify_appointment(row[0], message)
+            elif request_type == "cancel":
+                message = "Твоя запись отменена по запросу. Будем рады видеть тебя снова! 💜"
+            else:
+                updated = get_appointment(appointment_id)
+                starts = updated.get("starts_at") if updated else None
+                if starts:
+                    starts_dt = starts if isinstance(starts, datetime) else datetime.fromisoformat(str(starts).replace("Z", "+00:00"))
+                    if starts_dt.tzinfo is None:
+                        starts_dt = starts_dt.replace(tzinfo=TIMEZONE)
+                    starts_dt = starts_dt.astimezone(TIMEZONE)
+                    date_text = starts_dt.strftime("%d.%m.%Y")
+                    time_text = starts_dt.strftime("%H:%M")
+                else:
+                    date_text, time_text = "уточняется", "уточняется"
+                message = (
+                    "💜 Твоя запись перенесена!\\n\\n"
+                    f"Дата: {date_text}\\nВремя: {time_text} (МСК)\\n"
+                    "Адрес: Новокузнечихинская, 10\\n"
+                    "Телефон мастера: 8 996 066-69-39\\n"
+                    "Telegram-канал: https://t.me/andreevahairlab"
+                )
+            await notify_appointment(telegram_id, message)
 
         return result
     except ValueError as error:
