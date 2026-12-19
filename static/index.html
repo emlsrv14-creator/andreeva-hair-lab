@@ -1068,6 +1068,28 @@ function formatMonth(date){
  });
 }
 
+function getSelectedServiceDurationMinutes(){
+ const durations={
+  keratin:210,
+  botox:210,
+  cold_restoration:90,
+  cold:90,
+  spa:90,
+  consultation:60,
+  trimming:30
+ };
+ return Array.from(document.querySelectorAll('#bookingServices input[type="checkbox"]:checked'))
+  .reduce((total,input)=>total+(durations[input.value]||60),0);
+}
+
+function refreshBookingAvailability(){
+ selectedBookingDate=null;
+ selectedBookingSlot=null;
+ document.getElementById("bookingSlots").innerHTML="";
+ document.getElementById("bookingStatus").textContent="";
+ loadCalendarDates();
+}
+
 async function loadCalendarDates(){
  const year=calendarMonthDate.getFullYear();
  const month=calendarMonthDate.getMonth();
@@ -1085,7 +1107,7 @@ async function loadCalendarDates(){
 
  try{
   const response=await fetch(
-   `/api/booking/dates?start_date=${startDate}&end_date=${endDate}`
+   `/api/booking/dates?start_date=${startDate}&end_date=${endDate}&min_duration_minutes=${Math.max(1,getSelectedServiceDurationMinutes())}`
   );
   const data=await response.json();
 
@@ -1218,7 +1240,7 @@ async function loadBookingSlots(date){
 
  try{
   const response=await fetch(
-   "/api/booking/slots/"+encodeURIComponent(date)
+   "/api/booking/slots/"+encodeURIComponent(date)+"?min_duration_minutes="+Math.max(1,getSelectedServiceDurationMinutes())
   );
 
   const data=await response.json();
@@ -1326,6 +1348,7 @@ async function sendBooking(){
 
 document.addEventListener("DOMContentLoaded",()=>{
  loadWheelConfig();
+ document.querySelectorAll("#bookingServices input[type=\"checkbox\"]").forEach(input=>input.addEventListener("change",refreshBookingAvailability));
  initBookingCalendar();
 });
 
