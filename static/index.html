@@ -3390,7 +3390,8 @@ button{border-color:#a8dcff!important;background:linear-gradient(135deg,#d9f3ff,
   </div>
 
   <div id="bookingServices">
-   <label class="service-option"><input type="checkbox" value="keratin">Кератин / Ботокс</label>
+   <label class="service-option"><input type="checkbox" value="keratin">Кератин</label>
+   <label class="service-option"><input type="checkbox" value="botox">Ботокс</label>
    <label class="service-option"><input type="checkbox" value="cold_restoration">Холодное восстановление</label>
    <label class="service-option"><input type="checkbox" value="spa">SPA-уход</label>
    <label class="service-option"><input type="checkbox" value="consultation">Консультация</label>
@@ -4130,7 +4131,7 @@ async function openClientCabinet(){
    bookingHistory.innerHTML=appointments.map(item=>{
     const canManage=item.status==="confirmed";
     const dateText=item.starts_at&&!isNaN(new Date(item.starts_at).getTime())?new Date(item.starts_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",hourCycle:"h23"}):"Дата не указана";
-    return `<div class="notice"><strong>${escapeHtml(dateText)}</strong><br>${escapeHtml(item.services||"Услуги не указаны")}<br>Статус: ${escapeHtml(statusLabels[item.status]||item.status||"не указан")}<br>Примерная стоимость: ${item.estimated_min!=null&&item.estimated_max!=null?Number(item.estimated_min).toLocaleString("ru-RU")+"–"+Number(item.estimated_max).toLocaleString("ru-RU")+" ₽":"уточняется"}<br>Оплачено: ${Number(item.actual_amount||0)} ₽${canManage?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button type="button" class="cabinet-info-button" onclick="requestAppointmentChange(${Number(item.appointment_id)},'cancel')">Отменить запись</button><button type="button" class="cabinet-info-button" onclick="openRescheduleModal(${Number(item.appointment_id)})">Перенести запись</button></div>`:""}</div>`;
+    return `<div class="notice"><strong>${escapeHtml(dateText)}</strong><br>${escapeHtml(item.services||"Услуги не указаны")}<br>Статус: ${escapeHtml(statusLabels[item.status]||item.status||"не указан")}<br>Примерная стоимость: ${item.estimated_min!=null&&item.estimated_max!=null?Number(item.estimated_min).toLocaleString("ru-RU")+"–"+Number(item.estimated_max).toLocaleString("ru-RU")+" ₽":"уточняется"}<br>Оплачено: ${Number(item.actual_amount||0)} ₽${canManage?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button type="button" class="cabinet-info-button" onclick="requestAppointmentChange(${Number(item.appointment_id)},'cancel')">Отменить запись</button><button type="button" class="cabinet-info-button" onclick="openRescheduleModal(${Number(item.appointment_id)},${Number(item.duration_minutes||1)})">Перенести запись</button></div>`:""}</div>`;
    }).join("");
   }
  }catch(error){
@@ -4138,9 +4139,11 @@ async function openClientCabinet(){
  }
 }
 let rescheduleAppointmentId=null;
-function openRescheduleModal(appointmentId){
+let rescheduleAppointmentDuration=1;
+function openRescheduleModal(appointmentId,durationMinutes){
  if(!tg?.initData)return;
  rescheduleAppointmentId=Number(appointmentId);
+ rescheduleAppointmentDuration=Math.max(1,Number(durationMinutes||1));
  const modal=document.getElementById("rescheduleModal");
  const dateInput=document.getElementById("rescheduleDate");
  const today=getMoscowToday();
@@ -4153,6 +4156,7 @@ function openRescheduleModal(appointmentId){
 function closeRescheduleModal(){
  const modal=document.getElementById("rescheduleModal");if(modal)modal.style.display="none";
  rescheduleAppointmentId=null;
+ rescheduleAppointmentDuration=1;
 }
 async function loadRescheduleSlots(){
  const date=document.getElementById("rescheduleDate").value;
@@ -4161,13 +4165,15 @@ async function loadRescheduleSlots(){
  select.innerHTML='<option value="">Загружаем…</option>';
  if(!date)return;
  try{
-  const response=await fetch("/api/booking/slots/"+encodeURIComponent(date)+"?init_data="+encodeURIComponent(tg?.initData||""));
+  const response=await fetch("/api/booking/slots/"+encodeURIComponent(date)+"?min_duration_minutes="+rescheduleAppointmentDuration+"&init_data="+encodeURIComponent(tg?.initData||""));
   const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось загрузить время");
   const slots=data.slots||[];
   if(!slots.length){select.innerHTML='<option value="">Нет свободного времени</option>';status.textContent="На эту дату нет доступных окон.";return;}
   select.innerHTML='<option value="">Выбери время</option>'+slots.map(slot=>{
    const time=new Date(slot.starts_at).toLocaleTimeString("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-   return `<option value="${escapeHtml(slot.starts_at)}">${time} · ${Number(slot.duration_hours)} ч.</option>`;
+   const durationMinutes=Number(slot.duration_minutes||Number(slot.duration_hours||0)*60);
+   const durationLabel=durationMinutes%60===0?(durationMinutes/60)+" ч.":durationMinutes+" мин.";
+   return `<option value="${escapeHtml(slot.starts_at)}">${time} · ${durationLabel}</option>`;
   }).join("");
   status.textContent="Запрос отправится мастеру на подтверждение.";
  }catch(error){select.innerHTML='<option value="">Ошибка загрузки</option>';status.textContent=error.message;}
@@ -4530,7 +4536,7 @@ async function sendBooking(){
  const lengthValue=document.getElementById("hairLength").value;
  const thicknessValue=document.getElementById("hairThickness").value;
  const services=selected.map(option=>{
-  const treatment=["keratin","cold_restoration","cold"].includes(option.value);
+  const treatment=["keratin","botox","cold_restoration","cold"].includes(option.value);
   return {
    service_code:option.value,
    hair_length:treatment&&lengthValue&&Number(lengthValue)>0?Number(lengthValue):null,
