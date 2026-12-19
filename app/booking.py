@@ -1754,11 +1754,17 @@ def get_client_history(telegram_id, limit=100):
                           AND bt.transaction_type = 'earn'
                           AND bt.appointment_id IS NOT NULL
                     ), 0)::integer AS total_earned_coins,
+                    COALESCE((
+                        SELECT SUM(bt.amount)
+                        FROM bonus_transactions bt
+                        WHERE bt.telegram_id = %s
+                          AND bt.description LIKE 'Денежный купон с колеса:%'
+                    ), 0)::integer AS wheel_coupon_coins,
                     MAX(s.starts_at) FILTER (WHERE a.status = 'attended') AS last_visit
                 FROM appointments a
                 JOIN booking_slots s ON s.id = a.slot_id
                 WHERE a.telegram_id = %s
-            """, (telegram_id, telegram_id))
+            """, (telegram_id, telegram_id, telegram_id))
             summary_row = cur.fetchone()
 
     return {
