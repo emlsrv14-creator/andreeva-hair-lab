@@ -921,7 +921,12 @@ async def client_history(request: AdminRequest):
 async def register_mini_app_participant(request: AdminRequest):
     user = verify_telegram_data(request.init_data)
     telegram_id = int(user["id"])
-    subscribed = await require_active_channel_subscription(telegram_id)
+    try:
+        subscribed = await require_active_channel_subscription(telegram_id)
+    except HTTPException as error:
+        if error.status_code != 503:
+            raise
+        subscribed = False
     full_name = " ".join(
         part for part in (user.get("first_name"), user.get("last_name"))
         if part
@@ -947,7 +952,12 @@ async def register_mini_app_participant(request: AdminRequest):
 @app.post("/api/participant/access")
 async def check_mini_app_access(request: AdminRequest):
     user = verify_telegram_data(request.init_data)
-    subscribed = await require_active_channel_subscription(int(user["id"]))
+    try:
+        subscribed = await require_active_channel_subscription(int(user["id"]))
+    except HTTPException as error:
+        if error.status_code != 503:
+            raise
+        subscribed = False
     if not subscribed:
         return {"subscribed": False, "consent": False}
     with psycopg.connect(DATABASE_URL) as conn:
