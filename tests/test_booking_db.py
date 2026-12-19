@@ -457,3 +457,53 @@ def test_booking_availability_filters_by_selected_services_duration():
 
     dates = booking.get_available_dates(booking_day, booking_day, min_duration_minutes=90)
     assert booking_day.isoformat() in dates
+
+def test_full_client_booking_to_attended_payment_lifecycle():
+    booking.init_booking_db()
+    day_offset = 1700 + int(uuid4().hex[:4], 16) % 300
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    day = datetime.combine(
+        booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow")
+    )
+    slot = booking.create_booking_slot(
+        day.replace(hour=10), duration_minutes=120
+    )
+    services = [
+        {"service_code": "trimming"},
+        {"service_code": "consultation"},
+    ]
+
+    assert booking_day.isoformat() in booking.get_available_dates(
+        booking_day, booking_day, min_duration_minutes=90
+    )
+    assert slot["id"] in {
+        item["id"] for item in booking.get_available_slots(
+            booking_day, min_duration_minutes=90
+        )
+    }
+
+    created = booking.create_appointment(
+        888999111, "Lifecycle Client", "lifecycle_client",
+        slot["id"], services,
+    )
+    assert created["status"] == "pending"
+    assert created["duration_minutes"] == 90
+    assert slot["id"] not in {
+        item["id"] for item in booking.get_available_slots(booking_day)
+    }
+
+    booking.update_appointment_status(created["appointment_id"], "confirmed")
+    booking.update_appointment_status(created["appointment_id"], "attended")
+    payment = booking.update_appointment_payment(
+        created["appointment_id"], actual_amount=2499, discount_amount=300
+    )
+
+    assert payment["bonuses_earned"] == 100
+    assert payment["bonus_balance"] == 100
+    history = booking.get_client_history(888999111)
+    assert history["summary"]["visits_count"] == 1
+    assert history["summary"]["total_paid"] == 2499
+    assert history["summary"]["total_discount"] == 300
+    assert history["appointments"][0]["status"] == "attended"
+    assert history["appointments"][0]["earned_coins"] == 100
+    assert booking.get_bonus_balance(888999111) == 100
