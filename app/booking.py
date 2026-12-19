@@ -2002,9 +2002,22 @@ def get_booking_stats(year=None, month=None):
                     COUNT(*) FILTER (WHERE a.status = 'pending') AS pending,
                     COALESCE(SUM(
                         CASE WHEN a.status = 'attended'
-                        THEN GREATEST(a.actual_amount - a.discount_amount, 0)
+                        THEN GREATEST(a.actual_amount, 0)
                         ELSE 0 END
-                    ), 0) AS revenue
+                    ), 0) AS revenue,
+                    COALESCE(SUM(
+                        CASE WHEN a.status = 'attended'
+                        THEN GREATEST(a.discount_amount, 0)
+                        ELSE 0 END
+                    ), 0) AS discounts,
+                    COALESCE(SUM(
+                        CASE WHEN a.status = 'attended' THEN (
+                            SELECT COALESCE(SUM(bt.amount), 0)
+                            FROM bonus_transactions bt
+                            WHERE bt.appointment_id = a.id
+                              AND bt.transaction_type = 'earn'
+                        ) ELSE 0 END
+                    ), 0) AS coins_earned
                 FROM appointments a
                 JOIN booking_slots s ON s.id = a.slot_id
                 WHERE 1=1 {date_filter}
