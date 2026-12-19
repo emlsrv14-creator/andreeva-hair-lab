@@ -4081,7 +4081,8 @@ function servicePriceLabel(service){
  const pricing=service.pricing||{};
  const tiers=Array.isArray(pricing.length_tiers)?pricing.length_tiers:[];
  if(tiers.length){
-  const min=Math.min(...tiers.map(t=>Number(t.min_price||0)).filter(n=>n>0));
+  const tierPrices=tiers.map(t=>Number(t.min_price||0)).filter(n=>n>0);
+  const min=tierPrices.length?Math.min(...tierPrices):0;
   return min>0?"от "+min.toLocaleString("ru-RU")+" ₽":"Уточняется";
  }
  const min=Number(pricing.min_price||0),max=Number(pricing.max_price||0);
