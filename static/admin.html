@@ -70,7 +70,7 @@ th{color:var(--muted);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .legend span{font-size:10px;color:var(--muted)}
 .empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
-.bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(15,11,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+.bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(15,11,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
 .navbtn{background:transparent;color:var(--muted);padding:7px 2px;font-size:10px;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .navbtn .ico{font-size:18px}
 .navbtn.active{background:#281b39;color:#d8b8ff}
@@ -241,12 +241,37 @@ th{color:var(--muted);font-weight:600}
   <h3>Добавить свободное время</h3>
   <label>Дата</label><input id="slotDate" type="date">
   <label>Время начала</label><input id="slotTime" type="time" value="08:00">
-  <label>Длительность</label><select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select>
+  <label>Длительность</label><select id="slotDuration">
+   <option value="30">30 минут</option><option value="60">1 час</option>
+   <option value="90">1 час 30 минут</option><option value="105">1 час 45 минут</option>
+   <option value="120">2 часа</option><option value="150">2 часа 30 минут</option>
+   <option value="180" selected>3 часа</option><option value="210">3 часа 30 минут</option>
+   <option value="240">4 часа</option><option value="270">4 часа 30 минут</option>
+   <option value="300">5 часов</option><option value="360">6 часов</option>
+  </select>
   <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
   <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Время вводится по Москве.</div>
  </div>
 </section>
 
+<section class="page" id="page-clients">
+ <h2>Клиенты и ANDREEVA COINS</h2>
+ <div class="card"><h3>Поиск клиента</h3>
+ <label>Имя, Telegram username или Telegram ID</label>
+ <input id="clientSearchQuery" placeholder="Например, @username или 123456789">
+ <div class="actions"><button onclick="searchAdminClients()">Найти клиента</button></div>
+ <div id="clientSearchResults" class="smalltext"></div></div>
+ <div class="card"><h3>Карточка клиента</h3>
+ <div id="adminClientDetails" class="empty">Найди клиента, чтобы открыть баланс и историю.</div>
+ <div id="adminCoinControls" class="hidden">
+ <div class="notice" id="adminClientBalance"></div>
+ <label>Количество коинов</label><input id="adminCoinAmount" type="number" min="1" step="1">
+ <label>Причина операции</label><input id="adminCoinReason" maxlength="250" placeholder="Например, компенсация клиенту">
+ <div class="actions"><button onclick="adjustAdminClientCoins('credit')">Начислить коины</button><button class="danger" onclick="adjustAdminClientCoins('debit')">Списать коины</button></div>
+ <div id="adminCoinResult" class="smalltext"></div>
+ <h3 style="margin-top:16px">История коинов</h3><div id="adminClientCoinHistory"></div>
+ <h3 style="margin-top:16px">История посещений</h3><div id="adminClientVisitHistory"></div>
+ </div></div></section>
 <section class="page" id="page-services">
  <h2>Услуги</h2>
  <div class="card"><h3>Список услуг</h3><div id="servicesList" class="empty">Загрузка…</div></div>
@@ -257,6 +282,9 @@ th{color:var(--muted);font-weight:600}
   <input id="serviceCode" placeholder="например, keratin">
   <div class="smalltext">Для существующей услуги код менять не нужно.</div>
   <label>Название услуги</label><input id="serviceName" placeholder="Название">
+  <label>Стандартная длительность услуги</label>
+  <select id="serviceDuration"><option value="30">30 минут</option><option value="60">1 час</option><option value="90">1 час 30 минут</option><option value="105">1 час 45 минут</option><option value="120">2 часа</option><option value="150">2 часа 30 минут</option><option value="180">3 часа</option><option value="210">3 часа 30 минут</option><option value="240">4 часа</option><option value="270">4 часа 30 минут</option><option value="300">5 часов</option><option value="360">6 часов</option></select>
+  <div class="smalltext">Длительность используется при проверке, хватает ли выбранного окна для всех услуг.</div>
   <label>Тип расчёта цены</label>
   <select id="servicePricingType" onchange="renderPricingEditor()">
    <option value="fixed">Фиксированная цена / диапазон</option>
@@ -281,6 +309,7 @@ th{color:var(--muted);font-weight:600}
  <button class="navbtn" data-page="winners" onclick="showPage('winners')"><span class="ico">★</span>Выигрыши</button>
  <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico">▦</span>Записи</button>
  <button class="navbtn" data-page="services" onclick="showPage('services')"><span class="ico">✂</span>Услуги</button>
+ <button class="navbtn" data-page="clients" onclick="showPage('clients')"><span class="ico">♙</span>Клиенты</button>
 </nav>
 
 <script>
@@ -313,6 +342,7 @@ function showPage(name){
  if(name==="bookings")loadCalendar();
  if(name==="winners")loadParticipants();
  if(name==="services")loadServices();
+ if(name==="clients")document.getElementById("clientSearchQuery")?.focus();
 }
 function fmt(v){return v===null||v===undefined||v===""?"—":v}
 function rub(v){const n=Number(v);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
@@ -447,6 +477,12 @@ async function loadCalendar(){
   }
  }catch(e){document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
+function formatDuration(minutes,hours){
+ const value=Number(minutes??(Number(hours||0)*60));
+ if(!Number.isFinite(value)||value<=0)return "—";
+ const h=Math.floor(value/60),m=value%60;
+ return [h?`${h} ч.`:"",m?`${m} мин.`:""].filter(Boolean).join(" ");
+}
 function statusOf(e){return String(e.status||"").toLowerCase()}
 function eventDate(e){return localDateKey(e.starts_at||e.start_at||e.date||e.appointment_date)}
 function renderCalendar(){
@@ -502,7 +538,7 @@ async function createSlot(){
  if(!date||!time)return toast("Укажи дату и время");
  const startsAt=`${date}T${time}:00+03:00`;
  try{
-  await api("/api/admin/slots","POST",{starts_at:startsAt,duration_hours:duration});
+  await api("/api/admin/slots","POST",{starts_at:startsAt,duration_minutes:duration});
   toast("Свободный слот создан");selectedDate=date;
   calendarDate=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);await loadCalendar();
  }catch(e){toast(e.message)}
@@ -583,7 +619,8 @@ function renderAppointmentDetails(a){
   <div class="detail-line"><span>Статус</span><span>${escapeHtml(labels[status]||status)}</span></div>
   <div class="detail-line"><span>Услуги</span><span>${escapeHtml(services)}</span></div>
   <div class="detail-line"><span>Предварительная цена</span><span>${escapeHtml(estimate)}</span></div>
-  <div class="detail-line"><span>Длительность</span><span>${escapeHtml(fieldValue(a,["duration_hours"],"—"))}${a.duration_hours?" ч.":""}</span></div>
+  <div class="detail-line"><span>Длительность</span><span>${escapeHtml(formatDuration(a.duration_minutes,a.duration_hours))}</span></div>
+  ${["pending","confirmed"].includes(status)?`<div class="modal-section"><label>Изменить длительность записи</label><select id="appointmentDuration">${[30,60,90,105,120,150,180,210,240,270,300,360,420,480,540,600,660,720].map(m=>`<option value="${m}" ${Number(a.duration_minutes)===m?"selected":""}>${formatDuration(m)}</option>`).join("")}</select><div class="actions"><button onclick="saveAppointmentDuration()">Сохранить длительность</button></div><div class="smalltext">После сохранения календарь пересчитает занятое время и проверит пересечения.</div></div>`:""}
   <div class="detail-line"><span>Оплачено ранее</span><span>${a.actual_amount!==null&&a.actual_amount!==undefined?rub(a.actual_amount):"—"}</span></div>
   <div class="detail-line"><span>Скидка</span><span>${a.discount_amount!==null&&a.discount_amount!==undefined?rub(a.discount_amount):"—"}</span></div>
   ${a.needs_consultation?'<div class="notice">Стоимость необходимо уточнить после консультации.</div>':""}
@@ -591,6 +628,17 @@ function renderAppointmentDetails(a){
  `;
  document.getElementById("appointmentDetails").innerHTML=html;
 }
+async function saveAppointmentDuration(){
+ if(!currentAppointmentId)return toast("Не выбрана запись");
+ const duration=Number(document.getElementById("appointmentDuration")?.value||0);
+ try{
+  await api("/api/admin/appointments/duration","POST",{appointment_id:currentAppointmentId,duration_minutes:duration});
+  toast("Длительность записи обновлена");
+  await openAppointment(currentAppointmentId);
+  await loadCalendar();
+ }catch(e){toast(e.message)}
+}
+
 async function saveAppointmentPayment(){
  if(!currentAppointmentId)return toast("Не выбрана запись");
  const amountRaw=document.getElementById("paymentAmount").value;
@@ -669,6 +717,56 @@ async function redeemAppointmentCoins(){
 }
 
 
+// КЛИЕНТЫ И РУЧНОЕ УПРАВЛЕНИЕ COINS
+let selectedAdminClientId=null;
+async function searchAdminClients(){
+ const query=document.getElementById('clientSearchQuery').value.trim();
+ const box=document.getElementById('clientSearchResults');
+ if(!query)return toast('Введи имя, username или Telegram ID');
+ box.textContent='Ищем клиентов…';
+ try{
+  const data=await api('/api/admin/clients/search','POST',{query});
+  const clients=data.clients||[];
+  if(!clients.length){box.innerHTML='<div class="empty">Клиенты не найдены.</div>';return;}
+  box.innerHTML=clients.map(client=>{
+   const id=Number(client.telegram_id);
+   const wheelOnly=Boolean(client.wheel_only);
+   return '<button class="secondary" style="display:block;width:100%;text-align:left;margin:7px 0" onclick="openAdminClient('+id+')"><strong>'+escapeHtml(client.client_name||'Без имени')+'</strong> '+(client.username?' · @'+escapeHtml(client.username):'')+'<br><small>ID: '+id+' · '+(wheelOnly?'Только участник колеса':'Записей: '+Number(client.appointments_count||0))+' · Оплачено: '+rub(client.total_paid)+'</small></button>';
+  }).join('');
+ }catch(e){box.textContent=e.message;toast(e.message);}
+}
+async function openAdminClient(telegramId){
+ selectedAdminClientId=Number(telegramId);
+ const details=document.getElementById('adminClientDetails');
+ const controls=document.getElementById('adminCoinControls');
+ details.textContent='Загружаем карточку клиента…';controls.classList.add('hidden');
+ try{
+  const data=await api('/api/admin/clients/history','POST',{telegram_id:selectedAdminClientId});
+  const visits=data.appointments||[];
+  const summary=data.summary||{};
+  details.innerHTML='Telegram ID: <strong>'+selectedAdminClientId+'</strong><br>Посещений: '+Number(summary.visits_count||visits.filter(a=>a.status==='attended').length)+'<br>Всего записей: '+visits.length+'<br>Всего оплачено: <strong>'+rub(summary.total_paid||0)+'</strong><br>Скидок предоставлено: '+rub(summary.total_discount||0)+'<br>Коины за визиты: '+Number(summary.total_earned_coins||0)+'<br>Коины за денежные купоны колеса: '+Number(summary.wheel_coupon_coins||0)+'<br>Последний визит: '+(summary.last_visit?new Date(summary.last_visit).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'}):'—');
+  document.getElementById('adminClientBalance').textContent='Доступно коинов: '+Number(data.bonus_balance||0);
+  const history=data.bonus_history||[];
+  document.getElementById('adminClientCoinHistory').innerHTML=history.length?history.map(item=>'<div class="notice"><strong>'+(item.transaction_type==='redeem'?'−':'+')+Math.abs(Number(item.amount||0))+' коинов</strong> · '+(item.source_type==='wheel_coupon'?'Купон колеса':item.source_type==='visit'?'За визит':item.source_type==='manual'?'Ручная операция':'Операция')+'<br>'+escapeHtml(item.description||'Операция')+'<br><small>'+(item.created_at?new Date(item.created_at).toLocaleString('ru-RU'):'')+'</small></div>').join(''):'<div class="empty">Операций пока нет.</div>';
+  document.getElementById('adminClientVisitHistory').innerHTML=visits.length?visits.map(item=>'<div class="notice"><strong>'+(item.starts_at?new Date(item.starts_at).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'}):'Дата не указана')+'</strong><br>'+escapeHtml(item.services||'Услуги не указаны')+'<br>Статус: '+escapeHtml(item.status||'—')+' · Оплата: '+(item.actual_amount===null||item.actual_amount===undefined?'—':rub(item.actual_amount))+' · Скидка: '+(item.discount_amount===null||item.discount_amount===undefined?'—':rub(item.discount_amount))+' · Начислено: '+Number(item.earned_coins||0)+' коинов</div>').join(''):'<div class="empty">Записей пока нет.</div>';
+  document.getElementById('adminCoinAmount').value='';document.getElementById('adminCoinReason').value='';
+  controls.classList.remove('hidden');
+ }catch(e){details.textContent=e.message;toast(e.message);}
+}
+async function adjustAdminClientCoins(action){
+ if(!selectedAdminClientId)return toast('Сначала выбери клиента');
+ const amount=Number(document.getElementById('adminCoinAmount').value);
+ const reason=document.getElementById('adminCoinReason').value.trim();
+ if(!Number.isInteger(amount)||amount<=0)return toast('Укажи целое количество коинов больше нуля');
+ if(!reason)return toast('Укажи причину операции');
+ if(!confirm((action==='credit'?'Начислить ':'Списать ')+amount+' коинов клиенту '+selectedAdminClientId+'?'))return;
+ const result=document.getElementById('adminCoinResult');result.textContent='Сохраняем операцию…';
+ try{
+  const data=await api('/api/admin/clients/bonuses/adjust','POST',{telegram_id:selectedAdminClientId,amount,action,reason});
+  result.textContent=(action==='credit'?'Начислено ':'Списано ')+amount+' коинов. Остаток: '+data.balance+'.';
+  await openAdminClient(selectedAdminClientId);toast('Баланс коинов обновлён');
+ }catch(e){result.textContent=e.message;toast(e.message);}
+}
 // РЕДАКТОР УСЛУГ И ЦЕН
 let services=[];
 let editingPricing=null;
@@ -795,7 +893,7 @@ async function loadServices(){
    return `<div class="setting-row">
     <div style="min-width:0;flex:1">
      <b>${escapeHtml(s.name||s.code)}</b>
-     <div class="smalltext">${escapeHtml(priceText)} · ${s.is_active===false?"Выключена":"Активна"}</div>
+     <div class="smalltext">${escapeHtml(priceText)} · ${formatDuration(s.duration_minutes||60)} · ${s.is_active===false?"Выключена":"Активна"}</div>
      <div class="smalltext">${escapeHtml(s.code||"")}</div>
     </div>
     <div class="actions" style="margin:0;flex-wrap:nowrap">
@@ -812,6 +910,7 @@ function editService(code){
  document.getElementById("serviceCode").value=s.code||"";
  document.getElementById("serviceCode").disabled=true;
  document.getElementById("serviceName").value=s.name||"";
+ document.getElementById("serviceDuration").value=String(s.duration_minutes||60);
  document.getElementById("servicePricingType").value=s.pricing_type||"fixed";
  document.getElementById("serviceSortOrder").value=s.sort_order??0;
  document.getElementById("serviceDescription").value=s.description||"";
@@ -825,6 +924,7 @@ function clearServiceForm(){
  document.getElementById("serviceCode").value="";
  document.getElementById("serviceCode").disabled=false;
  document.getElementById("serviceName").value="";
+ document.getElementById("serviceDuration").value="60";
  document.getElementById("servicePricingType").value="fixed";
  document.getElementById("serviceSortOrder").value="0";
  document.getElementById("serviceDescription").value="";
@@ -839,12 +939,13 @@ async function saveService(){
  const description=document.getElementById("serviceDescription").value.trim();
  const sortOrder=Number(document.getElementById("serviceSortOrder").value||0);
  const isActive=document.getElementById("serviceActive").checked;
+ const durationMinutes=Number(document.getElementById("serviceDuration").value);
  if(!/^[a-z0-9_]{2,60}$/.test(code))return toast("Код: латиница, цифры и _ (от 2 до 60 символов)");
  if(!name)return toast("Укажи название услуги");
  if(!Number.isInteger(sortOrder))return toast("Порядок отображения должен быть целым числом");
  let pricing;
  try{pricing=collectPricing()}catch(e){return toast(e.message)}
- const payload={code,name,description,pricing_type:pricingType,pricing,sort_order:sortOrder,is_active:isActive};
+ const payload={code,name,description,pricing_type:pricingType,pricing,sort_order:sortOrder,is_active:isActive,duration_minutes:durationMinutes};
  try{
   await api("/api/admin/services/save","POST",payload);
   toast("Услуга сохранена");clearServiceForm();await loadServices();
