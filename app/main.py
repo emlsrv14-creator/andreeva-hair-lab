@@ -1246,6 +1246,25 @@ async def spin(request: SpinRequest):
             WHERE telegram_id = %s
         """, (prize_name, prize_code, sector_index, telegram_id))
 
+        # Денежный купон сразу превращается в коины 1:1.
+        # Запись о выигрыше и начисление выполняются в одной транзакции.
+        coupon_match = re.search(r"(\\d[\\d\\s]*)\\s*₽", prize_name)
+        coupon_coins = 0
+        if coupon_match:
+            coupon_coins = int(re.sub(r"\\s+", "", coupon_match.group(1)))
+            if coupon_coins > 0:
+                conn.execute("""
+                    INSERT INTO bonus_transactions (
+                        telegram_id, amount, transaction_type,
+                        description, expires_at
+                    )
+                    VALUES (%s, %s, 'earn', %s, NOW() + INTERVAL '6 months')
+                """, (
+                    telegram_id,
+                    coupon_coins,
+                    f"Денежный купон с колеса: {prize_name}",
+                ))
+
     if bot:
         for admin_id in admin_ids():
             try:
@@ -1266,6 +1285,7 @@ async def spin(request: SpinRequest):
         "code": prize_code,
         "sector_index": sector_index,
         "already_played": False,
+        "coins_awarded": coupon_coins,
     }
 
 
