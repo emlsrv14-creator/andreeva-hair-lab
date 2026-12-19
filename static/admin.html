@@ -70,7 +70,7 @@ th{color:var(--muted);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .legend span{font-size:10px;color:var(--muted)}
 .empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
-.bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(15,11,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+.bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(15,11,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
 .navbtn{background:transparent;color:var(--muted);padding:7px 2px;font-size:10px;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .navbtn .ico{font-size:18px}
 .navbtn.active{background:#281b39;color:#d8b8ff}
@@ -197,6 +197,12 @@ th{color:#b8d5f2!important}
  .navbtn .ico{font-size:19px!important;width:24px;text-align:center}
 }
 
+@media(max-width:899px){.bottomnav{grid-template-columns:repeat(7,minmax(0,1fr))!important;overflow-x:auto}.navbtn{font-size:9px!important;white-space:nowrap}.navbtn .ico{font-size:16px!important}}
+#page-membership .membership-event{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#page-membership .membership-event:last-child{border-bottom:0}
+#page-membership .membership-name{font-weight:700;color:var(--text)}
+#page-membership .membership-meta{font-size:11px;color:var(--muted);margin-top:4px}
+@media(max-width:480px){#page-membership .membership-event{grid-template-columns:1fr auto}#page-membership .membership-event .membership-date{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -394,6 +400,17 @@ th{color:#b8d5f2!important}
   </div>
  </div>
 </section>
+<section class="page" id="page-membership">
+ <h2>История подписок</h2>
+ <div class="card">
+  <div class="monthbar">
+   <strong>Подписки и отписки от канала</strong>
+   <button class="secondary small" type="button" onclick="loadMembershipEvents()">Обновить</button>
+  </div>
+  <div class="notice">Здесь отображаются события подписки клиентов на Telegram-канал ANDREEVA HAIR LAB.</div>
+  <div id="membershipEvents" class="empty">Загрузка истории…</div>
+ </div>
+</section>
 </main>
 
 <nav class="bottomnav">
@@ -403,6 +420,7 @@ th{color:#b8d5f2!important}
  <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico">▦</span>Записи</button>
  <button class="navbtn" data-page="services" onclick="showPage('services')"><span class="ico">✂</span>Услуги</button>
  <button class="navbtn" data-page="clients" onclick="showPage('clients')"><span class="ico">♙</span>Клиенты</button>
+ <button class="navbtn" data-page="membership" onclick="showPage('membership')"><span class="ico">↗</span>Подписки</button>
 </nav>
 
 <script>
@@ -436,6 +454,7 @@ function showPage(name){
  if(name==="winners")loadParticipants();
  if(name==="services")loadServices();
  if(name==="clients")document.getElementById("clientSearchQuery")?.focus();
+ if(name==="membership")loadMembershipEvents();
 }
 function fmt(v){return v===null||v===undefined||v===""?"—":v}
 function rub(v){const n=Number(v);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
@@ -1050,9 +1069,27 @@ async function toggleService(code,active){
 }
 
 // ЗАПУСК
+async function loadMembershipEvents(){
+ const root=document.getElementById("membershipEvents");
+ if(!root)return;
+ root.innerHTML='<div class="empty">Загружаем историю подписок…</div>';
+ try{
+  const data=await api("/api/admin/membership/events");
+  const events=data.events||[];
+  if(!events.length){root.innerHTML='<div class="empty">Событий пока нет. Новые подписки и отписки появятся здесь после фиксации Telegram-событий.</div>';return;}
+  root.innerHTML=events.map(item=>{
+   const subscribed=item.event_type==="subscribed";
+   const status=subscribed?"Подписался":"Отписался";
+   const date=item.event_at?new Date(item.event_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"medium",timeStyle:"short"}):"Дата не указана";
+   const name=escapeHtml(item.full_name||"Без имени");
+   const username=item.username?"@"+escapeHtml(item.username):"Без username";
+   return '<div class="membership-event"><div><div class="membership-name">'+name+'</div><div class="membership-meta">'+username+' · ID '+escapeHtml(item.telegram_id)+'</div></div><div class="membership-date smalltext">'+escapeHtml(date)+'</div><span class="pill '+(subscribed?"green":"red")+'">'+status+'</span></div>';
+  }).join("");
+ }catch(e){root.innerHTML='<div class="empty">'+escapeHtml(e.message||"Не удалось загрузить историю")+'</div>';toast(e.message||"Ошибка истории подписок");}
+}
 async function loadAll(){
  if(!initData)toast("Открой админку через Telegram");
- await Promise.allSettled([loadStats(),loadParticipants(),loadWheel(),loadSettings(),loadCalendar(),loadServices()]);
+ await Promise.allSettled([loadStats(),loadParticipants(),loadWheel(),loadSettings(),loadCalendar(),loadServices(),loadMembershipEvents()]);
 }
 document.addEventListener("DOMContentLoaded",()=>{
  const now=new Date();
