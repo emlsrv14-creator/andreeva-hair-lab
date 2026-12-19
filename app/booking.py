@@ -1678,6 +1678,7 @@ def search_clients(query, limit=50):
                     COALESCE(p.name, a.client_name) AS client_name,
                     COALESCE(p.username, a.username) AS username,
                     COALESCE(a.appointments_count, 0) AS appointments_count,
+                    (COALESCE(a.appointments_count, 0) = 0) AS wheel_only,
                     a.last_visit,
                     COALESCE(a.total_paid, 0) AS total_paid
                 FROM client_ids ids
