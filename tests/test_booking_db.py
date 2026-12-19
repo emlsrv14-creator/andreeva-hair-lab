@@ -186,7 +186,7 @@ def test_admin_duration_change_updates_occupied_time_and_blocks_conflicts():
     changed = booking.update_appointment_duration(appointment["appointment_id"], 150)
     assert changed["success"] is True
     assert changed["duration_minutes"] == 150
-    assert changed["ends_at"] == (first_start + timedelta(minutes=150)).isoformat()
+    assert datetime.fromisoformat(changed["ends_at"]) == first_start + timedelta(minutes=150)
 
     calendar = booking.get_admin_calendar(tomorrow.year, tomorrow.month)
     event = next(item for item in calendar["events"] if item.get("appointment_id") == appointment["appointment_id"])
