@@ -16,7 +16,7 @@ WORK_START = 8
 WORK_END = 20
 PENDING_MINUTES = 30
 
-BONUS_PER_500_RUB = 50
+BONUS_PER_500_RUB = 25
 BONUS_RUB_VALUE = 1
 BONUS_EXPIRY_MONTHS = 6
 
@@ -153,6 +153,7 @@ def init_booking_db():
                     description TEXT NOT NULL DEFAULT '',
                     pricing_type TEXT NOT NULL DEFAULT 'fixed',
                     pricing JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    duration_minutes INTEGER NOT NULL DEFAULT 60,
                     sort_order INTEGER NOT NULL DEFAULT 0,
                     is_active BOOLEAN NOT NULL DEFAULT TRUE,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -164,7 +165,9 @@ def init_booking_db():
                 CREATE TABLE IF NOT EXISTS booking_slots (
                     id SERIAL PRIMARY KEY,
                     starts_at TIMESTAMPTZ NOT NULL,
-                    duration_hours INTEGER NOT NULL,
+                    ends_at TIMESTAMPTZ,
+                    duration_hours INTEGER NOT NULL DEFAULT 3,
+                    duration_minutes INTEGER NOT NULL DEFAULT 180,
                     status TEXT NOT NULL DEFAULT 'available',
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
@@ -234,6 +237,34 @@ def init_booking_db():
                 ON bonus_transactions(source_transaction_id)
             """)
 
+            cur.execute("ALTER TABLE service_catalog ADD COLUMN IF NOT EXISTS duration_minutes INTEGER NOT NULL DEFAULT 60")
+            cur.execute("ALTER TABLE appointments ADD COLUMN IF NOT EXISTS duration_minutes INTEGER")
+            # Apply legacy service defaults once only. Running startup migrations
+            # must never overwrite a duration subsequently edited by the admin.
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS app_schema_migrations (
+                    version TEXT PRIMARY KEY,
+                    applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+            """)
+            cur.execute("SELECT 1 FROM app_schema_migrations WHERE version = 'service-duration-defaults-v1'")
+            if not cur.fetchone():
+                cur.execute("""
+                    UPDATE service_catalog SET duration_minutes = CASE
+                        WHEN code IN ('keratin', 'botox', 'keratin_botox') THEN 210
+                        WHEN code IN ('cold_restoration', 'cold_recovery') THEN 90
+                        WHEN code IN ('total_reconstruction', 'reconstruction') THEN 240
+                        WHEN code = 'spa' THEN 90
+                        WHEN code IN ('consultation', 'consult') THEN 60
+                        WHEN code IN ('trimming', 'trim') THEN 30
+                        ELSE duration_minutes END
+                """)
+                cur.execute("INSERT INTO app_schema_migrations(version) VALUES ('service-duration-defaults-v1')")
+            cur.execute("""
+                UPDATE appointments a SET duration_minutes = s.duration_minutes
+                FROM booking_slots s WHERE a.slot_id = s.id AND a.duration_minutes IS NULL
+            """)
+
             cur.execute("""
                 ALTER TABLE appointment_services
                 ADD COLUMN IF NOT EXISTS needs_consultation
@@ -282,12 +313,24 @@ def init_booking_db():
                 ALTER TABLE booking_slots
                 ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'available'
             """)
+            # Backward-compatible migration: preserve existing slots and derive
+            # precise duration/end time from the legacy hours column.
+            cur.execute("ALTER TABLE booking_slots ADD COLUMN IF NOT EXISTS ends_at TIMESTAMPTZ")
+            cur.execute("ALTER TABLE booking_slots ADD COLUMN IF NOT EXISTS duration_minutes INTEGER")
+            cur.execute("""
+                UPDATE booking_slots
+                SET duration_minutes = COALESCE(duration_minutes, duration_hours * 60),
+                    ends_at = COALESCE(ends_at, starts_at + make_interval(hours => duration_hours))
+                WHERE duration_minutes IS NULL OR ends_at IS NULL
+            """)
+            cur.execute("ALTER TABLE booking_slots ALTER COLUMN duration_minutes SET DEFAULT 180")
+            cur.execute("ALTER TABLE booking_slots ALTER COLUMN duration_minutes SET NOT NULL")
 
             for index, service in enumerate(DEFAULT_SERVICES):
                 cur.execute("""
                     INSERT INTO service_catalog
-                        (code, name, description, pricing_type, pricing, sort_order)
-                    VALUES (%s, %s, %s, %s, %s::jsonb, %s)
+                        (code, name, description, pricing_type, pricing, duration_minutes, sort_order)
+                    VALUES (%s, %s, %s, %s, %s::jsonb, %s, %s)
                     ON CONFLICT (code) DO NOTHING
                 """, (
                     service["code"],
@@ -295,6 +338,9 @@ def init_booking_db():
                     service["description"],
                     service["pricing_type"],
                     json.dumps(service["pricing"], ensure_ascii=False),
+                    {"keratin": 210, "botox": 210, "cold_restoration": 90,
+                     "total_reconstruction": 240, "spa": 90,
+                     "consultation": 60, "trimming": 30}.get(service["code"], 60),
                     index
                 ))
 
@@ -311,6 +357,7 @@ def _service_dict(row):
         "description": row["description"],
         "pricing_type": row["pricing_type"],
         "pricing": row["pricing"],
+        "duration_minutes": row.get("duration_minutes", 60),
         "sort_order": row["sort_order"],
         "is_active": row["is_active"],
     }
@@ -321,7 +368,7 @@ def list_services(active_only=False):
         with conn.cursor() as cur:
             query = """
                 SELECT id, code, name, description, pricing_type,
-                       pricing, sort_order, is_active
+                       pricing, duration_minutes, sort_order, is_active
                 FROM service_catalog
             """
             if active_only:
@@ -336,7 +383,7 @@ def get_service(service_code, active_only=False):
         with conn.cursor() as cur:
             query = """
                 SELECT id, code, name, description, pricing_type,
-                       pricing, sort_order, is_active
+                       pricing, duration_minutes, sort_order, is_active
                 FROM service_catalog
                 WHERE code = %s
             """
@@ -353,7 +400,8 @@ def save_service(
     code=None,
     description="",
     sort_order=0,
-    is_active=True
+    is_active=True,
+    duration_minutes=60
 ):
     name = str(name or "").strip()
     description = str(description or "").strip()
@@ -401,30 +449,34 @@ def save_service(
 
     try:
         sort_order = int(sort_order)
+        duration_minutes = int(duration_minutes)
     except (ValueError, TypeError):
-        sort_order = 0
+        raise ValueError("Проверь порядок и длительность услуги")
+    if duration_minutes < 15 or duration_minutes > 720 or duration_minutes % 15:
+        raise ValueError("Длительность услуги: от 15 минут до 12 часов, шаг 15 минут")
 
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
                 INSERT INTO service_catalog
                     (code, name, description, pricing_type, pricing,
-                     sort_order, is_active, updated_at)
-                VALUES (%s, %s, %s, %s, %s::jsonb, %s, %s, NOW())
+                     duration_minutes, sort_order, is_active, updated_at)
+                VALUES (%s, %s, %s, %s, %s::jsonb, %s, %s, %s, NOW())
                 ON CONFLICT (code) DO UPDATE SET
                     name = EXCLUDED.name,
                     description = EXCLUDED.description,
                     pricing_type = EXCLUDED.pricing_type,
                     pricing = EXCLUDED.pricing,
+                    duration_minutes = EXCLUDED.duration_minutes,
                     sort_order = EXCLUDED.sort_order,
                     is_active = EXCLUDED.is_active,
                     updated_at = NOW()
                 RETURNING id, code, name, description, pricing_type,
-                          pricing, sort_order, is_active
+                          pricing, duration_minutes, sort_order, is_active
             """, (
                 code, name, description, pricing_type,
                 json.dumps(pricing, ensure_ascii=False),
-                sort_order, bool(is_active)
+                duration_minutes, sort_order, bool(is_active)
             ))
             return _service_dict(cur.fetchone())
 
@@ -806,7 +858,7 @@ def get_available_slots(booking_date):
         with conn.cursor() as cur:
             release_expired_bookings(cur)
             cur.execute("""
-                SELECT s.id, s.starts_at, s.duration_hours, s.status
+                SELECT s.id, s.starts_at, s.ends_at, s.duration_hours, s.duration_minutes, s.status
                 FROM booking_slots s
                 WHERE s.status = 'available'
                   AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow') = %s
@@ -822,6 +874,8 @@ def get_available_slots(booking_date):
                 "id": row["id"],
                 "starts_at": row["starts_at"].isoformat(),
                 "duration_hours": row["duration_hours"],
+                "duration_minutes": row["duration_minutes"],
+                "ends_at": row["ends_at"].isoformat() if row["ends_at"] else None,
                 "status": row["status"],
             } for row in cur.fetchall()]
 
@@ -860,74 +914,66 @@ def get_available_dates(start_date, end_date):
             ]
 
 
-def create_booking_slot(starts_at, duration_hours):
+def create_booking_slot(starts_at, duration_hours=None, duration_minutes=None):
     if isinstance(starts_at, str):
-        starts_at = datetime.fromisoformat(
-            starts_at.replace("Z", "+00:00")
-        )
+        starts_at = datetime.fromisoformat(starts_at.replace("Z", "+00:00"))
 
     if starts_at.tzinfo is None:
         starts_at = starts_at.replace(tzinfo=TIMEZONE)
 
     try:
-        duration_hours = int(duration_hours)
+        if duration_minutes is None:
+            duration_minutes = int(duration_hours) * 60
+        else:
+            duration_minutes = int(duration_minutes)
     except (ValueError, TypeError):
-        raise ValueError("Продолжительность должна быть 3 или 4 часа")
+        raise ValueError("Укажи длительность в минутах")
 
-    if duration_hours not in (3, 4):
-        raise ValueError("Продолжительность должна быть 3 или 4 часа")
+    if duration_minutes < 15 or duration_minutes > 720 or duration_minutes % 15:
+        raise ValueError("Длительность должна быть от 15 минут до 12 часов с шагом 15 минут")
 
     local_start = starts_at.astimezone(TIMEZONE)
-    local_end = local_start + timedelta(hours=duration_hours)
+    local_end = local_start + timedelta(minutes=duration_minutes)
 
     if local_start <= datetime.now(TIMEZONE):
         raise ValueError("Нельзя создать окно в прошлом")
 
-    if local_start.minute != 0 or local_start.second != 0:
-        raise ValueError("Время начала должно быть ровно в час")
+    if local_start.second != 0 or local_start.minute % 15:
+        raise ValueError("Время начала должно быть кратно 15 минутам")
 
     if local_start.hour < WORK_START:
         raise ValueError("Рабочий день начинается в 08:00")
 
-    if local_end.hour > WORK_END or (
-        local_end.hour == WORK_END and local_end.minute > 0
-    ):
+    if local_end.hour > WORK_END or (local_end.hour == WORK_END and local_end.minute > 0):
         raise ValueError("Рабочий день заканчивается в 20:00")
 
+    # Keep duration_hours for older clients; duration_minutes is authoritative.
+    legacy_hours = max(1, (duration_minutes + 59) // 60)
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT pg_advisory_xact_lock(741852)")
-
             cur.execute("""
-                SELECT id
-                FROM booking_slots
-                WHERE starts_at < %s
-                  AND ends_at > %s
+                SELECT id FROM booking_slots
+                WHERE starts_at < %s AND ends_at > %s
                   AND status != 'cancelled'
                 LIMIT 1
             """, (local_end, local_start))
-
             if cur.fetchone():
                 raise ValueError("Это время пересекается с другим окном")
 
             cur.execute("""
                 INSERT INTO booking_slots (
-                    starts_at,
-                    ends_at,
-                    duration_hours,
-                    status
-                )
-                VALUES (%s, %s, %s, 'available')
-                RETURNING id, starts_at, ends_at, duration_hours
-            """, (local_start, local_end, duration_hours))
-
+                    starts_at, ends_at, duration_hours, duration_minutes, status
+                ) VALUES (%s, %s, %s, %s, 'available')
+                RETURNING id, starts_at, ends_at, duration_hours, duration_minutes
+            """, (local_start, local_end, legacy_hours, duration_minutes))
             slot = cur.fetchone()
-
             return {
                 "id": slot["id"],
                 "starts_at": slot["starts_at"].isoformat(),
                 "ends_at": slot["ends_at"].isoformat(),
                 "duration_hours": slot["duration_hours"],
+                "duration_minutes": slot["duration_minutes"],
             }
 
 
@@ -972,6 +1018,8 @@ def get_admin_calendar(year, month):
                     s.id AS slot_id,
                     s.starts_at,
                     s.duration_hours,
+                    COALESCE(a.duration_minutes, s.duration_minutes) AS duration_minutes,
+                    s.ends_at,
                     s.status AS slot_status,
                     a.id AS appointment_id,
                     a.status AS appointment_status,
@@ -1018,6 +1066,8 @@ def get_admin_calendar(year, month):
                     "appointment_id": row["appointment_id"],
                     "starts_at": row["starts_at"].isoformat(),
                     "duration_hours": row["duration_hours"],
+                    "duration_minutes": row["duration_minutes"],
+                    "ends_at": row["ends_at"].isoformat() if row["ends_at"] else None,
                     "status": status,
                     "is_available": row["slot_status"] == "available" or appt_status in ("rejected", "expired", "cancelled"),
                     "client_name": row["client_name"],
@@ -1094,6 +1144,7 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
 
     prepared_services = []
     total_min = total_max = 0
+    total_duration_minutes = 0
     needs_consultation = False
 
     for service in services:
@@ -1114,9 +1165,12 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
         hair_thickness = service.get("hair_thickness")
         price = calculate_service_price(code, hair_length, hair_thickness)
 
+        service_duration = int(catalog_service.get("duration_minutes") or 60)
+        total_duration_minutes += service_duration
         prepared_services.append({
             "code": code,
             "name": catalog_service["name"],
+            "duration_minutes": service_duration,
             "hair_length": hair_length,
             "hair_thickness": hair_thickness,
             "price_min": price["min"],
@@ -1140,7 +1194,7 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
             release_expired_bookings(cur)
 
             cur.execute("""
-                SELECT id, starts_at, duration_hours, status
+                SELECT id, starts_at, ends_at, duration_hours, duration_minutes, status
                 FROM booking_slots WHERE id = %s FOR UPDATE
             """, (slot_id,))
             slot = cur.fetchone()
@@ -1148,6 +1202,12 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
                 raise ValueError("Время не найдено")
             if slot["status"] != "available":
                 raise ValueError("Это время уже занято")
+            slot_duration = int(slot.get("duration_minutes") or slot["duration_hours"] * 60)
+            if total_duration_minutes > slot_duration:
+                raise ValueError(
+                    f"Выбранные услуги занимают {total_duration_minutes} минут, "
+                    f"а доступное окно — {slot_duration} минут. Выберите более длинное окно."
+                )
 
             cur.execute("""
                 SELECT id FROM appointments
@@ -1160,14 +1220,16 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
             cur.execute("""
                 INSERT INTO appointments (
                     telegram_id, client_name, username, slot_id, status,
-                    expires_at, estimated_min, estimated_max, needs_consultation
+                    expires_at, estimated_min, estimated_max, needs_consultation,
+                    duration_minutes
                 )
                 VALUES (%s, %s, %s, %s, 'pending',
-                        NOW() + INTERVAL '30 minutes', %s, %s, %s)
+                        NOW() + INTERVAL '30 minutes', %s, %s, %s, %s)
                 RETURNING id
             """, (
                 telegram_id, client_name, username, slot_id,
-                total_min_value, total_max_value, needs_consultation
+                total_min_value, total_max_value, needs_consultation,
+                total_duration_minutes
             ))
             appointment_id = cur.fetchone()["id"]
 
@@ -1197,6 +1259,7 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
                 "estimated_min": total_min_value,
                 "estimated_max": total_max_value,
                 "needs_consultation": needs_consultation,
+                "duration_minutes": total_duration_minutes,
                 "message": "Заявка отправлена мастеру",
             }
 
@@ -1402,6 +1465,39 @@ def update_appointment_payment(
             }
 
 
+def update_appointment_duration(appointment_id, duration_minutes):
+    try:
+        appointment_id, duration_minutes = int(appointment_id), int(duration_minutes)
+    except (TypeError, ValueError):
+        raise ValueError("Укажи длительность в минутах")
+    if duration_minutes < 15 or duration_minutes > 720 or duration_minutes % 15:
+        raise ValueError("Длительность должна быть от 15 минут до 12 часов с шагом 15 минут")
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(741852)")
+            cur.execute("""SELECT a.id, a.slot_id, a.status, s.starts_at
+                FROM appointments a JOIN booking_slots s ON s.id=a.slot_id
+                WHERE a.id=%s FOR UPDATE OF a, s""", (appointment_id,))
+            a = cur.fetchone()
+            if not a:
+                raise ValueError("Запись не найдена")
+            if a["status"] not in ("pending", "confirmed"):
+                raise ValueError("Длительность можно менять только у активной записи")
+            end = a["starts_at"] + timedelta(minutes=duration_minutes)
+            local_start, local_end = a["starts_at"].astimezone(TIMEZONE), end.astimezone(TIMEZONE)
+            if local_end.date() != local_start.date() or local_end.hour > WORK_END or (local_end.hour == WORK_END and local_end.minute > 0):
+                raise ValueError("Запись выходит за пределы рабочего дня (08:00–20:00)")
+            cur.execute("""SELECT id FROM booking_slots WHERE id != %s AND status != 'cancelled'
+                AND starts_at < %s AND ends_at > %s LIMIT 1""", (a["slot_id"], end, a["starts_at"]))
+            if cur.fetchone():
+                raise ValueError("Новое время пересекается с другим окном")
+            cur.execute("""UPDATE booking_slots SET ends_at=%s, duration_minutes=%s,
+                duration_hours=GREATEST(1, CEIL(%s / 60.0)::integer) WHERE id=%s""",
+                (end, duration_minutes, duration_minutes, a["slot_id"]))
+            cur.execute("UPDATE appointments SET duration_minutes=%s WHERE id=%s", (duration_minutes, appointment_id))
+            return {"success": True, "duration_minutes": duration_minutes, "ends_at": end.isoformat()}
+
+
 def get_appointment(appointment_id):
     with get_connection() as conn:
         with conn.cursor() as cur:
@@ -1409,6 +1505,8 @@ def get_appointment(appointment_id):
                 SELECT a.*,
                        s.starts_at,
                        s.duration_hours,
+                       COALESCE(a.duration_minutes, s.duration_minutes) AS duration_minutes,
+                       s.ends_at,
                        COALESCE(
                            (SELECT json_agg(json_build_object(
                                'service_code', aps.service_code,
@@ -1486,6 +1584,7 @@ def get_client_history(telegram_id, limit=100):
                     a.notes,
                     s.starts_at,
                     s.duration_hours,
+                    s.duration_minutes,
                     COALESCE(
                         string_agg(aps.service_name, ', ' ORDER BY aps.id),
                         ''
@@ -1495,7 +1594,7 @@ def get_client_history(telegram_id, limit=100):
                 LEFT JOIN appointment_services aps
                     ON aps.appointment_id = a.id
                 WHERE a.telegram_id = %s
-                GROUP BY a.id, s.starts_at, s.duration_hours
+                GROUP BY a.id, s.starts_at, s.duration_hours, s.duration_minutes
                 ORDER BY s.starts_at DESC
                 LIMIT %s
             """, (telegram_id, max(1, min(int(limit), 200))))
@@ -1682,6 +1781,7 @@ def get_due_reminders():
                     a.username,
                     s.starts_at,
                     s.duration_hours,
+                    s.duration_minutes,
                     CASE
                         WHEN a.reminder_24_sent = FALSE
                              AND s.starts_at BETWEEN NOW() + INTERVAL '23 hours'

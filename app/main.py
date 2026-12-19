@@ -17,7 +17,7 @@ from aiogram import Bot, Dispatcher, Router, F
 from aiogram.filters import CommandStart, Command
 from aiogram.types import (
     Message, CallbackQuery, InlineKeyboardMarkup,
-    InlineKeyboardButton, WebAppInfo,
+    InlineKeyboardButton, WebAppInfo, ChatMemberUpdated,
 )
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
@@ -36,6 +36,7 @@ from app.booking import (
     list_services,
     save_service,
     set_service_active,
+    update_appointment_duration,
     delete_appointment,
     update_appointment_payment,
     get_appointment,
@@ -62,7 +63,7 @@ ADMIN_TELEGRAM_ID = os.getenv("ADMIN_TELEGRAM_ID")
 ADMIN_TELEGRAM_IDS = os.getenv("ADMIN_TELEGRAM_IDS", "")
 EXTRA_ADMIN_IDS = {"1166841393"}
 CHANNEL_ID = os.getenv("CHANNEL_ID", "@andreevahairlab")
-WEBAPP_URL = "https://graceful-sparkle-production-573e5804.up.railway.app/"
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://graceful-sparkle-production-573e5804.up.railway.app/").rstrip("/") + "/"
 TIMEZONE = ZoneInfo("Europe/Moscow")
 
 DEFAULT_WHEEL_PRIZES = [
@@ -269,7 +270,6 @@ async def accept_consent(callback: CallbackQuery):
     )
 
 
-@router.callback_query(F.data == "decline_consent")
 @router.chat_member()
 async def track_channel_membership(event: ChatMemberUpdated):
     if str(event.chat.id) != str(CHANNEL_ID):
@@ -313,6 +313,7 @@ async def track_channel_membership(event: ChatMemberUpdated):
         ))
 
     print("MEMBERSHIP_EVENT:", event_type, flush=True)
+@router.callback_query(F.data == "decline_consent")
 async def decline_consent(callback: CallbackQuery):
     await callback.answer("Без согласия участие невозможно.")
     await callback.message.answer(
@@ -395,7 +396,8 @@ class BookingRequest(BaseModel):
 class AdminSlotRequest(BaseModel):
     init_data: str
     starts_at: str
-    duration_hours: int
+    duration_hours: int | None = None
+    duration_minutes: int | None = None
 
 
 class AdminCalendarRequest(BaseModel):
@@ -424,6 +426,13 @@ class AdminServiceSaveRequest(BaseModel):
     description: str = ""
     sort_order: int = 0
     is_active: bool = True
+    duration_minutes: int = 60
+
+
+class AdminAppointmentDurationRequest(BaseModel):
+    init_data: str
+    appointment_id: int
+    duration_minutes: int
 
 
 class AdminServiceToggleRequest(BaseModel):
@@ -1311,6 +1320,7 @@ async def admin_services_save(request: AdminServiceSaveRequest):
             pricing=request.pricing,
             sort_order=request.sort_order,
             is_active=request.is_active,
+            duration_minutes=request.duration_minutes,
         )
         return {"success": True, "service": service}
     except ValueError as error:
@@ -1472,6 +1482,7 @@ async def admin_create_slot(request: AdminSlotRequest):
         slot = create_booking_slot(
             request.starts_at,
             request.duration_hours,
+            request.duration_minutes,
         )
         return {"success": True, "slot": slot}
     except ValueError as error:
@@ -1619,29 +1630,6 @@ async def admin_redeem_appointment_bonuses(
         )
 
 
-@app.post("/api/admin/appointments/redeem-bonuses")
-async def admin_redeem_appointment_bonuses(
-    request: AdminRedeemBonusesRequest
-):
-    require_admin(request.init_data)
-
-    try:
-        result = redeem_bonuses(
-            appointment_id=request.appointment_id,
-            bonus_amount=request.bonus_amount,
-        )
-        return result
-
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
-
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Не удалось списать коины",
-        )
-
-
 
 @app.post("/api/admin/appointments/get")
 async def admin_get_appointment(request: AdminDeleteAppointmentRequest):
@@ -1659,6 +1647,17 @@ async def admin_get_appointment(request: AdminDeleteAppointmentRequest):
     )
 
     return {"appointment": appointment}
+
+@app.post("/api/admin/appointments/duration")
+async def admin_update_appointment_duration(request: AdminAppointmentDurationRequest):
+    require_admin(request.init_data)
+    try:
+        return update_appointment_duration(request.appointment_id, request.duration_minutes)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Не удалось изменить длительность записи")
+
 
 @app.post("/api/admin/appointments/status")
 async def admin_update_appointment(request: AdminAppointmentStatusRequest):
