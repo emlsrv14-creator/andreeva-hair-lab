@@ -3512,6 +3512,7 @@ button{border-color:#a8dcff!important;background:linear-gradient(135deg,#d9f3ff,
   <div class="ornaments">⭐ 🎀 ⭐</div>
   <h2>Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
+  <div id="couponCoinsNotice" hidden style="margin:12px 0;padding:12px;border:1px solid rgba(126,224,255,.7);border-radius:14px;background:rgba(38,113,166,.22);color:#e5f7ff;font-weight:700;box-shadow:0 0 16px rgba(72,186,255,.22)"></div>
   <p>Это твой подарок от ANDREEVA HAIR LAB! 💛<br><br>
   Сохрани своё кодовое слово и покажи его при записи. Буду рада видеть тебя и подарить твоим волосам ещё больше красоты!</p>
   <div class="code" id="code"></div>
@@ -3945,6 +3946,12 @@ async function spin(){
 
   document.getElementById("prize").textContent=data.prize||sector.name;
   document.getElementById("code").textContent=currentCode;
+  const couponCoinsNotice=document.getElementById("couponCoinsNotice");
+  const coinsAwarded=Number(data.coins_awarded||0);
+  couponCoinsNotice.hidden=coinsAwarded<=0;
+  couponCoinsNotice.textContent=coinsAwarded>0
+   ? "💎 На твой баланс сразу начислено "+coinsAwarded.toLocaleString("ru-RU")+" коинов. 1 коин = 1 ₽."
+   : "";
   document.getElementById("overlay").style.display="flex";
   celebrate();
   setStatus(data.already_played?
