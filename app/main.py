@@ -1000,12 +1000,39 @@ async def client_marketing_consent(request: ClientMarketingConsentRequest):
 async def client_appointment_request(request: ClientAppointmentRequest):
     user = verify_telegram_data(request.init_data)
     try:
-        return create_appointment_request(
+        result = create_appointment_request(
             appointment_id=request.appointment_id,
             telegram_id=int(user["id"]),
             request_type=request.request_type,
             requested_starts_at=request.requested_starts_at,
         )
+        if bot:
+            request_label = (
+                "перенос записи"
+                if request.request_type == "reschedule"
+                else "отмена записи"
+            )
+            client_name = " ".join(
+                part for part in (user.get("first_name"), user.get("last_name"))
+                if part
+            ).strip() or "Не указано"
+            requested_time = request.requested_starts_at or "—"
+            message = (
+                "📩 Новый запрос клиента в ANDREEVA HAIR LAB\n\n"
+                f"Клиент: {client_name}\n"
+                f"Telegram: @{user.get('username') or 'не указан'}\n"
+                f"Telegram ID: {user['id']}\n"
+                f"Запись №: {request.appointment_id}\n"
+                f"Действие: {request_label}\n"
+                f"Новое время: {requested_time}\n"
+                f"Заявка №: {result.get('request_id', '—')}"
+            )
+            for admin_id in admin_ids():
+                try:
+                    await bot.send_message(int(admin_id), message)
+                except Exception:
+                    pass
+        return result
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
     except Exception:
