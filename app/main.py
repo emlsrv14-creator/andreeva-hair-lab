@@ -45,7 +45,6 @@ from app.booking import (
     get_client_history,
     get_bonus_balance,
     get_bonus_history,
-    get_bonus_history,
     monetary_coupon_coins,
     adjust_client_bonuses,
     redeem_bonuses,
