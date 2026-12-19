@@ -658,6 +658,7 @@ a{color:#f2d69e}
   <div class="ornaments">⭐ 🎀 ⭐</div>
   <h2>Ура! Поздравляю! 🎉</h2>
   <div class="prize" id="prize"></div>
+  <div id="couponCoinsNotice" style="display:none;margin:12px 0;padding:12px;border:1px solid #8ce8bd;border-radius:12px;background:#1c573b55;color:#c8ffdf;font-weight:bold;box-shadow:0 0 14px #4dff9166"></div>
   <p>Это твой подарок от Насти Андреевой и ANDREEVA HAIR LAB! 💛<br><br>
   Сохрани своё кодовое слово и покажи его при записи. Буду рада видеть тебя и подарить твоим волосам ещё больше красоты!</p>
   <div class="code" id="code"></div>
@@ -888,6 +889,12 @@ async function spin(){
   document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
   await wait(10700);
   document.getElementById("prize").textContent=data.prize||sector.name;
+  const couponCoins=Number(data.coins_awarded||0);
+  const couponCoinsNotice=document.getElementById("couponCoinsNotice");
+  couponCoinsNotice.style.display=couponCoins>0?"block":"none";
+  couponCoinsNotice.textContent=couponCoins>0
+   ?`💎 На твой счёт сразу начислено ${couponCoins} коинов! 1 коин = 1 ₽.`
+   :"";
   document.getElementById("code").textContent=currentCode;
   document.getElementById("overlay").style.display="flex";
   celebrate();
