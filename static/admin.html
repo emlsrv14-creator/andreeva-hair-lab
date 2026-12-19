@@ -203,6 +203,11 @@ th{color:#b8d5f2!important}
 #page-membership .membership-name{font-weight:700;color:var(--text)}
 #page-membership .membership-meta{font-size:11px;color:var(--muted);margin-top:4px}
 @media(max-width:480px){#page-membership .membership-event{grid-template-columns:1fr auto}#page-membership .membership-event .membership-date{grid-column:1/-1}}
+.admin-wheel-preview-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+.admin-wheel-preview{position:relative;width:min(62vw,250px);aspect-ratio:1;border-radius:50%;border:8px solid rgba(155,218,255,.82);box-shadow:0 0 0 3px rgba(67,132,195,.42),0 0 18px rgba(67,184,255,.52),0 0 34px rgba(116,139,255,.25);background:conic-gradient(#4e8cc9 0deg 30deg,#6e70b9 30deg 60deg,#65b5d8 60deg 90deg,#8b7cc8 90deg 120deg,#4e8cc9 120deg 150deg,#6e70b9 150deg 180deg,#65b5d8 180deg 210deg,#8b7cc8 210deg 240deg,#4e8cc9 240deg 270deg,#6e70b9 270deg 300deg,#65b5d8 300deg 330deg,#8b7cc8 330deg 360deg)}
+.admin-wheel-preview:before{content:"";position:absolute;inset:36%;border-radius:50%;background:radial-gradient(circle,#dff7ff,#6ab6e8 65%,#234c7a);border:3px solid #e8f8ff;box-shadow:0 0 18px #76d0ff;z-index:1}
+.admin-wheel-preview:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;z-index:2;color:#123052;font-size:clamp(20px,6vw,32px);text-shadow:0 1px 2px #fff}
+.admin-wheel-preview-meta{font-size:11px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -295,6 +300,13 @@ th{color:#b8d5f2!important}
   <label>Цвет фона колеса</label><input id="wheelBackground" type="color" value="#171020">
   <label>Цвет текста внутри секторов</label><input id="wheelTextColor" type="color" value="#17131B">
   <div class="actions"><button onclick="saveSettings()">Сохранить настройки</button></div>
+ </div>
+ <div class="card">
+  <h3>Предпросмотр колеса</h3>
+  <div class="admin-wheel-preview-wrap">
+   <div id="adminWheelPreview" class="admin-wheel-preview" aria-label="Предпросмотр секторов колеса"></div>
+   <div id="adminWheelPreviewMeta" class="admin-wheel-preview-meta">Загружаем сектора…</div>
+  </div>
  </div>
  <div class="card">
   <h3>Сектора колеса</h3>
@@ -534,8 +546,28 @@ async function loadWheel(){
  try{const d=await api("/api/admin/wheel/list");sectors=arr(d,"prizes","sectors","items","data");renderSectors()}
  catch(e){document.getElementById("sectors").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
+function renderAdminWheelPreview(){
+ const preview=document.getElementById("adminWheelPreview");
+ const meta=document.getElementById("adminWheelPreviewMeta");
+ if(!preview)return;
+ const ordered=[...sectors].sort((a,b)=>Number(a.sector_index||0)-Number(b.sector_index||0));
+ if(!ordered.length){preview.style.background="conic-gradient(#284563 0deg 360deg)";if(meta)meta.textContent="Сектора пока не настроены";return;}
+ const palette=["#4e8cc9","#6e70b9","#65b5d8","#8b7cc8","#5798c9","#747ec5"];
+ const stops=ordered.map((item,index)=>{
+  const color=/^#[0-9a-f]{6}$/i.test(item.color||"")?item.color:palette[index%palette.length];
+  const start=index/ordered.length*360;
+  const end=(index+1)/ordered.length*360;
+  return color+" "+start+"deg "+end+"deg";
+ }).join(",");
+ preview.style.background="conic-gradient("+stops+")";
+ if(meta){
+  const active=ordered.filter(item=>item.is_active!==false&&Number(item.weight||0)>0).length;
+  meta.textContent=active+" активных из "+ordered.length+" секторов";
+ }
+}
 function renderSectors(){
  const el=document.getElementById("sectors");
+ renderAdminWheelPreview();
  if(!sectors.length){el.innerHTML='<div class="empty">Сектора не найдены</div>';return}
  el.innerHTML=sectors.map((s,i)=>{
   const n=Number(s.sector_index??i+1);
