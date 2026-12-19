@@ -159,29 +159,23 @@ def test_client_booking_endpoint_passes_telegram_identity_and_services(client, m
 
 def test_admin_services_endpoint_requires_admin_and_returns_catalog(client, monkeypatch):
     service = {"code": "spa", "name": "SPA-уход", "duration_minutes": 90}
-    monkeypatch.setattr(main, "require_admin", lambda init_data: {"id": 123456789})
     monkeypatch.setattr(main, "list_services", lambda active_only=False: [service])
 
+    admin_user = {"id": 1166841393, "first_name": "Test Admin"}
     response = client.post(
         "/api/admin/services/list",
-        json={"init_data": "signed-admin-test-data"},
+        json={"init_data": make_telegram_init_data(admin_user)},
     )
 
     assert response.status_code == 200
     assert response.json() == {"services": [service]}
 
 
-def test_admin_services_endpoint_rejects_non_admin(client, monkeypatch):
-    from fastapi import HTTPException
-
-    def reject(_):
-        raise HTTPException(status_code=403, detail="Access denied")
-
-    # The route must not expose the admin catalog when authorization fails.
-    monkeypatch.setattr(main, "require_admin", reject)
+def test_admin_services_endpoint_rejects_valid_non_admin_telegram_user(client):
+    non_admin = {"id": 123456789, "first_name": "Regular Client"}
     response = client.post(
         "/api/admin/services/list",
-        json={"init_data": "not-an-admin"},
+        json={"init_data": make_telegram_init_data(non_admin)},
     )
 
     assert response.status_code == 403
