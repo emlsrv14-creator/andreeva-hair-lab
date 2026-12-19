@@ -337,6 +337,8 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
     assert len(client_history["appointments"]) == 1
     assert client_history["appointments"][0]["status"] == "attended"
     assert client_history["appointments"][0]["actual_amount"] == 1999
+    assert client_history["appointments"][0]["discount_amount"] == 300
+    assert client_history["appointments"][0]["earned_coins"] == 50
 
 
 @pytest.mark.parametrize(
