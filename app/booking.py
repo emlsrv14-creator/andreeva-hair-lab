@@ -1766,13 +1766,33 @@ def create_appointment_request(
     if request_type not in ("cancel", "reschedule"):
         raise ValueError("Неизвестный тип запроса")
 
+    if request_type == "reschedule":
+        if not requested_starts_at:
+            raise ValueError("Укажи желаемую дату и время")
+        if isinstance(requested_starts_at, str):
+            try:
+                requested_starts_at = datetime.fromisoformat(
+                    requested_starts_at.replace("Z", "+00:00")
+                )
+            except ValueError:
+                raise ValueError("Некорректная дата и время переноса")
+        if requested_starts_at.tzinfo is None:
+            requested_starts_at = requested_starts_at.replace(tzinfo=TIMEZONE)
+        requested_starts_at = requested_starts_at.astimezone(TIMEZONE)
+        if requested_starts_at <= datetime.now(TIMEZONE):
+            raise ValueError("Нельзя перенести запись на прошедшее время")
+
     with get_connection() as conn:
         with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(741852)")
             cur.execute("""
-                SELECT a.id, a.telegram_id, a.status, s.starts_at
+                SELECT a.id, a.telegram_id, a.status, s.starts_at,
+                       COALESCE(a.duration_minutes, s.duration_minutes,
+                                s.duration_hours * 60) AS duration_minutes
                 FROM appointments a
                 JOIN booking_slots s ON s.id = a.slot_id
                 WHERE a.id = %s AND a.telegram_id = %s
+                FOR UPDATE OF a, s
             """, (appointment_id, telegram_id))
             appointment = cur.fetchone()
             if not appointment:
@@ -1786,14 +1806,25 @@ def create_appointment_request(
                 raise ValueError("Отмена или перенос доступны не позднее чем за 24 часа")
 
             if request_type == "reschedule":
-                if not requested_starts_at:
-                    raise ValueError("Укажи желаемую дату и время")
-                if isinstance(requested_starts_at, str):
-                    requested_starts_at = datetime.fromisoformat(
-                        requested_starts_at.replace("Z", "+00:00")
+                cur.execute("""
+                    SELECT s.id
+                    FROM booking_slots s
+                    WHERE s.starts_at = %s
+                      AND s.status = 'available'
+                      AND s.starts_at > NOW()
+                      AND COALESCE(s.duration_minutes, s.duration_hours * 60) >= %s
+                      AND NOT EXISTS (
+                          SELECT 1 FROM appointments a
+                          WHERE a.slot_id = s.id
+                            AND a.status IN ('pending', 'confirmed')
+                      )
+                    LIMIT 1
+                    FOR UPDATE OF s
+                """, (requested_starts_at, appointment["duration_minutes"]))
+                if not cur.fetchone():
+                    raise ValueError(
+                        "Выбранное время больше недоступно или не подходит по длительности"
                     )
-                if requested_starts_at.tzinfo is None:
-                    requested_starts_at = requested_starts_at.replace(tzinfo=TIMEZONE)
 
             cur.execute("""
                 SELECT id FROM appointment_requests
@@ -1813,7 +1844,6 @@ def create_appointment_request(
                 requested_starts_at if request_type == "reschedule" else None
             ))
             return {"success": True, "request_id": cur.fetchone()["id"]}
-
 
 def list_appointment_requests(status="pending"):
     with get_connection() as conn:
@@ -1844,17 +1874,22 @@ def decide_appointment_request(request_id, approve):
         with conn.cursor() as cur:
             cur.execute("SELECT pg_advisory_xact_lock(741852)")
             cur.execute("""
-                SELECT r.*, a.slot_id, a.status AS appointment_status
+                SELECT r.*, a.slot_id, a.status AS appointment_status,
+                       COALESCE(a.duration_minutes, old_slot.duration_minutes,
+                                old_slot.duration_hours * 60) AS appointment_duration
                 FROM appointment_requests r
                 JOIN appointments a ON a.id = r.appointment_id
+                JOIN booking_slots old_slot ON old_slot.id = a.slot_id
                 WHERE r.id = %s
-                FOR UPDATE OF r, a
+                FOR UPDATE OF r, a, old_slot
             """, (request_id,))
             request = cur.fetchone()
             if not request:
                 raise ValueError("Запрос не найден")
             if request["status"] != "pending":
                 raise ValueError("Запрос уже обработан")
+            if request["appointment_status"] != "confirmed":
+                raise ValueError("Исходная запись больше не подтверждена")
 
             if not approve:
                 cur.execute("""
@@ -1869,19 +1904,29 @@ def decide_appointment_request(request_id, approve):
                     UPDATE appointments SET status = 'cancelled'
                     WHERE id = %s AND status = 'confirmed'
                 """, (request["appointment_id"],))
+                if cur.rowcount != 1:
+                    raise ValueError("Исходная запись больше не активна")
                 cur.execute("""
                     UPDATE booking_slots SET status = 'available'
                     WHERE id = %s
-                """, (request["slot_id"],))
+                      AND status != 'cancelled'
+                      AND NOT EXISTS (
+                          SELECT 1 FROM appointments
+                          WHERE slot_id = %s AND status IN ('pending', 'confirmed')
+                      )
+                """, (request["slot_id"], request["slot_id"]))
 
             elif request["request_type"] == "reschedule":
                 new_start = request["requested_starts_at"]
                 if not new_start:
                     raise ValueError("В запросе не указана новая дата")
                 cur.execute("""
-                    SELECT id FROM booking_slots
+                    SELECT id, duration_minutes, duration_hours
+                    FROM booking_slots
                     WHERE status = 'available'
                       AND starts_at = %s
+                      AND starts_at > NOW()
+                      AND COALESCE(duration_minutes, duration_hours * 60) >= %s
                       AND NOT EXISTS (
                           SELECT 1 FROM appointments
                           WHERE slot_id = booking_slots.id
@@ -1889,10 +1934,12 @@ def decide_appointment_request(request_id, approve):
                       )
                     LIMIT 1
                     FOR UPDATE
-                """, (new_start,))
+                """, (new_start, request["appointment_duration"]))
                 new_slot = cur.fetchone()
                 if not new_slot:
-                    raise ValueError("Запрошенное время уже недоступно")
+                    raise ValueError(
+                        "Новое время уже недоступно или не подходит по длительности"
+                    )
 
                 cur.execute("""
                     UPDATE appointments
@@ -1900,6 +1947,8 @@ def decide_appointment_request(request_id, approve):
                         reminder_2_sent = FALSE
                     WHERE id = %s AND status = 'confirmed'
                 """, (new_slot["id"], request["appointment_id"]))
+                if cur.rowcount != 1:
+                    raise ValueError("Исходная запись больше не активна")
                 cur.execute("""
                     UPDATE booking_slots SET status = 'reserved'
                     WHERE id = %s
@@ -1907,7 +1956,14 @@ def decide_appointment_request(request_id, approve):
                 cur.execute("""
                     UPDATE booking_slots SET status = 'available'
                     WHERE id = %s
-                """, (request["slot_id"],))
+                      AND status != 'cancelled'
+                      AND NOT EXISTS (
+                          SELECT 1 FROM appointments
+                          WHERE slot_id = %s AND status IN ('pending', 'confirmed')
+                      )
+                """, (request["slot_id"], request["slot_id"]))
+            else:
+                raise ValueError("Неизвестный тип запроса")
 
             cur.execute("""
                 UPDATE appointment_requests
