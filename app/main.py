@@ -1193,6 +1193,38 @@ async def spin(request: SpinRequest):
     user = verify_telegram_data(request.init_data)
     telegram_id = int(user["id"])
 
+    # Проверяем актуальную подписку при каждом обращении к вращению.
+    # Одной старой проверки через кнопку бота недостаточно: пользователь
+    # мог отписаться уже после получения доступа.
+    if not bot:
+        raise HTTPException(
+            status_code=503,
+            detail="Проверка подписки временно недоступна",
+        )
+    try:
+        member = await bot.get_chat_member(
+            chat_id=CHANNEL_ID,
+            user_id=telegram_id,
+        )
+        subscribed = (
+            member.status in ("creator", "administrator", "member")
+            or (
+                member.status == "restricted"
+                and getattr(member, "is_member", False)
+            )
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось проверить подписку. Попробуй позже.",
+        )
+
+    if not subscribed:
+        raise HTTPException(
+            status_code=403,
+            detail="Для вращения колеса нужна действующая подписка на канал",
+        )
+
     with psycopg.connect(DATABASE_URL) as conn:
         conn.execute("SELECT pg_advisory_xact_lock(847291)")
         participant = conn.execute("""
