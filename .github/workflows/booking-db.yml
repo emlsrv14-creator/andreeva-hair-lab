@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, calendar-duration-fix]
+    branches: [main, calendar-duration-fix, integration/safe-unification-2026-12-19]
 
 permissions:
   contents: read
