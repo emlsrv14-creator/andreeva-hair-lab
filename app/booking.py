@@ -674,8 +674,8 @@ def get_bonus_history(telegram_id, limit=50):
                     appointment_id,
                     CASE
                         WHEN appointment_id IS NOT NULL THEN 'visit'
-                        WHEN description LIKE 'Денежный купон с колеса:%' THEN 'wheel_coupon'
-                        WHEN description LIKE 'Ручное начисление администратором:%' THEN 'manual'
+                        WHEN starts_with(description, 'Денежный купон с колеса:') THEN 'wheel_coupon'
+                        WHEN starts_with(description, 'Ручное начисление администратором:') THEN 'manual'
                         ELSE 'other'
                     END AS source_type,
                     expires_at,
@@ -1758,7 +1758,7 @@ def get_client_history(telegram_id, limit=100):
                         SELECT SUM(bt.amount)
                         FROM bonus_transactions bt
                         WHERE bt.telegram_id = %s
-                          AND bt.description LIKE 'Денежный купон с колеса:%'
+                          AND starts_with(bt.description, 'Денежный купон с колеса:')
                     ), 0)::integer AS wheel_coupon_coins,
                     MAX(s.starts_at) FILTER (WHERE a.status = 'attended') AS last_visit
                 FROM appointments a
