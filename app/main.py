@@ -13,6 +13,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import psycopg
+from psycopg.rows import dict_row
 from aiogram import Bot, Dispatcher, Router, F
 from aiogram.filters import CommandStart, Command
 from aiogram.types import (
@@ -117,6 +118,31 @@ def require_admin(init_data):
     if not is_admin(user.get("id")):
         raise HTTPException(status_code=403, detail="Access denied")
     return user
+
+
+async def require_active_channel_subscription(telegram_id):
+    if not bot:
+        raise HTTPException(
+            status_code=503,
+            detail="Проверка подписки временно недоступна",
+        )
+    try:
+        member = await bot.get_chat_member(
+            chat_id=CHANNEL_ID,
+            user_id=int(telegram_id),
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось проверить подписку. Попробуй позже.",
+        )
+    return (
+        member.status in ("creator", "administrator", "member")
+        or (
+            member.status == "restricted"
+            and getattr(member, "is_member", False)
+        )
+    )
 
 
 # ---------------------------------------------------------
@@ -704,6 +730,23 @@ async def lifespan(app):
                 ALTER TABLE participants
                 ADD COLUMN IF NOT EXISTS coupon_used BOOLEAN DEFAULT FALSE
             """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS channel_membership_events (
+                    id BIGSERIAL PRIMARY KEY,
+                    telegram_id BIGINT NOT NULL,
+                    username TEXT,
+                    full_name TEXT,
+                    event_type TEXT NOT NULL,
+                    old_status TEXT,
+                    new_status TEXT,
+                    event_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    chat_id BIGINT
+                )
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_channel_membership_events_event_at
+                ON channel_membership_events(event_at DESC)
+            """)
 
         init_booking_db()
         init_wheel_db()
@@ -863,6 +906,76 @@ async def client_history(request: AdminRequest):
     user = verify_telegram_data(request.init_data)
     result = get_client_history(int(user["id"]))
     return {"appointments": result["appointments"]}
+
+
+@app.post("/api/participant/register")
+async def register_mini_app_participant(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    telegram_id = int(user["id"])
+    subscribed = await require_active_channel_subscription(telegram_id)
+    full_name = " ".join(
+        part for part in (user.get("first_name"), user.get("last_name"))
+        if part
+    ).strip()
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute("""
+            INSERT INTO participants (telegram_id, name, username)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (telegram_id) DO UPDATE SET
+                name = EXCLUDED.name,
+                username = EXCLUDED.username
+        """, (telegram_id, full_name, user.get("username")))
+        row = conn.execute(
+            "SELECT consent_at FROM participants WHERE telegram_id = %s",
+            (telegram_id,),
+        ).fetchone()
+    return {
+        "subscribed": subscribed,
+        "consent": bool(row and row[0]),
+    }
+
+
+@app.post("/api/participant/access")
+async def check_mini_app_access(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    subscribed = await require_active_channel_subscription(int(user["id"]))
+    if not subscribed:
+        return {"subscribed": False, "consent": False}
+    with psycopg.connect(DATABASE_URL) as conn:
+        row = conn.execute(
+            "SELECT consent_at FROM participants WHERE telegram_id = %s",
+            (int(user["id"]),),
+        ).fetchone()
+    return {
+        "subscribed": True,
+        "consent": bool(row and row[0]),
+    }
+
+
+@app.post("/api/participant/consent")
+async def accept_mini_app_consent(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    telegram_id = int(user["id"])
+    subscribed = await require_active_channel_subscription(telegram_id)
+    if not subscribed:
+        raise HTTPException(
+            status_code=403,
+            detail="Для участия необходимо подписаться на канал",
+        )
+    full_name = " ".join(
+        part for part in (user.get("first_name"), user.get("last_name"))
+        if part
+    ).strip()
+    with psycopg.connect(DATABASE_URL) as conn:
+        conn.execute("""
+            INSERT INTO participants (telegram_id, name, username, consent_at)
+            VALUES (%s, %s, %s, NOW())
+            ON CONFLICT (telegram_id) DO UPDATE SET
+                name = EXCLUDED.name,
+                username = EXCLUDED.username,
+                consent_at = COALESCE(participants.consent_at, NOW())
+        """, (telegram_id, full_name, user.get("username")))
+    return {"success": True}
 
 
 @app.post("/api/client/marketing-consent")
@@ -1773,6 +1886,38 @@ async def admin_update_appointment(request: AdminAppointmentStatusRequest):
 # ---------------------------------------------------------
 # ADMIN: CLIENTS, HISTORY, REQUESTS, BONUSES
 # ---------------------------------------------------------
+
+@app.post("/api/admin/clients/list")
+async def admin_clients_list(request: AdminRequest):
+    require_admin(request.init_data)
+    try:
+        return {"clients": search_clients("%", limit=100)}
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить список клиентов",
+        )
+
+
+@app.post("/api/admin/membership/events")
+async def admin_membership_events(request: AdminRequest):
+    require_admin(request.init_data)
+    try:
+        with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+            events = conn.execute("""
+                SELECT telegram_id, username, full_name,
+                       event_type, old_status, new_status, event_at, chat_id
+                FROM channel_membership_events
+                ORDER BY event_at DESC
+                LIMIT 200
+            """).fetchall()
+        return {"events": events}
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось загрузить историю подписок",
+        )
+
 
 @app.post("/api/admin/clients/search")
 async def admin_clients_search(request: AdminClientSearchRequest):
