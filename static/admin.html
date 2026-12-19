@@ -438,6 +438,14 @@ th{color:#e0c9f3!important}
 
 <section class="page" id="page-bookings">
  <h2>Записи и календарь</h2>
+ <div class="card" id="appointmentRequestsCard">
+  <div class="monthbar">
+   <h3 style="margin:0">Запросы клиентов</h3>
+   <span class="pill yellow" id="appointmentRequestsCount">Загрузка…</span>
+  </div>
+  <div class="smalltext">Запросы на перенос или отмену подтверждённых записей. Изменение вступает в силу только после решения администратора.</div>
+  <div id="appointmentRequestsList"><div class="empty">Загружаем запросы…</div></div>
+ </div>
  <div class="card">
   <div class="monthbar">
    <button class="secondary small" onclick="changeMonth(-1)">‹</button>
@@ -580,7 +588,7 @@ function showPage(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.getElementById("page-"+name)?.classList.add("active");
  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
- if(name==="bookings")loadCalendar();
+ if(name==="bookings"){loadCalendar();loadAppointmentRequests();}
  if(name==="winners")loadParticipants();
  if(name==="services")loadServices();
  if(name==="clients")document.getElementById("clientSearchQuery")?.focus();
@@ -605,6 +613,55 @@ async function loadStats(){
   document.getElementById("statDiscounts").textContent=d.discounts!==undefined?rub(d.discounts):"—";
   document.getElementById("statCoins").textContent=fmt(d.coins_earned);
  }catch(e){console.warn("stats",e)}
+}
+
+
+async function loadAppointmentRequests(){
+ const target=document.getElementById("appointmentRequestsList");
+ const count=document.getElementById("appointmentRequestsCount");
+ if(!target)return;
+ target.innerHTML='<div class="empty">Загружаем запросы…</div>';
+ try{
+  const data=await api("/api/admin/requests/list","POST",{status:"pending"});
+  const requests=arr(data,"requests");
+  count.textContent=requests.length+" ожидают";
+  count.className=requests.length?"pill yellow":"pill green";
+  if(!requests.length){
+   target.innerHTML='<div class="empty">Нет ожидающих запросов.</div>';
+   return;
+  }
+  target.innerHTML=requests.map(item=>{
+   const type=item.request_type==="reschedule"?"Перенос записи":item.request_type==="cancel"?"Отмена записи":"Изменение записи";
+   const current=item.current_starts_at?new Date(item.current_starts_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",hourCycle:"h23"}):"—";
+   const requested=item.requested_starts_at?new Date(item.requested_starts_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",hourCycle:"h23"}):"—";
+   const name=item.client_name||"Клиент";
+   const username=item.username?"@"+item.username:"";
+   const details=item.request_type==="reschedule"
+    ?'<div class="setting-row"><span>Новое время</span><b>'+escapeHtml(requested)+'</b></div>'
+    :'';
+   return '<div class="card" style="margin:10px 0;padding:12px">'+
+    '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+escapeHtml(type)+'</b><span class="pill yellow">Ожидает решения</span></div>'+
+    '<div style="margin-top:7px;font-weight:650">'+escapeHtml(name)+'</div>'+
+    (username?'<div class="smalltext">'+escapeHtml(username)+'</div>':'')+
+    '<div class="setting-row"><span>Текущая запись</span><b>'+escapeHtml(current)+'</b></div>'+
+    details+
+    '<div class="smalltext">Заявка №'+escapeHtml(item.appointment_id)+' · запрос №'+escapeHtml(item.id)+'</div>'+
+    '<div class="actions" style="margin-top:10px"><button class="small" onclick="decideAppointmentRequest('+Number(item.id)+',true)">Одобрить</button><button class="small danger" onclick="decideAppointmentRequest('+Number(item.id)+',false)">Отклонить</button><button class="small secondary" onclick="openAppointment('+Number(item.appointment_id)+')">Карточка записи</button></div>'+
+   '</div>';
+  }).join("");
+ }catch(error){
+  count.textContent="Ошибка";
+  target.innerHTML='<div class="empty">'+escapeHtml(error.message||"Не удалось загрузить запросы")+'</div>';
+ }
+}
+async function decideAppointmentRequest(requestId,approve){
+ const action=approve?"одобрить":"отклонить";
+ if(!confirm("Точно "+action+" запрос клиента?"))return;
+ try{
+  await api("/api/admin/requests/decide","POST",{request_id:Number(requestId),approve:Boolean(approve)});
+  toast(approve?"Запрос одобрен":"Запрос отклонён");
+  await Promise.all([loadAppointmentRequests(),loadCalendar(),loadStats()]);
+ }catch(error){toast(error.message||"Не удалось обработать запрос");}
 }
 
 // УЧАСТНИКИ И ПОГАШЕНИЕ ПРИЗОВ
