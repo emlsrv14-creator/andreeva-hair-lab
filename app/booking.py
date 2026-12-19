@@ -1742,11 +1742,11 @@ def get_client_history(telegram_id, limit=100):
 
             cur.execute("""
                 SELECT
-                    COUNT(*) FILTER (WHERE status = 'attended')::integer AS visits_count,
-                    COALESCE(SUM(GREATEST(actual_amount, 0))
-                        FILTER (WHERE status = 'attended'), 0)::integer AS total_paid,
-                    COALESCE(SUM(GREATEST(discount_amount, 0))
-                        FILTER (WHERE status = 'attended'), 0)::integer AS total_discount,
+                    COUNT(*) FILTER (WHERE a.status = 'attended')::integer AS visits_count,
+                    COALESCE(SUM(GREATEST(a.actual_amount, 0))
+                        FILTER (WHERE a.status = 'attended'), 0)::integer AS total_paid,
+                    COALESCE(SUM(GREATEST(a.discount_amount, 0))
+                        FILTER (WHERE a.status = 'attended'), 0)::integer AS total_discount,
                     COALESCE((
                         SELECT SUM(bt.amount)
                         FROM bonus_transactions bt
