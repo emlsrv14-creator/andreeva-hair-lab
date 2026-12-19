@@ -1667,7 +1667,7 @@ def search_clients(query, limit=50):
                         MAX(created_at) AS last_visit,
                         COALESCE(SUM(
                             CASE WHEN status = 'attended'
-                            THEN GREATEST(actual_amount - discount_amount, 0)
+                            THEN GREATEST(actual_amount, 0)
                             ELSE 0 END
                         ), 0) AS total_paid
                     FROM appointments
@@ -1733,10 +1733,31 @@ def get_client_history(telegram_id, limit=100):
             """, (telegram_id, max(1, min(int(limit), 200))))
             appointments = [dict(row) for row in cur.fetchall()]
 
+            cur.execute("""
+                SELECT
+                    COUNT(*) FILTER (WHERE status = 'attended')::integer AS visits_count,
+                    COALESCE(SUM(GREATEST(actual_amount, 0))
+                        FILTER (WHERE status = 'attended'), 0)::integer AS total_paid,
+                    COALESCE(SUM(GREATEST(discount_amount, 0))
+                        FILTER (WHERE status = 'attended'), 0)::integer AS total_discount,
+                    COALESCE((
+                        SELECT SUM(bt.amount)
+                        FROM bonus_transactions bt
+                        WHERE bt.telegram_id = %s
+                          AND bt.transaction_type = 'earn'
+                    ), 0)::integer AS total_earned_coins,
+                    MAX(s.starts_at) FILTER (WHERE a.status = 'attended') AS last_visit
+                FROM appointments a
+                JOIN booking_slots s ON s.id = a.slot_id
+                WHERE a.telegram_id = %s
+            """, (telegram_id, telegram_id))
+            summary_row = cur.fetchone()
+
     return {
         "telegram_id": telegram_id,
         "bonus_balance": get_bonus_balance(telegram_id),
         "marketing_consent": get_marketing_consent(telegram_id)["consent"],
+        "summary": dict(summary_row) if summary_row else {},
         "appointments": appointments
     }
 
