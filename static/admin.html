@@ -104,6 +104,99 @@ th{color:var(--muted);font-weight:600}
  .modal{margin:8px auto;padding:13px}
 }
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* WINTER GLASS ADMIN — dashboard */
+:root{
+ --bg:#061326;--panel:rgba(17,42,73,.78);--panel2:rgba(29,62,99,.72);
+ --line:rgba(131,195,245,.34);--purple:#8fcfff;--purple2:#6c8fff;
+ --text:#f1f8ff;--muted:#b6cce5;--green:#57dfa0;--yellow:#f2d18a;
+ --blue:#7dc9ff;--red:#ff9eae;
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(52,137,223,.22),transparent 48%),
+  radial-gradient(ellipse at 100% 85%,rgba(108,125,255,.13),transparent 42%),
+  linear-gradient(150deg,#030a17 0%,#0a1d37 55%,#040d1d 100%)!important;
+ color:var(--text)!important;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.34;
+ background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(2px 2px at 100px 90px,#a9ddff 98%,transparent),radial-gradient(1px 1px at 180px 160px,#fff 98%,transparent);
+ background-size:240px 210px;animation:adminSnow 18s linear infinite;
+}
+@keyframes adminSnow{from{background-position:0 -210px}to{background-position:60px 420px}}
+header{
+ background:linear-gradient(130deg,rgba(26,67,111,.92),rgba(8,26,51,.96))!important;
+ border-bottom:1px solid var(--line)!important;box-shadow:0 8px 30px #0005!important;
+}
+.brand{color:#bce8ff!important;letter-spacing:3px}
+.card,.stat,.modal{
+ background:linear-gradient(145deg,rgba(30,67,108,.70),rgba(11,31,57,.86))!important;
+ border:1px solid var(--line)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 26px rgba(0,0,0,.18),0 0 18px rgba(71,164,255,.08)!important;
+ backdrop-filter:blur(14px);
+}
+.stat b{color:#f4faff;text-shadow:0 0 12px #69bfff44}
+input,select,textarea{
+ background:rgba(5,20,40,.82)!important;border-color:rgba(132,197,247,.38)!important;
+ color:#f1f8ff!important;
+}
+input::placeholder,textarea::placeholder{color:#8faecc}
+button{
+ background:linear-gradient(110deg,#dff5ff,#8fd6ff 48%,#9eafff)!important;
+ color:#08203b!important;border:1px solid #d6f1ff!important;
+ box-shadow:0 0 14px #58baff77,inset 0 1px 3px #fff!important;
+}
+button.secondary{background:rgba(139,192,238,.12)!important;color:#e4f4ff!important;border-color:#74b9ed!important;box-shadow:none!important}
+button.danger{background:linear-gradient(110deg,#9b5368,#5a293e)!important;color:#fff!important}
+.notice{background:rgba(83,151,211,.13)!important;color:#d6edff!important;border:1px solid rgba(128,192,239,.23)}
+th,td{border-bottom-color:rgba(131,195,245,.20)!important}
+th{color:#b8d5f2!important}
+.pill{background:#274a70!important;color:#e4f3ff!important}
+.pill.green{background:#174d3d!important;color:#a8ffda!important}
+.pill.yellow{background:#554524!important;color:#ffe7a7!important}
+.pill.blue{background:#1d456a!important;color:#b8e4ff!important}
+.pill.purple{background:#39416d!important;color:#d3d9ff!important}
+.pill.red{background:#572c43!important;color:#ffc2d1!important}
+.pill.gray{background:#344356!important;color:#d5e5f5!important}
+.day{background:rgba(8,27,51,.85)!important;border-color:rgba(131,195,245,.28)!important}
+.day.today,.day.selected{border-color:#7ed2ff!important;box-shadow:0 0 12px #54baff66!important}
+.day.selected{background:#285b8c!important}
+.day .count{color:#a8dfff!important}
+.bottomnav{
+ background:rgba(4,17,35,.95)!important;border-top:1px solid rgba(131,195,245,.4)!important;
+ box-shadow:0 -6px 24px #2d8ed344!important;backdrop-filter:blur(18px)!important;
+}
+.navbtn{color:#b4cbe4!important}
+.navbtn.active{background:linear-gradient(135deg,#397bb6aa,#7e92d988)!important;color:#fff!important;box-shadow:inset 0 0 16px #a9e3ff44,0 0 14px #5abaff55!important}
+#toast{background:#14365b!important;border-color:#79c8ff!important;color:#f5fbff!important}
+.modal-backdrop{background:rgba(0,7,18,.82)!important}
+.modal-head h2{color:#eff8ff}
+@media(min-width:900px){
+ body{padding-left:245px;padding-bottom:24px!important}
+ header{position:sticky;top:0;z-index:8;padding:22px 30px 18px!important}
+ main{max-width:1500px!important;padding:24px 30px 40px!important}
+ .bottomnav{
+  position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;
+  width:225px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  align-items:stretch!important;gap:7px!important;padding:34px 14px!important;
+  border-top:0!important;border-right:1px solid rgba(131,195,245,.38)!important;
+  box-shadow:8px 0 30px #0005!important;
+ }
+ .bottomnav:before{
+  content:"ANDREEVA\A HAIR LAB\A Админ-панель";white-space:pre-line;
+  display:block;color:#e7f5ff;font-size:19px;font-weight:800;letter-spacing:1.5px;
+  line-height:1.55;padding:0 12px 26px;margin-bottom:12px;border-bottom:1px solid var(--line);
+  text-shadow:0 0 14px #68bfff66;
+ }
+ .navbtn{
+  flex-direction:row!important;justify-content:flex-start!important;gap:13px!important;
+  min-height:46px!important;padding:10px 13px!important;font-size:13px!important;
+  text-align:left!important;border-radius:12px!important;
+ }
+ .navbtn .ico{font-size:19px!important;width:24px;text-align:center}
+}
+
 </style>
 </head>
 <body>
