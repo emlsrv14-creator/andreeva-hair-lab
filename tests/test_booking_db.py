@@ -302,3 +302,34 @@ def test_admin_manual_coin_credit_and_debit_are_recorded():
             telegram_id, 61, 'debit', 'Списание сверх баланса'
         )
     assert booking.get_bonus_balance(telegram_id) == 60
+
+
+def test_admin_client_search_finds_wheel_participant_by_username():
+    booking.init_booking_db()
+    telegram_id = 900000000 + int(uuid4().hex[:7], 16)
+    with booking.get_connection() as conn:
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS participants (
+                id BIGSERIAL PRIMARY KEY,
+                telegram_id BIGINT UNIQUE,
+                name TEXT,
+                username TEXT,
+                phone TEXT,
+                prize TEXT,
+                code TEXT,
+                created_at TIMESTAMPTZ DEFAULT NOW(),
+                coupon_used BOOLEAN DEFAULT FALSE,
+                consent_at TIMESTAMPTZ
+            )
+        ''')
+        conn.execute('''
+            INSERT INTO participants (telegram_id, name, username, prize)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (telegram_id) DO NOTHING
+        ''', (telegram_id, 'Wheel Search Test', 'wheel_search_test', 'Приз'))
+
+    results = booking.search_clients('@wheel_search_test')
+    assert any(int(item['telegram_id']) == telegram_id for item in results)
+    participant = next(item for item in results if int(item['telegram_id']) == telegram_id)
+    assert participant['client_name'] == 'Wheel Search Test'
+    assert participant['appointments_count'] == 0
