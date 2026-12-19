@@ -3239,6 +3239,7 @@ button:active,.landing-card:active{filter:brightness(1.15)}
 .cabinet-eyebrow,.cabinet-card-label,.cabinet-balance-value,.cabinet-card-footnote{color:#ecd9ff!important}
 
 .price-service-row>div:first-child{min-width:0;flex:1}.price-service-row small{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.wheel-subscription-notice{display:none;flex-direction:column;align-items:center;gap:10px;width:min(100%,390px);margin:7px auto 10px;padding:12px 14px;border:1px solid rgba(219,153,255,.62);border-radius:16px;background:linear-gradient(145deg,rgba(74,44,101,.84),rgba(22,12,35,.94));box-shadow:0 0 18px rgba(183,104,255,.2);color:#f5eaff;font-size:12px;line-height:1.45;text-align:center}.wheel-subscription-actions{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}.wheel-subscription-actions a{color:#ffd9f5!important;font-weight:700;text-decoration:underline}.wheel-subscription-actions button{margin:0;padding:8px 12px;font-size:11px}
 </style>
 </head>
 <body>
@@ -3281,7 +3282,7 @@ button:active,.landing-card:active{filter:brightness(1.15)}
  <div class="subscription-card">
   <div class="subscription-mark">✦</div>
   <h2 id="subscriptionGateTitle">Доступ к ANDREEVA HAIR LAB</h2>
-  <p>Чтобы пользоваться приложением, подпишись на наш Telegram-канал. После подписки нажми кнопку проверки.</p>
+  <p>Чтобы вращать колесо подарков, подпишись на наш Telegram-канал. Запись и информация доступны и без подписки.</p>
   <a href="https://t.me/andreevahairlab" target="_blank" rel="noopener">Подписаться на канал</a>
   <button id="subscriptionCheckButton" type="button" onclick="refreshSubscriptionAccess()">Проверить подписку</button>
   <div id="subscriptionGateStatus" aria-live="polite">Проверяем подписку…</div>
@@ -3377,6 +3378,13 @@ button:active,.landing-card:active{filter:brightness(1.15)}
 <div class="ornaments" id="wheelDecor">✦ · ✧ · ✦ · ✧</div>
  <button id="spinButton" onclick="spin()">Крутить колесо!</button>
  <div id="status"></div>
+ <div id="wheelSubscriptionNotice" class="wheel-subscription-notice" style="display:none">
+  <div id="wheelSubscriptionStatus">Для вращения колеса нужна действующая подписка на канал.</div>
+  <div class="wheel-subscription-actions">
+   <a href="https://t.me/andreevahairlab" target="_blank" rel="noopener">Подписаться</a>
+   <button type="button" onclick="refreshSubscriptionAccess()">Проверить подписку</button>
+  </div>
+ </div>
  <div class="note" id="wheelNote">Один Telegram-аккаунт — один подарок </div>
  <button id="openBookingButton" onclick="openBooking()">Записаться онлайн 💜</button>
  <button id="shareButton" onclick="shareWheel()"><svg class="external-link-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="M19 5 10 14"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg> Поделиться с подругой</button>
@@ -3614,13 +3622,16 @@ button:active,.landing-card:active{filter:brightness(1.15)}
 <script>
 const tg=window.Telegram?.WebApp||null;
 let appAccessGranted=false;
+let subscriptionActive=false;
+let participantConsentGiven=false;
 function hasAppAccess(){return appAccessGranted;}
-function lockAppForSubscription(message){
- appAccessGranted=false;
- const gate=document.getElementById("subscriptionGate");
- if(gate)gate.hidden=false;
- const status=document.getElementById("subscriptionGateStatus");
- if(status)status.textContent=message||"Подписка не подтверждена. Подпишись на канал и проверь ещё раз.";
+function updateWheelSubscriptionNotice(message){
+ const notice=document.getElementById("wheelSubscriptionNotice");
+ const status=document.getElementById("wheelSubscriptionStatus");
+ const button=document.getElementById("spinButton");
+ if(notice)notice.style.display=subscriptionActive?"none":"flex";
+ if(status&&message)status.textContent=message;
+ if(button&&!spinning)button.textContent=subscriptionActive?"Крутить колесо!":"Подписаться для вращения";
 }
 async function recheckActiveSubscription(){
  if(!appAccessGranted||!tg?.initData||document.hidden)return;
@@ -3630,9 +3641,13 @@ async function recheckActiveSubscription(){
    body:JSON.stringify({init_data:tg.initData}),cache:"no-store"
   });
   const data=await response.json();
-  if(!response.ok||!data.subscribed)lockAppForSubscription(data.detail||"Подписка не найдена. Подпишись на канал и нажми проверку.");
+  if(!response.ok)throw new Error(data.detail||"Не удалось проверить подписку");
+  subscriptionActive=Boolean(data.subscribed);
+  participantConsentGiven=Boolean(data.consent);
+  updateWheelSubscriptionNotice(subscriptionActive?"":"Подписка не найдена. Запись остаётся доступна, а колесо откроется после подписки.");
  }catch(error){
-  lockAppForSubscription("Не удалось подтвердить подписку. Доступ временно закрыт. Нажми «Проверить подписку».");
+  subscriptionActive=false;
+  updateWheelSubscriptionNotice("Не удалось подтвердить подписку. Запись остаётся доступна; попробуй проверить подписку ещё раз.");
  }
 }
 
@@ -3894,27 +3909,26 @@ async function registerMiniAppParticipant(){
  gate.hidden=false;
  if(!tg||!tg.initData){status.textContent="Открой приложение через Telegram-бота.";return;}
  button.disabled=true;
- status.textContent="Проверяем подписку…";
+ status.textContent="Подготавливаем приложение…";
  try{
   const response=await fetch("/api/participant/register",{
    method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
   const data=await response.json();
-  if(!response.ok)throw new Error(data.detail||"Не удалось проверить подписку");
-  if(!data.subscribed){
-   appAccessGranted=false;
-   status.textContent="Подписка пока не найдена. Подпишись на канал и нажми проверку.";
-   return;
-  }
+  if(!response.ok)throw new Error(data.detail||"Не удалось открыть приложение");
   appAccessGranted=true;
+  subscriptionActive=Boolean(data.subscribed);
+  participantConsentGiven=Boolean(data.consent);
   gate.hidden=true;
   await loadWheelConfig();
   showHome();
-  if(!data.consent)document.getElementById("participantConsentOverlay").style.display="flex";
+  updateWheelSubscriptionNotice();
+  if(subscriptionActive&&!participantConsentGiven)document.getElementById("participantConsentOverlay").style.display="flex";
  }catch(error){
   appAccessGranted=false;
-  status.textContent=error.message||"Не удалось проверить подписку. Попробуй позже.";
+  gate.hidden=false;
+  status.textContent=error.message||"Не удалось открыть приложение. Попробуй позже.";
   console.error("Participant access:",error);
  }finally{button.disabled=false;}
 }
@@ -3922,8 +3936,11 @@ async function registerMiniAppParticipant(){
 async function refreshSubscriptionAccess(){
  const status=document.getElementById("subscriptionGateStatus");
  const button=document.getElementById("subscriptionCheckButton");
- if(!tg||!tg.initData){status.textContent="Открой приложение через Telegram-бота.";return;}
- button.disabled=true;status.textContent="Проверяем подписку…";
+ const wheelStatus=document.getElementById("wheelSubscriptionStatus");
+ if(!tg||!tg.initData){if(status)status.textContent="Открой приложение через Telegram-бота.";return;}
+ if(button)button.disabled=true;
+ if(status)status.textContent="Проверяем подписку…";
+ if(wheelStatus)wheelStatus.textContent="Проверяем подписку…";
  try{
   const response=await fetch("/api/participant/access",{
    method:"POST",headers:{"Content-Type":"application/json"},
@@ -3931,22 +3948,32 @@ async function refreshSubscriptionAccess(){
   });
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось проверить подписку");
-  if(!data.subscribed){status.textContent="Подписка пока не найдена. Подпишись и попробуй ещё раз.";return;}
+  subscriptionActive=Boolean(data.subscribed);
+  participantConsentGiven=Boolean(data.consent);
   appAccessGranted=true;
   document.getElementById("subscriptionGate").hidden=true;
+  if(!subscriptionActive){
+   updateWheelSubscriptionNotice("Подписка пока не найдена. Запись и профиль доступны; для колеса подпишись на канал.");
+   if(status)status.textContent="Подписка пока не найдена. Запись остаётся доступна.";
+   return;
+  }
   const registration=await fetch("/api/participant/register",{
    method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({init_data:tg.initData})
   });
   const registered=await registration.json();
-  if(!registration.ok||!registered.subscribed)throw new Error(registered.detail||"Не удалось открыть приложение");
-  await loadWheelConfig();showHome();
-  if(!registered.consent)document.getElementById("participantConsentOverlay").style.display="flex";
+  if(!registration.ok)throw new Error(registered.detail||"Не удалось обновить доступ");
+  subscriptionActive=Boolean(registered.subscribed);
+  participantConsentGiven=Boolean(registered.consent);
+  await loadWheelConfig();
+  updateWheelSubscriptionNotice();
+  if(!participantConsentGiven)document.getElementById("participantConsentOverlay").style.display="flex";
+  if(status)status.textContent="Подписка подтверждена. Колесо доступно!";
  }catch(error){
-  appAccessGranted=false;
-  document.getElementById("subscriptionGate").hidden=false;
-  status.textContent=error.message||"Проверка временно недоступна. Попробуй позже.";
- }finally{button.disabled=false;}
+  subscriptionActive=false;
+  updateWheelSubscriptionNotice(error.message||"Не удалось проверить подписку.");
+  if(status)status.textContent=error.message||"Проверка временно недоступна. Запись остаётся доступна.";
+ }finally{if(button)button.disabled=false;}
 }
 
 async function acceptParticipantConsent(){
@@ -3966,6 +3993,7 @@ async function acceptParticipantConsent(){
   });
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.detail||"Не удалось сохранить согласие");
+  participantConsentGiven=true;
   document.getElementById("participantConsentOverlay").style.display="none";
   setStatus("Согласие сохранено. Теперь можно испытать удачу 💜");
  }catch(error){
@@ -3976,6 +4004,7 @@ async function acceptParticipantConsent(){
 }
 
 function declineParticipantConsent(){
+ participantConsentGiven=false;
  document.getElementById("participantConsentOverlay").style.display="none";
  setStatus("Без согласия участие в розыгрыше невозможно. Запись на процедуры доступна.");
 }
@@ -3985,6 +4014,19 @@ async function spin(){
  if(spinning)return;
  if(!tg||!tg.initData){
   setStatus("Открой колесо через Telegram-бота @andreevawheelbot.");
+  return;
+ }
+ if(!subscriptionActive){
+  await recheckActiveSubscription();
+  if(!subscriptionActive){
+   updateWheelSubscriptionNotice("Для вращения нужна действующая подписка. Запись и профиль доступны без неё.");
+   setStatus("Подпишись на @andreevahairlab, чтобы крутить колесо.");
+   return;
+  }
+ }
+ if(!participantConsentGiven){
+  document.getElementById("participantConsentOverlay").style.display="flex";
+  setStatus("Для участия в розыгрыше сначала подтверди согласие.");
   return;
  }
  if(!wheelEnabled){
@@ -4014,6 +4056,7 @@ async function spin(){
    body:JSON.stringify({init_data:tg.initData})
   });
   const data=await response.json();
+  if(response.status===403){subscriptionActive=false;updateWheelSubscriptionNotice(data.detail||"Подписка не найдена.");}
   if(!response.ok)throw new Error(data.detail||"Не удалось получить результат");
   const sector=findPrizeSector(data);
   if(!sector)throw new Error("Не удалось определить сектор выигрыша. Обратись к мастеру.");
@@ -4055,7 +4098,7 @@ async function spin(){
  }finally{
   spinning=false;
   button.disabled=false;
-  button.textContent="Крутить колесо!";
+  button.textContent=subscriptionActive?"Крутить колесо!":"Подписаться для вращения";
  }
 }
 function closePrize(){
@@ -4187,6 +4230,7 @@ function showPrizes(){
  document.getElementById("informationSection").style.display="none";
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="flex";
+ updateWheelSubscriptionNotice();
  setActiveNav("navPrizes");
 }
 function showInformation(){
