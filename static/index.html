@@ -3065,6 +3065,88 @@ button{
 .cabinet-eyebrow,.cabinet-card-label,.cabinet-balance-value,.cabinet-card-footnote{color:#d7efff!important}
 .cabinet-balance-card{border:1px solid rgba(142,207,255,.55)!important}
 
+/* WINTER GLASS THEME — общий визуальный слой для всех экранов */
+:root{--ice-0:#061326;--ice-1:#0a1c38;--ice-2:#102c50;--ice-line:rgba(143,202,255,.42);--ice-text:#f2f8ff;--ice-muted:#b8cce8;--ice-blue:#70c8ff;--ice-lilac:#b8a5ff}
+body{
+ background:radial-gradient(ellipse at 50% 8%,rgba(68,151,255,.30),transparent 42%),radial-gradient(ellipse at 0% 85%,rgba(107,121,255,.18),transparent 40%),radial-gradient(ellipse at 100% 55%,rgba(35,175,255,.17),transparent 42%),linear-gradient(155deg,#030a18 0%,#091a34 52%,#030916 100%)!important;
+ color:var(--ice-text)!important
+}
+body:before{background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(2px 2px at 80px 120px,#bfe8ff 98%,transparent),radial-gradient(3px 3px at 150px 70px,#fff 98%,transparent),radial-gradient(2px 2px at 220px 170px,#9abaff 98%,transparent)!important;opacity:.46!important}
+.garland{border-color:#6ebdff!important}
+.bulb,.bulb:nth-child(2n),.bulb:nth-child(3n){background:#bdeaff!important;box-shadow:0 0 8px #80d5ff,0 0 17px #278eff!important}
+.ornaments{filter:drop-shadow(0 0 8px #72caff)!important}
+h1{color:#f4f9ff!important;text-shadow:0 0 14px #8bd6ff,0 0 28px #347dff!important}
+.subtitle,.note,#status{color:#c6ddfa!important}
+.wheel-wrap{filter:drop-shadow(0 0 14px #2c9bff99) drop-shadow(0 0 25px #8877ff66)!important}
+.wheel-frame{background:linear-gradient(#102748,#102748) padding-box,conic-gradient(from 0deg,#48baff,#8d8cff,#d2baff,#38a9ff,#48baff) border-box!important;box-shadow:0 0 0 3px #183a65,0 0 14px #39aaff,0 0 28px #7c8dff,0 0 42px #42baff55!important}
+.sector{stroke:#d9efff!important;filter:drop-shadow(0 0 3px #9edbff)!important}
+.center{fill:#12315b!important;stroke:#a8e3ff!important;filter:drop-shadow(0 0 10px #48baff)!important}
+.pointer{border-top-color:#e8f8ff!important;filter:drop-shadow(0 0 8px #56bfff)!important}
+button{border-color:#a8dcff!important;background:linear-gradient(135deg,#d9f3ff,#83cfff 48%,#8c9cff)!important;color:#09203d!important;box-shadow:0 0 15px #48baff88,0 0 26px #708cff55,inset 0 1px 3px #fff!important}
+#spinButton,#openBookingButton,#sendBookingButton{background:linear-gradient(110deg,#e4f8ff 0%,#8edbff 42%,#9eabff 100%)!important;color:#071b35!important;border:1px solid #d5f2ff!important;box-shadow:0 0 16px #59c5ffbb,0 0 30px #698dff66,inset 0 1px 4px #fff!important}
+#shareButton,.bottom-nav button{background:transparent!important;color:#d4eaff!important;border-color:transparent!important;box-shadow:none!important}
+.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;background:rgba(5,18,39,.91)!important;border-top:1px solid rgba(126,199,255,.5)!important;box-shadow:0 -5px 25px #329bff44!important;backdrop-filter:blur(18px)!important}
+.bottom-nav button.active{color:#fff!important;background:linear-gradient(135deg,#347fcf88,#8a9dff66)!important;box-shadow:inset 0 0 18px #9bdfff55,0 0 16px #52baff55!important;text-shadow:0 0 10px #a8e8ff!important}
+#bookingSection{background:radial-gradient(ellipse at 50% 0%,rgba(69,153,255,.32),transparent 48%),linear-gradient(160deg,#10294c 0%,#091a34 60%,#061326 100%)!important;color:#f2f8ff!important}
+#bookingSection h2{color:#f2f9ff!important;text-shadow:0 0 12px #80cfff!important}
+#bookingSection p,#bookingSection label:not(.service-option){color:#d9ebff!important}
+#bookingSection .service-option,.booking-calendar{border-color:#70bfff!important;background:rgba(170,220,255,.10)!important;box-shadow:inset 0 0 18px rgba(111,184,255,.08)!important;color:#eaf5ff!important}
+#bookingSection .service-option input{accent-color:#79d3ff!important}
+#bookingSection select,#bookingSection input[type="date"]{background:#e9f5ff!important;color:#10294a!important;border-color:#a7dfff!important}
+.calendar-header button{background:#173a65!important;color:#eaf7ff!important;border-color:#70bfff!important}
+#calendarMonth{color:#f1f8ff!important}
+.calendar-weekdays{color:#b8d8f8!important}
+.calendar-day{background:rgba(177,218,255,.10)!important;color:#e3f2ff!important}
+.calendar-day.available{background:#164c3a!important;color:#b9ffda!important;border-color:#58f0a3!important;box-shadow:0 0 8px #38d98b66!important}
+.calendar-day.selected{background:#79cfff!important;color:#082342!important;border-color:#e5f8ff!important;box-shadow:0 0 12px #6ac8ff!important}
+#bookingSlots button{background:linear-gradient(135deg,#dff5ff,#83cfff)!important;color:#092443!important;border-color:#d6f1ff!important}
+#bookingStatus{color:#e4f3ff!important}
+#clientCabinet{position:fixed;inset:0;z-index:8;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,rgba(69,153,255,.28),transparent 50%),linear-gradient(160deg,#10294c 0%,#091a34 60%,#061326 100%)!important;color:#f2f8ff!important}
+#clientCabinet .cabinet-inner{height:auto;min-height:100%;max-width:480px;overflow:visible;display:block;margin:0 auto}
+.cabinet-heading h2,.cabinet-heading p,.cabinet-eyebrow,.cabinet-section h3{color:#eef7ff!important}
+.cabinet-heading p,.cabinet-footer,.cabinet-card-label,.cabinet-card-footnote,.cabinet-earn-note{color:#b8d2ee!important}
+.cabinet-balance-card,.cabinet-section,.notice{background:linear-gradient(145deg,rgba(24,62,105,.84),rgba(8,24,48,.94))!important;border:1px solid rgba(143,202,255,.38)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 22px rgba(54,158,255,.12)!important;color:#f2f8ff!important}
+.cabinet-balance-value{color:#f3faff!important;text-shadow:0 0 14px rgba(100,197,255,.38)!important}
+.cabinet-info-button,.cabinet-back{background:rgba(75,145,205,.18)!important;color:#e9f7ff!important;border:1px solid rgba(143,202,255,.52)!important;box-shadow:0 0 16px rgba(73,177,255,.16)!important}
+#informationSection{position:fixed;inset:0;z-index:8;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,rgba(69,153,255,.26),transparent 50%),linear-gradient(160deg,#10294c 0%,#091a34 60%,#061326 100%)!important;color:#f2f8ff!important}
+.information-inner{max-width:500px;margin:0 auto}
+.information-eyebrow,.information-intro,.information-footer{color:#b8d2ee!important}
+.information-inner h2{color:#f1f8ff!important;text-shadow:0 0 12px #80cfff!important}
+.information-item{background:linear-gradient(145deg,rgba(24,62,105,.82),rgba(8,24,48,.92))!important;border:1px solid rgba(143,202,255,.38)!important;box-shadow:0 0 18px rgba(54,158,255,.12)!important;color:#f1f8ff!important}
+.information-item small{color:#b8d2ee!important}.information-item strong{color:#f1f8ff!important}
+.information-icon{color:#a7e1ff!important}
+.price-list-entry{background:transparent!important;border:0!important;box-shadow:none!important}
+.price-list-preview{background:linear-gradient(145deg,rgba(24,62,105,.88),rgba(8,24,48,.96))!important;border-color:rgba(143,202,255,.52)!important;box-shadow:0 0 24px rgba(54,158,255,.18)!important}
+.price-list-preview strong,.price-list-full h2{color:#f2f8ff!important}.price-list-preview small,.price-list-full .price-list-subtitle,.price-list-note{color:#b8d2ee!important}
+.price-list-full{background:linear-gradient(145deg,#173c67,#081a34)!important;border-color:#8acfff!important;box-shadow:0 0 35px rgba(65,169,255,.3)!important}
+.price-service-row{border-color:rgba(143,202,255,.22)!important}.price-service-row strong{color:#f1f8ff!important}.price-service-row small{color:#b8d2ee!important}.price-service-value{color:#9fe0ff!important}
+#priceListViewer{background:#020a18e8!important}
+#priceListViewerClose{background:rgba(15,48,82,.94)!important;color:#eaf7ff!important;border-color:#8acfff!important}
+.coin-info-overlay{background:#020a18e8!important}
+.coin-info-modal{background:radial-gradient(ellipse at top,#234e7c,#102b4b 56%,#081a32)!important;border-color:#9bdcff!important;box-shadow:0 0 36px #4baeff88!important;color:#f0f8ff!important}
+.coin-info-modal h2,.coin-info-modal p,.coin-info-rule strong,.coin-info-rule span{color:#f0f8ff!important}
+.coin-info-rule{border-color:rgba(143,202,255,.38)!important;background:rgba(170,220,255,.08)!important}
+#subscriptionGate .subscription-card{background:radial-gradient(ellipse at top,#234e7c,#102b4b 56%,#081a32)!important;border-color:#9bdcff!important;box-shadow:0 0 36px #4baeff88!important;color:#f0f8ff!important}
+#subscriptionGate h2{color:#f0f8ff!important}#subscriptionGate p,#subscriptionGateStatus{color:#c6ddfa!important}
+#subscriptionGate a{color:#aee5ff!important}#subscriptionGate button{background:linear-gradient(110deg,#e4f8ff,#8edbff 42%,#9eabff)!important;color:#071b35!important}
+#participantConsentOverlay>div{background:linear-gradient(145deg,#234e7c,#081a32)!important;border-color:#9bdcff!important;box-shadow:0 0 28px #4baeff66!important}
+#participantConsentOverlay h2,#participantConsentOverlay p{color:#f0f8ff!important}
+#rescheduleModal>div{background:linear-gradient(145deg,#234e7c,#081a32)!important;border-color:#9bdcff!important;color:#f0f8ff!important}
+#rescheduleModal h3{color:#f0f8ff!important}
+#rescheduleModal input,#rescheduleModal select{background:#e9f5ff!important;color:#10294a!important;border-color:#a7dfff!important}
+#landingScreen{background:radial-gradient(ellipse at 12% 8%,rgba(68,151,255,.23),transparent 38%),radial-gradient(ellipse at 92% 78%,rgba(123,135,255,.19),transparent 42%),linear-gradient(155deg,rgba(3,10,24,.98),rgba(9,26,52,.97) 58%,rgba(3,9,22,.99))!important}
+.landing-brand-name{color:#f2f8ff!important;text-shadow:0 0 18px rgba(113,200,255,.38)!important}
+.landing-brand-rule{color:#9fe0ff!important}.landing-brand-rule:before,.landing-brand-rule:after{background:linear-gradient(90deg,transparent,#80cfff,transparent)!important;box-shadow:0 0 9px #5ebcff!important}
+.landing-tagline{color:#c4dfff!important}
+.landing-card{border-color:rgba(143,202,255,.48)!important;background:linear-gradient(135deg,rgba(46,102,155,.45),rgba(15,37,69,.88) 48%,rgba(6,19,38,.94))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 24px rgba(68,164,255,.18),0 14px 35px rgba(0,0,0,.24)!important}
+.landing-card:before{background:radial-gradient(ellipse,rgba(105,190,255,.34),transparent 62%)!important}
+.landing-card-icon{border-color:rgba(164,224,255,.58)!important;color:#e2f6ff!important;background:rgba(112,200,255,.12)!important;box-shadow:0 0 17px rgba(85,185,255,.22)!important}
+.landing-card-title{color:#f1f8ff!important}.landing-card-subtitle{color:#c2d8f2!important}
+.landing-card-action{border-color:rgba(194,232,255,.8)!important;background:linear-gradient(110deg,rgba(81,165,220,.94),rgba(102,115,207,.94))!important;box-shadow:0 0 17px rgba(90,183,255,.34)!important;color:#fff!important}
+.landing-hair-glow{background:radial-gradient(ellipse at 72% 45%,rgba(202,235,255,.72),transparent 13%),radial-gradient(ellipse at 62% 58%,rgba(98,174,255,.62),transparent 30%),linear-gradient(125deg,transparent 25%,rgba(136,198,255,.16) 43%,rgba(230,246,255,.36) 48%,rgba(100,132,205,.18) 53%,transparent 72%)!important}
+.landing-footer{color:#9bbbdc!important}
+@media(max-width:390px){.landing-card-hero{min-height:165px}.landing-grid .landing-card{min-height:130px;padding:14px 12px}.landing-grid .landing-card-title{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -4153,7 +4235,7 @@ function bindBookingServiceDurationEvents(){
  bookingServiceListenersBound=true;
  document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>{
   item.addEventListener("change",()=>{
-   selectedBookingDate=null;selectedBookingSlot=null;
+   selectedBookingDate=null;selectedBookingSlot=null;bookingSlotsRequestId++;
    const slots=document.getElementById("bookingSlots");
    if(slots)slots.innerHTML="";
    if(bookingCalendarInitialized)loadCalendarDates();
