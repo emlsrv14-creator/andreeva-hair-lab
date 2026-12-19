@@ -45,6 +45,7 @@ from app.booking import (
     get_bonus_balance,
     get_bonus_history,
     monetary_coupon_coins,
+    adjust_client_bonuses,
     redeem_bonuses,
     set_marketing_consent,
     get_marketing_consent,
@@ -490,6 +491,14 @@ class AdminClientSearchRequest(BaseModel):
 class AdminClientHistoryRequest(BaseModel):
     init_data: str
     telegram_id: int
+
+
+class AdminClientBonusAdjustmentRequest(BaseModel):
+    init_data: str
+    telegram_id: int
+    amount: int
+    action: str
+    reason: str
 
 
 class AdminRequestDecision(BaseModel):
@@ -1741,6 +1750,25 @@ async def admin_clients_search(request: AdminClientSearchRequest):
         raise HTTPException(
             status_code=500,
             detail="Не удалось выполнить поиск клиентов",
+        )
+
+
+@app.post("/api/admin/clients/bonuses/adjust")
+async def admin_adjust_client_bonuses(request: AdminClientBonusAdjustmentRequest):
+    require_admin(request.init_data)
+    try:
+        return adjust_client_bonuses(
+            telegram_id=request.telegram_id,
+            amount=request.amount,
+            action=request.action,
+            reason=request.reason,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось изменить баланс коинов",
         )
 
 
