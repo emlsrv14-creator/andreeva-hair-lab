@@ -1746,6 +1746,7 @@ def get_client_history(telegram_id, limit=100):
                         FROM bonus_transactions bt
                         WHERE bt.telegram_id = %s
                           AND bt.transaction_type = 'earn'
+                          AND bt.appointment_id IS NOT NULL
                     ), 0)::integer AS total_earned_coins,
                     MAX(s.starts_at) FILTER (WHERE a.status = 'attended') AS last_visit
                 FROM appointments a
