@@ -1640,7 +1640,7 @@ def search_clients(query, limit=50):
     if not query:
         return []
 
-    pattern = "%" + query.replace("%", r"\\%").replace("_", r"\\_") + "%"
+    pattern = "%" + query + "%"
     try:
         telegram_id = int(query)
     except ValueError:
