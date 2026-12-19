@@ -223,3 +223,35 @@ def test_client_booking_checks_combined_service_duration_and_reserves_slot():
             555666777, "Second Client", "second_client", valid["id"],
             [{"service_code": "trimming"}],
         )
+
+
+def test_actual_payment_awards_25_coins_per_full_500_once():
+    booking.init_booking_db()
+    day_offset = 800 + int(uuid4().hex[:4], 16) % 300
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    start = datetime.combine(
+        booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow")
+    ).replace(hour=10)
+    slot = booking.create_booking_slot(start, duration_minutes=60)
+    appointment = booking.create_admin_appointment(
+        telegram_id=777888999,
+        client_name="Bonus Test",
+        username="bonus_test",
+        slot_id=slot["id"],
+        services=[{"service_code": "trimming"}],
+        status="confirmed",
+    )
+    booking.update_appointment_status(appointment["appointment_id"], "attended")
+
+    paid = booking.update_appointment_payment(
+        appointment["appointment_id"], actual_amount=1499, discount_amount=300
+    )
+    assert paid["bonuses_earned"] == 50
+    assert paid["bonus_balance"] == 50
+
+    repeated = booking.update_appointment_payment(
+        appointment["appointment_id"], actual_amount=1999, discount_amount=300
+    )
+    assert repeated["bonuses_earned"] == 50
+    assert repeated["bonus_balance"] == 50
+    assert booking.get_bonus_balance(777888999) == 50
