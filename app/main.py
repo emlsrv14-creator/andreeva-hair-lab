@@ -848,6 +848,13 @@ async def client_bonuses(request: AdminRequest):
     }
 
 
+@app.post("/api/client/history")
+async def client_history(request: AdminRequest):
+    user = verify_telegram_data(request.init_data)
+    result = get_client_history(int(user["id"]))
+    return {"appointments": result["appointments"]}
+
+
 @app.post("/api/client/marketing-consent")
 async def client_marketing_consent(request: ClientMarketingConsentRequest):
     user = verify_telegram_data(request.init_data)
