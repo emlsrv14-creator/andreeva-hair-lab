@@ -241,7 +241,14 @@ th{color:var(--muted);font-weight:600}
   <h3>Добавить свободное время</h3>
   <label>Дата</label><input id="slotDate" type="date">
   <label>Время начала</label><input id="slotTime" type="time" value="08:00">
-  <label>Длительность</label><select id="slotDuration"><option value="3">3 часа</option><option value="4">4 часа</option></select>
+  <label>Длительность</label><select id="slotDuration">
+   <option value="30">30 минут</option><option value="60">1 час</option>
+   <option value="90">1 час 30 минут</option><option value="105">1 час 45 минут</option>
+   <option value="120">2 часа</option><option value="150">2 часа 30 минут</option>
+   <option value="180" selected>3 часа</option><option value="210">3 часа 30 минут</option>
+   <option value="240">4 часа</option><option value="270">4 часа 30 минут</option>
+   <option value="300">5 часов</option><option value="360">6 часов</option>
+  </select>
   <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
   <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Время вводится по Москве.</div>
  </div>
@@ -257,6 +264,9 @@ th{color:var(--muted);font-weight:600}
   <input id="serviceCode" placeholder="например, keratin">
   <div class="smalltext">Для существующей услуги код менять не нужно.</div>
   <label>Название услуги</label><input id="serviceName" placeholder="Название">
+  <label>Стандартная длительность услуги</label>
+  <select id="serviceDuration"><option value="30">30 минут</option><option value="60">1 час</option><option value="90">1 час 30 минут</option><option value="105">1 час 45 минут</option><option value="120">2 часа</option><option value="150">2 часа 30 минут</option><option value="180">3 часа</option><option value="210">3 часа 30 минут</option><option value="240">4 часа</option><option value="270">4 часа 30 минут</option><option value="300">5 часов</option><option value="360">6 часов</option></select>
+  <div class="smalltext">Длительность используется при проверке, хватает ли выбранного окна для всех услуг.</div>
   <label>Тип расчёта цены</label>
   <select id="servicePricingType" onchange="renderPricingEditor()">
    <option value="fixed">Фиксированная цена / диапазон</option>
@@ -447,6 +457,12 @@ async function loadCalendar(){
   }
  }catch(e){document.getElementById("calendar").innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}
 }
+function formatDuration(minutes,hours){
+ const value=Number(minutes??(Number(hours||0)*60));
+ if(!Number.isFinite(value)||value<=0)return "—";
+ const h=Math.floor(value/60),m=value%60;
+ return [h?`${h} ч.`:"",m?`${m} мин.`:""].filter(Boolean).join(" ");
+}
 function statusOf(e){return String(e.status||"").toLowerCase()}
 function eventDate(e){return localDateKey(e.starts_at||e.start_at||e.date||e.appointment_date)}
 function renderCalendar(){
@@ -502,7 +518,7 @@ async function createSlot(){
  if(!date||!time)return toast("Укажи дату и время");
  const startsAt=`${date}T${time}:00+03:00`;
  try{
-  await api("/api/admin/slots","POST",{starts_at:startsAt,duration_hours:duration});
+  await api("/api/admin/slots","POST",{starts_at:startsAt,duration_minutes:duration});
   toast("Свободный слот создан");selectedDate=date;
   calendarDate=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);await loadCalendar();
  }catch(e){toast(e.message)}
@@ -583,7 +599,8 @@ function renderAppointmentDetails(a){
   <div class="detail-line"><span>Статус</span><span>${escapeHtml(labels[status]||status)}</span></div>
   <div class="detail-line"><span>Услуги</span><span>${escapeHtml(services)}</span></div>
   <div class="detail-line"><span>Предварительная цена</span><span>${escapeHtml(estimate)}</span></div>
-  <div class="detail-line"><span>Длительность</span><span>${escapeHtml(fieldValue(a,["duration_hours"],"—"))}${a.duration_hours?" ч.":""}</span></div>
+  <div class="detail-line"><span>Длительность</span><span>${escapeHtml(formatDuration(a.duration_minutes,a.duration_hours))}</span></div>
+  ${["pending","confirmed"].includes(status)?`<div class="modal-section"><label>Изменить длительность записи</label><select id="appointmentDuration">${[30,60,90,105,120,150,180,210,240,270,300,360,420,480,540,600,660,720].map(m=>`<option value="${m}" ${Number(a.duration_minutes)===m?"selected":""}>${formatDuration(m)}</option>`).join("")}</select><div class="actions"><button onclick="saveAppointmentDuration()">Сохранить длительность</button></div><div class="smalltext">После сохранения календарь пересчитает занятое время и проверит пересечения.</div></div>`:""}
   <div class="detail-line"><span>Оплачено ранее</span><span>${a.actual_amount!==null&&a.actual_amount!==undefined?rub(a.actual_amount):"—"}</span></div>
   <div class="detail-line"><span>Скидка</span><span>${a.discount_amount!==null&&a.discount_amount!==undefined?rub(a.discount_amount):"—"}</span></div>
   ${a.needs_consultation?'<div class="notice">Стоимость необходимо уточнить после консультации.</div>':""}
@@ -591,6 +608,17 @@ function renderAppointmentDetails(a){
  `;
  document.getElementById("appointmentDetails").innerHTML=html;
 }
+async function saveAppointmentDuration(){
+ if(!currentAppointmentId)return toast("Не выбрана запись");
+ const duration=Number(document.getElementById("appointmentDuration")?.value||0);
+ try{
+  await api("/api/admin/appointments/duration","POST",{appointment_id:currentAppointmentId,duration_minutes:duration});
+  toast("Длительность записи обновлена");
+  await openAppointment(currentAppointmentId);
+  await loadCalendar();
+ }catch(e){toast(e.message)}
+}
+
 async function saveAppointmentPayment(){
  if(!currentAppointmentId)return toast("Не выбрана запись");
  const amountRaw=document.getElementById("paymentAmount").value;
@@ -795,7 +823,7 @@ async function loadServices(){
    return `<div class="setting-row">
     <div style="min-width:0;flex:1">
      <b>${escapeHtml(s.name||s.code)}</b>
-     <div class="smalltext">${escapeHtml(priceText)} · ${s.is_active===false?"Выключена":"Активна"}</div>
+     <div class="smalltext">${escapeHtml(priceText)} · ${formatDuration(s.duration_minutes||60)} · ${s.is_active===false?"Выключена":"Активна"}</div>
      <div class="smalltext">${escapeHtml(s.code||"")}</div>
     </div>
     <div class="actions" style="margin:0;flex-wrap:nowrap">
@@ -812,6 +840,7 @@ function editService(code){
  document.getElementById("serviceCode").value=s.code||"";
  document.getElementById("serviceCode").disabled=true;
  document.getElementById("serviceName").value=s.name||"";
+ document.getElementById("serviceDuration").value=String(s.duration_minutes||60);
  document.getElementById("servicePricingType").value=s.pricing_type||"fixed";
  document.getElementById("serviceSortOrder").value=s.sort_order??0;
  document.getElementById("serviceDescription").value=s.description||"";
@@ -825,6 +854,7 @@ function clearServiceForm(){
  document.getElementById("serviceCode").value="";
  document.getElementById("serviceCode").disabled=false;
  document.getElementById("serviceName").value="";
+ document.getElementById("serviceDuration").value="60";
  document.getElementById("servicePricingType").value="fixed";
  document.getElementById("serviceSortOrder").value="0";
  document.getElementById("serviceDescription").value="";
@@ -839,12 +869,13 @@ async function saveService(){
  const description=document.getElementById("serviceDescription").value.trim();
  const sortOrder=Number(document.getElementById("serviceSortOrder").value||0);
  const isActive=document.getElementById("serviceActive").checked;
+ const durationMinutes=Number(document.getElementById("serviceDuration").value);
  if(!/^[a-z0-9_]{2,60}$/.test(code))return toast("Код: латиница, цифры и _ (от 2 до 60 символов)");
  if(!name)return toast("Укажи название услуги");
  if(!Number.isInteger(sortOrder))return toast("Порядок отображения должен быть целым числом");
  let pricing;
  try{pricing=collectPricing()}catch(e){return toast(e.message)}
- const payload={code,name,description,pricing_type:pricingType,pricing,sort_order:sortOrder,is_active:isActive};
+ const payload={code,name,description,pricing_type:pricingType,pricing,sort_order:sortOrder,is_active:isActive,duration_minutes:durationMinutes};
  try{
   await api("/api/admin/services/save","POST",payload);
   toast("Услуга сохранена");clearServiceForm();await loadServices();
