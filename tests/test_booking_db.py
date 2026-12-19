@@ -255,6 +255,10 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
     assert repeated["bonuses_earned"] == 50
     assert repeated["bonus_balance"] == 50
     assert booking.get_bonus_balance(777888999) == 50
+    client_history = booking.get_client_history(777888999)
+    assert len(client_history["appointments"]) == 1
+    assert client_history["appointments"][0]["status"] == "attended"
+    assert client_history["appointments"][0]["actual_amount"] == 1999
 
 
 @pytest.mark.parametrize(
