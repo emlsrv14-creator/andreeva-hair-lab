@@ -955,7 +955,7 @@ def release_expired_bookings(cur):
         """, (appointment["slot_id"], appointment["slot_id"]))
 
 
-def get_available_slots(booking_date):
+def get_available_slots(booking_date, min_duration_minutes=1):
     if isinstance(booking_date, str):
         booking_date = date.fromisoformat(booking_date)
     with get_connection() as conn:
@@ -967,13 +967,14 @@ def get_available_slots(booking_date):
                 WHERE s.status = 'available'
                   AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow') = %s
                   AND s.starts_at > NOW()
+                  AND COALESCE(s.duration_minutes, s.duration_hours * 60) >= %s
                   AND NOT EXISTS (
                       SELECT 1 FROM appointments a
                       WHERE a.slot_id = s.id
                         AND a.status IN ('pending', 'confirmed')
                   )
                 ORDER BY s.starts_at
-            """, (booking_date,))
+            """, (booking_date, max(1, int(min_duration_minutes))))
             return [{
                 "id": row["id"],
                 "starts_at": row["starts_at"].isoformat(),
@@ -984,7 +985,7 @@ def get_available_slots(booking_date):
             } for row in cur.fetchall()]
 
 
-def get_available_dates(start_date, end_date):
+def get_available_dates(start_date, end_date, min_duration_minutes=1):
     if isinstance(start_date, str):
         start_date = date.fromisoformat(start_date)
 
@@ -1003,6 +1004,7 @@ def get_available_dates(start_date, end_date):
                   AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow')
                       BETWEEN %s AND %s
                   AND s.starts_at > NOW()
+                  AND COALESCE(s.duration_minutes, s.duration_hours * 60) >= %s
                   AND NOT EXISTS (
                       SELECT 1
                       FROM appointments a
@@ -1010,7 +1012,7 @@ def get_available_dates(start_date, end_date):
                         AND a.status IN ('pending', 'confirmed')
                   )
                 ORDER BY booking_date
-            """, (start_date, end_date))
+            """, (start_date, end_date, max(1, int(min_duration_minutes))))
 
             return [
                 row["booking_date"].isoformat()
