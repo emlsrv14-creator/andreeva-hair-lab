@@ -44,6 +44,7 @@ from app.booking import (
     get_client_history,
     get_bonus_balance,
     get_bonus_history,
+    monetary_coupon_coins,
     redeem_bonuses,
     set_marketing_consent,
     get_marketing_consent,
@@ -1248,11 +1249,8 @@ async def spin(request: SpinRequest):
 
         # Денежный купон сразу превращается в коины 1:1.
         # Запись о выигрыше и начисление выполняются в одной транзакции.
-        coupon_match = re.search(r"(\d[\d\s]*)\s*₽", prize_name)
-        coupon_coins = 0
-        if coupon_match:
-            coupon_coins = int(re.sub(r"\s+", "", coupon_match.group(1)))
-            if coupon_coins > 0:
+        coupon_coins = monetary_coupon_coins(prize_name)
+        if coupon_coins > 0:
                 conn.execute("""
                     INSERT INTO bonus_transactions (
                         telegram_id, amount, transaction_type,
