@@ -105,7 +105,7 @@ def make_telegram_init_data(user):
         "query_id": "test-query",
         "user": json.dumps(user, separators=(",", ":")),
     }
-    data_check_string = "\\n".join(
+    data_check_string = "\n".join(
         f"{key}={value}" for key, value in sorted(values.items())
     )
     secret_key = hmac.new(
