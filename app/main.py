@@ -22,6 +22,7 @@ from aiogram.types import (
 )
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.booking import (
@@ -800,6 +801,9 @@ app = FastAPI(
     title="ANDREEVA HAIR LAB",
     lifespan=lifespan,
 )
+
+# Serve Mini App assets (price list, icons, images, etc.).
+app.mount("/static", StaticFiles(directory=os.path.join(ROOT, "static")), name="static")
 
 
 # ---------------------------------------------------------
