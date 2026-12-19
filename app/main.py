@@ -1623,6 +1623,8 @@ async def admin_stats(request: AdminStatsRequest):
         "no_show_bookings": booking_stats["no_show"],
         "pending_bookings": booking_stats["pending"],
         "revenue": booking_stats["revenue"],
+        "discounts": booking_stats["discounts"],
+        "coins_earned": booking_stats["coins_earned"],
     }
 
 
