@@ -70,7 +70,7 @@ th{color:var(--muted);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .legend span{font-size:10px;color:var(--muted)}
 .empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
-.bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(15,11,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+.bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:rgba(15,11,22,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
 .navbtn{background:transparent;color:var(--muted);padding:7px 2px;font-size:10px;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .navbtn .ico{font-size:18px}
 .navbtn.active{background:#281b39;color:#d8b8ff}
@@ -254,6 +254,24 @@ th{color:var(--muted);font-weight:600}
  </div>
 </section>
 
+<section class="page" id="page-clients">
+ <h2>Клиенты и ANDREEVA COINS</h2>
+ <div class="card"><h3>Поиск клиента</h3>
+ <label>Имя, Telegram username или Telegram ID</label>
+ <input id="clientSearchQuery" placeholder="Например, @username или 123456789">
+ <div class="actions"><button onclick="searchAdminClients()">Найти клиента</button></div>
+ <div id="clientSearchResults" class="smalltext"></div></div>
+ <div class="card"><h3>Карточка клиента</h3>
+ <div id="adminClientDetails" class="empty">Найди клиента, чтобы открыть баланс и историю.</div>
+ <div id="adminCoinControls" class="hidden">
+ <div class="notice" id="adminClientBalance"></div>
+ <label>Количество коинов</label><input id="adminCoinAmount" type="number" min="1" step="1">
+ <label>Причина операции</label><input id="adminCoinReason" maxlength="250" placeholder="Например, компенсация клиенту">
+ <div class="actions"><button onclick="adjustAdminClientCoins('credit')">Начислить коины</button><button class="danger" onclick="adjustAdminClientCoins('debit')">Списать коины</button></div>
+ <div id="adminCoinResult" class="smalltext"></div>
+ <h3 style="margin-top:16px">История коинов</h3><div id="adminClientCoinHistory"></div>
+ <h3 style="margin-top:16px">История посещений</h3><div id="adminClientVisitHistory"></div>
+ </div></div></section>
 <section class="page" id="page-services">
  <h2>Услуги</h2>
  <div class="card"><h3>Список услуг</h3><div id="servicesList" class="empty">Загрузка…</div></div>
@@ -291,6 +309,7 @@ th{color:var(--muted);font-weight:600}
  <button class="navbtn" data-page="winners" onclick="showPage('winners')"><span class="ico">★</span>Выигрыши</button>
  <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico">▦</span>Записи</button>
  <button class="navbtn" data-page="services" onclick="showPage('services')"><span class="ico">✂</span>Услуги</button>
+ <button class="navbtn" data-page="clients" onclick="showPage('clients')"><span class="ico">♙</span>Клиенты</button>
 </nav>
 
 <script>
@@ -323,6 +342,7 @@ function showPage(name){
  if(name==="bookings")loadCalendar();
  if(name==="winners")loadParticipants();
  if(name==="services")loadServices();
+ if(name==="clients")document.getElementById("clientSearchQuery")?.focus();
 }
 function fmt(v){return v===null||v===undefined||v===""?"—":v}
 function rub(v){const n=Number(v);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
