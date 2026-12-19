@@ -417,6 +417,7 @@ def test_admin_client_search_finds_wheel_participant_by_username():
     participant = next(item for item in results if int(item['telegram_id']) == telegram_id)
     assert participant['client_name'] == 'Wheel Search Test'
     assert participant['appointments_count'] == 0
+    assert participant['wheel_only'] is True
 
 
 def test_booking_availability_filters_by_selected_services_duration():
