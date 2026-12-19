@@ -717,6 +717,54 @@ async function redeemAppointmentCoins(){
 }
 
 
+// КЛИЕНТЫ И РУЧНОЕ УПРАВЛЕНИЕ COINS
+let selectedAdminClientId=null;
+async function searchAdminClients(){
+ const query=document.getElementById('clientSearchQuery').value.trim();
+ const box=document.getElementById('clientSearchResults');
+ if(!query)return toast('Введи имя, username или Telegram ID');
+ box.textContent='Ищем клиентов…';
+ try{
+  const data=await api('/api/admin/clients/search','POST',{query});
+  const clients=data.clients||[];
+  if(!clients.length){box.innerHTML='<div class="empty">Клиенты не найдены.</div>';return;}
+  box.innerHTML=clients.map(client=>{
+   const id=Number(client.telegram_id);
+   return '<button class="secondary" style="display:block;width:100%;text-align:left;margin:7px 0" onclick="openAdminClient('+id+')"><strong>'+escapeHtml(client.client_name||'Без имени')+'</strong> '+(client.username?' · @'+escapeHtml(client.username):'')+'<br><small>ID: '+id+' · Записей: '+Number(client.appointments_count||0)+' · Оплачено: '+rub(client.total_paid)+'</small></button>';
+  }).join('');
+ }catch(e){box.textContent=e.message;toast(e.message);}
+}
+async function openAdminClient(telegramId){
+ selectedAdminClientId=Number(telegramId);
+ const details=document.getElementById('adminClientDetails');
+ const controls=document.getElementById('adminCoinControls');
+ details.textContent='Загружаем карточку клиента…';controls.classList.add('hidden');
+ try{
+  const data=await api('/api/admin/clients/history','POST',{telegram_id:selectedAdminClientId});
+  const visits=data.appointments||[];
+  details.innerHTML='Telegram ID: <strong>'+selectedAdminClientId+'</strong><br>Посещений: '+visits.filter(a=>a.status==='attended').length+'<br>Всего записей: '+visits.length;
+  document.getElementById('adminClientBalance').textContent='Доступно коинов: '+Number(data.bonus_balance||0);
+  const history=data.bonus_history||[];
+  document.getElementById('adminClientCoinHistory').innerHTML=history.length?history.map(item=>'<div class="notice"><strong>'+(item.transaction_type==='redeem'?'−':'+')+Math.abs(Number(item.amount||0))+' коинов</strong><br>'+escapeHtml(item.description||'Операция')+'<br><small>'+(item.created_at?new Date(item.created_at).toLocaleString('ru-RU'):'')+'</small></div>').join(''):'<div class="empty">Операций пока нет.</div>';
+  document.getElementById('adminClientVisitHistory').innerHTML=visits.length?visits.map(item=>'<div class="notice"><strong>'+(item.starts_at?new Date(item.starts_at).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'}):'Дата не указана')+'</strong><br>'+escapeHtml(item.services||'Услуги не указаны')+'<br>Статус: '+escapeHtml(item.status||'—')+' · Оплата: '+(item.actual_amount===null||item.actual_amount===undefined?'—':rub(item.actual_amount))+'</div>').join(''):'<div class="empty">Записей пока нет.</div>';
+  document.getElementById('adminCoinAmount').value='';document.getElementById('adminCoinReason').value='';
+  controls.classList.remove('hidden');
+ }catch(e){details.textContent=e.message;toast(e.message);}
+}
+async function adjustAdminClientCoins(action){
+ if(!selectedAdminClientId)return toast('Сначала выбери клиента');
+ const amount=Number(document.getElementById('adminCoinAmount').value);
+ const reason=document.getElementById('adminCoinReason').value.trim();
+ if(!Number.isInteger(amount)||amount<=0)return toast('Укажи целое количество коинов больше нуля');
+ if(!reason)return toast('Укажи причину операции');
+ if(!confirm((action==='credit'?'Начислить ':'Списать ')+amount+' коинов клиенту '+selectedAdminClientId+'?'))return;
+ const result=document.getElementById('adminCoinResult');result.textContent='Сохраняем операцию…';
+ try{
+  const data=await api('/api/admin/clients/bonuses/adjust','POST',{telegram_id:selectedAdminClientId,amount,action,reason});
+  result.textContent=(action==='credit'?'Начислено ':'Списано ')+amount+' коинов. Остаток: '+data.balance+'.';
+  await openAdminClient(selectedAdminClientId);toast('Баланс коинов обновлён');
+ }catch(e){result.textContent=e.message;toast(e.message);}
+}
 // РЕДАКТОР УСЛУГ И ЦЕН
 let services=[];
 let editingPricing=null;
