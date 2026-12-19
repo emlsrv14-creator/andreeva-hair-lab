@@ -382,8 +382,8 @@ def verify_telegram_data(init_data):
         )
         # Telegram WebAppData: HMAC_SHA256(key=bot_token, msg="WebAppData").
         secret_key = hmac.new(
-            BOT_TOKEN.encode(),
             b"WebAppData",
+            BOT_TOKEN.encode(),
             hashlib.sha256,
         ).digest()
         calculated_hash = hmac.new(
