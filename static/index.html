@@ -2980,6 +2980,91 @@ body.profile-open .christmas-item:nth-child(even){
 #priceListViewer .price-list-full{display:block}
 #priceListViewer #priceListViewerClose{z-index:2}
 
+ 
+/* WINTER ICE GLASS — unified client theme */
+:root{--ice-bg:#061326;--ice-panel:rgba(20,49,82,.78);--ice-line:rgba(142,207,255,.42);--ice-blue:#78d0ff;--ice-lilac:#b8adff;--ice-text:#f2f8ff;--ice-muted:#bfd2e9}
+body{
+ background:
+  radial-gradient(ellipse at 50% 8%,rgba(55,145,255,.32),transparent 43%),
+  radial-gradient(ellipse at 0% 82%,rgba(104,123,255,.19),transparent 42%),
+  radial-gradient(ellipse at 100% 52%,rgba(38,178,255,.17),transparent 42%),
+  linear-gradient(155deg,#030a18 0%,#091b35 52%,#030916 100%)!important;
+ color:var(--ice-text)!important;
+}
+body:before{
+ background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(2px 2px at 80px 120px,#c8efff 98%,transparent),radial-gradient(3px 3px at 150px 70px,#fff 98%,transparent),radial-gradient(2px 2px at 220px 170px,#a8caff 98%,transparent)!important;
+ opacity:.46!important;
+}
+.christmas-item{filter:drop-shadow(0 0 7px rgba(125,207,255,.9)) drop-shadow(0 0 13px rgba(93,143,255,.55))!important}
+h1{color:#f2f9ff!important;text-shadow:0 0 7px #9de3ff,0 0 18px #3caaff,0 0 30px #657fff!important}
+.subtitle{color:#d5eaff!important;text-shadow:0 0 8px rgba(86,177,255,.45)!important}
+.garland{border-color:#69bdff!important}
+.bulb,.bulb:nth-child(even),.bulb:nth-child(2n),.bulb:nth-child(3n){
+ background:#c5efff!important;box-shadow:0 0 8px #80d5ff,0 0 17px #278eff!important;
+}
+.wheel-wrap{filter:drop-shadow(0 0 14px #2c9bff99) drop-shadow(0 0 25px #8877ff66)!important}
+.wheel-frame{
+ background:linear-gradient(#102748,#102748) padding-box,conic-gradient(from 0deg,#48baff,#8d8cff,#d2baff,#38a9ff,#48baff) border-box!important;
+ box-shadow:0 0 0 3px #183a65,0 0 14px #39aaff,0 0 28px #7c8dff,0 0 42px #42baff55!important;
+}
+.sector{stroke:#d9efff!important;filter:drop-shadow(0 0 3px #9edbff)!important}
+.center{fill:#12315b!important;stroke:#a8e3ff!important;filter:drop-shadow(0 0 10px #48baff)!important}
+.pointer{border-top-color:#e8f8ff!important;filter:drop-shadow(0 0 8px #56bfff)!important}
+button{
+ border-color:#a8dcff!important;
+ background:linear-gradient(135deg,#d9f3ff,#83cfff 48%,#8c9cff)!important;
+ color:#09203d!important;
+ box-shadow:0 0 15px #48baff88,0 0 26px #708cff55,inset 0 1px 3px #fff!important;
+}
+#spinButton,#openBookingButton,#sendBookingButton,.primary-button{
+ background:linear-gradient(110deg,#e4f8ff 0%,#8edbff 42%,#9eabff 100%)!important;
+ color:#071b35!important;border:1px solid #d5f2ff!important;
+ box-shadow:0 0 16px #59c5ffbb,0 0 30px #698dff66,inset 0 1px 4px #fff!important;
+}
+#shareButton,.bottom-nav button{
+ background:transparent!important;color:#d4eaff!important;border-color:transparent!important;box-shadow:none!important;
+}
+.bottom-nav{
+ background:rgba(5,18,39,.93)!important;border-top:1px solid rgba(126,199,255,.5)!important;
+ box-shadow:0 -5px 25px #329bff44!important;backdrop-filter:blur(18px)!important;
+}
+.bottom-nav button.active{
+ color:#fff!important;background:linear-gradient(135deg,#347fcf88,#8a9dff66)!important;
+ box-shadow:inset 0 0 18px #9bdfff55,0 0 16px #52baff55!important;text-shadow:0 0 10px #a8e8ff!important;
+}
+#bookingSection,.booking-screen{
+ background:radial-gradient(ellipse at 50% 0%,rgba(69,153,255,.32),transparent 48%),linear-gradient(160deg,#10294c 0%,#091a34 60%,#061326 100%)!important;
+}
+#bookingSection h2,#bookingSection h3,.booking-screen h2{color:#f2f9ff!important;text-shadow:0 0 12px #80cfff!important}
+#bookingSection p,#bookingSection label:not(.service-option),.booking-screen p{color:#d9ebff!important}
+#bookingSection .service-option,.booking-calendar,.calendar-card,.cabinet-balance-card,.cabinet-section,.info-card{
+ border-color:#70bfff!important;
+}
+#bookingSection .service-option,.booking-calendar,.cabinet-balance-card,.cabinet-section,.info-card{
+ background:linear-gradient(145deg,rgba(32,75,119,.78),rgba(8,28,53,.9))!important;
+ box-shadow:inset 0 0 18px rgba(111,184,255,.10),0 8px 26px rgba(0,0,0,.2)!important;
+}
+#bookingSection select,#bookingSection input[type="date"],#bookingSection input,#bookingSection textarea{
+ background:#e9f5ff!important;color:#10294a!important;border-color:#a7dfff!important;
+}
+.calendar-header button{background:#173a65!important;color:#eaf7ff!important;border-color:#70bfff!important}
+#calendarMonth{color:#f1f8ff!important}
+.calendar-weekdays{color:#b8d8f8!important}
+.calendar-day{background:rgba(177,218,255,.10)!important;color:#e3f2ff!important}
+.calendar-day.available{background:#164c3a!important;color:#b9ffda!important;border-color:#58f0a3!important;box-shadow:0 0 8px #38d98b66!important}
+.calendar-day.selected{background:#79cfff!important;color:#082342!important;border-color:#e5f8ff!important;box-shadow:0 0 12px #6ac8ff!important}
+#bookingSlots button{background:linear-gradient(135deg,#dff5ff,#83cfff)!important;color:#092443!important;border-color:#d6f1ff!important}
+#bookingStatus{color:#e4f3ff!important}
+.overlay,.modal-backdrop{background:#020a18dd!important}
+.modal,.coin-info-modal,.cabinet-card{
+ background:radial-gradient(ellipse at top,#234e7c,#102b4b 56%,#081a32)!important;
+ border-color:#9bdcff!important;box-shadow:0 0 36px #4baeff88!important;
+}
+.modal h2,.modal .prize,.modal p,.cabinet-heading h2{color:#f0f8ff!important;text-shadow:0 0 10px #79caff66!important}
+.code{border-color:#a7ddff!important;color:#e5f6ff!important}
+.cabinet-eyebrow,.cabinet-card-label,.cabinet-balance-value,.cabinet-card-footnote{color:#d7efff!important}
+.cabinet-balance-card{border:1px solid rgba(142,207,255,.55)!important}
+
 </style>
 </head>
 <body>
