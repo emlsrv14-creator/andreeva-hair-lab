@@ -1640,7 +1640,8 @@ def search_clients(query, limit=50):
     if not query:
         return []
 
-    pattern = "%" + query + "%"
+    search_text = query[1:] if query.startswith("@") else query
+    pattern = "%" + search_text + "%"
     try:
         telegram_id = int(query)
     except ValueError:
