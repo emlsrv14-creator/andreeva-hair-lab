@@ -585,3 +585,61 @@ def test_booking_stats_separate_actual_paid_discounts_and_visit_coins():
     assert stats["discounts"] == 300
     assert stats["coins_earned"] == 50
 
+def test_reschedule_request_validates_slot_duration_at_request_and_approval():
+    booking.init_booking_db()
+    day_offset = 2100 + int(uuid4().hex[:4], 16) % 500
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    day = datetime.combine(
+        booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow")
+    )
+
+    original_slot = booking.create_booking_slot(
+        day.replace(hour=9), duration_minutes=120
+    )
+    too_short_slot = booking.create_booking_slot(
+        day.replace(hour=12), duration_minutes=60
+    )
+    target_slot = booking.create_booking_slot(
+        day.replace(hour=15), duration_minutes=120
+    )
+    appointment = booking.create_admin_appointment(
+        telegram_id=777888999,
+        client_name="Reschedule Test",
+        username="reschedule_test",
+        slot_id=original_slot["id"],
+        services=[
+            {"service_code": "trimming"},
+            {"service_code": "consultation"},
+        ],
+        status="confirmed",
+    )
+
+    with pytest.raises(ValueError, match="не подходит по длительности"):
+        booking.create_appointment_request(
+            appointment["appointment_id"],
+            777888999,
+            "reschedule",
+            too_short_slot["starts_at"],
+        )
+
+    request = booking.create_appointment_request(
+        appointment["appointment_id"],
+        777888999,
+        "reschedule",
+        target_slot["starts_at"],
+    )
+
+    # Simulate another admin edit or stale availability between request and approval.
+    with booking.get_connection() as conn:
+        conn.execute(
+            "UPDATE booking_slots SET duration_minutes=60, ends_at=starts_at + INTERVAL '60 minutes' WHERE id=%s",
+            (target_slot["id"],),
+        )
+
+    with pytest.raises(ValueError, match="не подходит по длительности"):
+        booking.decide_appointment_request(request["request_id"], True)
+
+    saved = booking.get_appointment(appointment["appointment_id"])
+    assert saved["slot_id"] == original_slot["id"]
+    assert saved["status"] == "confirmed"
+
