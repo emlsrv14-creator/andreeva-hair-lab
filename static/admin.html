@@ -362,7 +362,10 @@ th{color:#e0c9f3!important}
   <div class="stat"><b id="statParticipants">—</b><span>Участники колеса</span></div>
   <div class="stat"><b id="statWinners">—</b><span>Выигрыши</span></div>
   <div class="stat"><b id="statBookings">—</b><span>Записи</span></div>
-  <div class="stat"><b id="statRevenue">—</b><span>Выручка</span></div>
+  <div class="stat"><b id="statRevenue">—</b><span>Фактически оплачено</span></div>
+  <div class="stat"><b id="statVisits">—</b><span>Состоявшиеся посещения</span></div>
+  <div class="stat"><b id="statDiscounts">—</b><span>Предоставленные скидки</span></div>
+  <div class="stat"><b id="statCoins">—</b><span>Коины за посещения</span></div>
  </div>
  <div class="card" style="margin-top:14px">
   <h3>Быстрые действия</h3>
@@ -585,6 +588,9 @@ async function loadStats(){
   document.getElementById("statWinners").textContent=fmt(d.winners??d.total_winners);
   document.getElementById("statBookings").textContent=fmt(d.total_bookings);
   document.getElementById("statRevenue").textContent=d.revenue!==undefined?rub(d.revenue):"—";
+  document.getElementById("statVisits").textContent=fmt(d.attended_bookings);
+  document.getElementById("statDiscounts").textContent=d.discounts!==undefined?rub(d.discounts):"—";
+  document.getElementById("statCoins").textContent=fmt(d.coins_earned);
  }catch(e){console.warn("stats",e)}
 }
 
