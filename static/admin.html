@@ -730,7 +730,8 @@ async function searchAdminClients(){
   if(!clients.length){box.innerHTML='<div class="empty">Клиенты не найдены.</div>';return;}
   box.innerHTML=clients.map(client=>{
    const id=Number(client.telegram_id);
-   return '<button class="secondary" style="display:block;width:100%;text-align:left;margin:7px 0" onclick="openAdminClient('+id+')"><strong>'+escapeHtml(client.client_name||'Без имени')+'</strong> '+(client.username?' · @'+escapeHtml(client.username):'')+'<br><small>ID: '+id+' · Записей: '+Number(client.appointments_count||0)+' · Оплачено: '+rub(client.total_paid)+'</small></button>';
+   const wheelOnly=Boolean(client.wheel_only);
+   return '<button class="secondary" style="display:block;width:100%;text-align:left;margin:7px 0" onclick="openAdminClient('+id+')"><strong>'+escapeHtml(client.client_name||'Без имени')+'</strong> '+(client.username?' · @'+escapeHtml(client.username):'')+'<br><small>ID: '+id+' · '+(wheelOnly?'Только участник колеса':'Записей: '+Number(client.appointments_count||0))+' · Оплачено: '+rub(client.total_paid)+'</small></button>';
   }).join('');
  }catch(e){box.textContent=e.message;toast(e.message);}
 }
