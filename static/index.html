@@ -1194,7 +1194,13 @@ async function loadBookingSlots(date){
     minute:"2-digit"
    });
 
-   button.textContent=time+" · "+slot.duration_hours+" ч.";
+   const durationMinutes=Number(slot.duration_minutes||Number(slot.duration_hours||0)*60);
+   const durationHours=Math.floor(durationMinutes/60);
+   const durationRemainder=durationMinutes%60;
+   const durationLabel=durationHours
+    ? durationHours+" ч."+(durationRemainder?" "+durationRemainder+" мин.":"")
+    : durationRemainder+" мин.";
+   button.textContent=time+" · "+durationLabel;
 
    button.onclick=()=>{
     selectedBookingSlot=slot.id;
