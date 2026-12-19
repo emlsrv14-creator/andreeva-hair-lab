@@ -742,7 +742,8 @@ async function openAdminClient(telegramId){
  try{
   const data=await api('/api/admin/clients/history','POST',{telegram_id:selectedAdminClientId});
   const visits=data.appointments||[];
-  details.innerHTML='Telegram ID: <strong>'+selectedAdminClientId+'</strong><br>Посещений: '+visits.filter(a=>a.status==='attended').length+'<br>Всего записей: '+visits.length;
+  const summary=data.summary||{};
+  details.innerHTML='Telegram ID: <strong>'+selectedAdminClientId+'</strong><br>Посещений: '+Number(summary.visits_count||visits.filter(a=>a.status==='attended').length)+'<br>Всего записей: '+visits.length+'<br>Всего оплачено: <strong>'+rub(summary.total_paid||0)+'</strong><br>Скидок предоставлено: '+rub(summary.total_discount||0)+'<br>Всего начислено за визиты: '+Number(summary.total_earned_coins||0)+' коинов<br>Последний визит: '+(summary.last_visit?new Date(summary.last_visit).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'}):'—');
   document.getElementById('adminClientBalance').textContent='Доступно коинов: '+Number(data.bonus_balance||0);
   const history=data.bonus_history||[];
   document.getElementById('adminClientCoinHistory').innerHTML=history.length?history.map(item=>'<div class="notice"><strong>'+(item.transaction_type==='redeem'?'−':'+')+Math.abs(Number(item.amount||0))+' коинов</strong><br>'+escapeHtml(item.description||'Операция')+'<br><small>'+(item.created_at?new Date(item.created_at).toLocaleString('ru-RU'):'')+'</small></div>').join(''):'<div class="empty">Операций пока нет.</div>';
