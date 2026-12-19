@@ -324,31 +324,31 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
     paid = booking.update_appointment_payment(
         appointment["appointment_id"], actual_amount=1499, discount_amount=300
     )
-    assert paid["bonuses_earned"] == 25
-    assert paid["bonus_balance"] == 25
+    assert paid["bonuses_earned"] == 50
+    assert paid["bonus_balance"] == 50
 
     repeated = booking.update_appointment_payment(
         appointment["appointment_id"], actual_amount=1499, discount_amount=300
     )
-    assert repeated["bonuses_earned"] == 25
-    assert repeated["bonus_balance"] == 25
+    assert repeated["bonuses_earned"] == 50
+    assert repeated["bonus_balance"] == 50
 
     with pytest.raises(ValueError, match="Оплата уже зафиксирована"):
         booking.update_appointment_payment(
             appointment["appointment_id"], actual_amount=1999, discount_amount=300
         )
 
-    assert booking.get_bonus_balance(777888999) == 25
+    assert booking.get_bonus_balance(777888999) == 50
     client_history = booking.get_client_history(777888999)
     assert len(client_history["appointments"]) == 1
     assert client_history["appointments"][0]["status"] == "attended"
     assert client_history["appointments"][0]["actual_amount"] == 1499
     assert client_history["appointments"][0]["discount_amount"] == 300
-    assert client_history["appointments"][0]["earned_coins"] == 25
+    assert client_history["appointments"][0]["earned_coins"] == 50
     assert client_history["summary"]["visits_count"] == 1
     assert client_history["summary"]["total_paid"] == 1499
     assert client_history["summary"]["total_discount"] == 300
-    assert client_history["summary"]["total_earned_coins"] == 25
+    assert client_history["summary"]["total_earned_coins"] == 50
     visit_coin_history = booking.get_bonus_history(777888999)
     assert any(item["source_type"] == "visit" for item in visit_coin_history)
 
