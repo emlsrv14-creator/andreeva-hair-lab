@@ -557,3 +557,31 @@ def test_full_client_booking_to_attended_payment_lifecycle():
     assert history["appointments"][0]["status"] == "attended"
     assert history["appointments"][0]["earned_coins"] == 100
     assert booking.get_bonus_balance(888999111) == 100
+
+def test_booking_stats_separate_actual_paid_discounts_and_visit_coins():
+    booking.init_booking_db()
+    day_offset = 5000 + int(uuid4().hex[:4], 16) % 500
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    start = datetime.combine(
+        booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow")
+    ).replace(hour=12)
+    slot = booking.create_booking_slot(start, duration_minutes=90)
+    appointment = booking.create_admin_appointment(
+        telegram_id=990001234,
+        client_name="Stats Test",
+        username="stats_test",
+        slot_id=slot["id"],
+        services=[{"service_code": "trimming"}],
+        status="confirmed",
+    )
+    booking.update_appointment_status(appointment["appointment_id"], "attended")
+    booking.update_appointment_payment(
+        appointment["appointment_id"], actual_amount=1499, discount_amount=300
+    )
+
+    stats = booking.get_booking_stats(booking_day.year, booking_day.month)
+    assert stats["attended"] == 1
+    assert stats["revenue"] == 1499
+    assert stats["discounts"] == 300
+    assert stats["coins_earned"] == 50
+
