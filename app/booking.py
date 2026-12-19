@@ -1640,7 +1640,7 @@ def search_clients(query, limit=50):
     if not query:
         return []
 
-    pattern = "%" + query.replace("%", r"\%").replace("_", r"\_") + "%"
+    pattern = "%" + query.replace("%", r"\\%").replace("_", r"\\_") + "%"
     try:
         telegram_id = int(query)
     except ValueError:
@@ -1649,26 +1649,46 @@ def search_clients(query, limit=50):
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
+                WITH client_ids AS (
+                    SELECT telegram_id FROM appointments
+                    UNION
+                    SELECT telegram_id FROM participants
+                    WHERE telegram_id IS NOT NULL
+                ),
+                appointment_stats AS (
+                    SELECT
+                        telegram_id,
+                        MAX(client_name) AS client_name,
+                        MAX(username) AS username,
+                        COUNT(*) AS appointments_count,
+                        MAX(created_at) AS last_visit,
+                        COALESCE(SUM(
+                            CASE WHEN status = 'attended'
+                            THEN GREATEST(actual_amount - discount_amount, 0)
+                            ELSE 0 END
+                        ), 0) AS total_paid
+                    FROM appointments
+                    GROUP BY telegram_id
+                )
                 SELECT
-                    a.telegram_id,
-                    MAX(a.client_name) AS client_name,
-                    MAX(a.username) AS username,
-                    COUNT(*) AS appointments_count,
-                    MAX(a.created_at) AS last_visit,
-                    COALESCE(SUM(
-                        CASE WHEN a.status = 'attended'
-                        THEN GREATEST(a.actual_amount - a.discount_amount, 0)
-                        ELSE 0 END
-                    ), 0) AS total_paid
-                FROM appointments a
-                WHERE a.client_name ILIKE %s
-                   OR a.username ILIKE %s
-                   OR (%s IS NOT NULL AND a.telegram_id = %s)
-                GROUP BY a.telegram_id
-                ORDER BY MAX(a.created_at) DESC
+                    ids.telegram_id,
+                    COALESCE(p.name, a.client_name) AS client_name,
+                    COALESCE(p.username, a.username) AS username,
+                    COALESCE(a.appointments_count, 0) AS appointments_count,
+                    a.last_visit,
+                    COALESCE(a.total_paid, 0) AS total_paid
+                FROM client_ids ids
+                LEFT JOIN participants p ON p.telegram_id = ids.telegram_id
+                LEFT JOIN appointment_stats a ON a.telegram_id = ids.telegram_id
+                WHERE COALESCE(p.name, a.client_name, '') ILIKE %s
+                   OR COALESCE(p.username, a.username, '') ILIKE %s
+                   OR (%s IS NOT NULL AND ids.telegram_id = %s)
+                ORDER BY COALESCE(a.last_visit, p.created_at) DESC NULLS LAST
                 LIMIT %s
-            """, (pattern, pattern, telegram_id, telegram_id,
-                  max(1, min(int(limit), 100))))
+            """, (
+                pattern, pattern, telegram_id, telegram_id,
+                max(1, min(int(limit), 100))
+            ))
             return [dict(row) for row in cur.fetchall()]
 
 
