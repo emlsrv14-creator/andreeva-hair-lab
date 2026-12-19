@@ -1,7 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+import psycopg
 import pytest
+from psycopg.rows import dict_row
 
 from app import booking
 
@@ -36,3 +39,124 @@ def test_slot_duration_and_overlap_protection():
 
     with pytest.raises(ValueError, match="пересекается"):
         booking.create_booking_slot(start + timedelta(hours=2), duration_minutes=60)
+
+
+def test_legacy_schema_migration_preserves_existing_booking(monkeypatch):
+    schema = "migration_" + uuid4().hex[:12]
+    database_url = booking.DATABASE_URL
+    if not database_url:
+        pytest.fail("DATABASE_URL is required for migration integration test")
+
+    with psycopg.connect(database_url, row_factory=dict_row) as admin:
+        admin.execute(f'CREATE SCHEMA "{schema}"')
+
+    def legacy_connection():
+        return psycopg.connect(
+            database_url,
+            row_factory=dict_row,
+            options=f"-c search_path={schema}",
+        )
+
+    monkeypatch.setattr(booking, "get_connection", legacy_connection)
+    slot_start = datetime.now(timezone.utc) + timedelta(days=3)
+    with legacy_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE service_catalog (
+                    id SERIAL PRIMARY KEY,
+                    code TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
+                    pricing_type TEXT NOT NULL DEFAULT 'fixed',
+                    pricing JSONB NOT NULL DEFAULT '{}'::jsonb,
+                    sort_order INTEGER NOT NULL DEFAULT 0,
+                    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE booking_slots (
+                    id SERIAL PRIMARY KEY,
+                    starts_at TIMESTAMPTZ NOT NULL,
+                    duration_hours INTEGER NOT NULL DEFAULT 3,
+                    status TEXT NOT NULL DEFAULT 'available',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE appointments (
+                    id SERIAL PRIMARY KEY,
+                    telegram_id BIGINT NOT NULL,
+                    client_name TEXT,
+                    username TEXT,
+                    slot_id INTEGER NOT NULL REFERENCES booking_slots(id),
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    estimated_min INTEGER,
+                    estimated_max INTEGER,
+                    needs_consultation BOOLEAN NOT NULL DEFAULT FALSE,
+                    actual_amount INTEGER NOT NULL DEFAULT 0,
+                    discount_amount INTEGER NOT NULL DEFAULT 0,
+                    notes TEXT
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE appointment_services (
+                    id SERIAL PRIMARY KEY,
+                    appointment_id INTEGER NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+                    service_code TEXT NOT NULL,
+                    service_name TEXT NOT NULL,
+                    hair_length INTEGER,
+                    hair_thickness INTEGER,
+                    price_min INTEGER,
+                    price_max INTEGER
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE bonus_transactions (
+                    id SERIAL PRIMARY KEY,
+                    telegram_id BIGINT NOT NULL,
+                    amount INTEGER NOT NULL,
+                    transaction_type TEXT NOT NULL,
+                    description TEXT,
+                    appointment_id INTEGER,
+                    expires_at TIMESTAMPTZ,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+            """)
+            cur.execute(
+                "INSERT INTO service_catalog (code, name, pricing_type) VALUES ('keratin', 'Кератин', 'fixed')"
+            )
+            cur.execute(
+                "INSERT INTO booking_slots (starts_at, duration_hours) VALUES (%s, 3) RETURNING id",
+                (slot_start,),
+            )
+            slot_id = cur.fetchone()["id"]
+            cur.execute(
+                "INSERT INTO appointments (telegram_id, slot_id, status) VALUES (123456789, %s, 'confirmed') RETURNING id",
+                (slot_id,),
+            )
+            appointment_id = cur.fetchone()["id"]
+
+    try:
+        booking.init_booking_db()
+        with legacy_connection() as conn:
+            slot = conn.execute(
+                "SELECT duration_minutes, ends_at FROM booking_slots WHERE id=%s", (slot_id,)
+            ).fetchone()
+            appointment = conn.execute(
+                "SELECT duration_minutes, status FROM appointments WHERE id=%s", (appointment_id,)
+            ).fetchone()
+            service = conn.execute(
+                "SELECT duration_minutes FROM service_catalog WHERE code='keratin'"
+            ).fetchone()
+
+        assert slot["duration_minutes"] == 180
+        assert slot["ends_at"] == slot_start + timedelta(hours=3)
+        assert appointment["duration_minutes"] == 180
+        assert appointment["status"] == "confirmed"
+        assert service["duration_minutes"] == 210
+    finally:
+        with psycopg.connect(database_url) as admin:
+            admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
