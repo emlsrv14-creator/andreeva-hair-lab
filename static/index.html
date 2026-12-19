@@ -3769,7 +3769,7 @@ body:before{
 <div id="informationSection">
  <div class="information-inner">
   <button class="price-list-entry" type="button" onclick="openPriceList()" aria-label="Открыть прайс-лист">
-   <span class="price-list-preview" id="priceListPreview"><strong>Прайс-лист ANDREEVA HAIR LAB</strong><small>Загружаем актуальные услуги и стоимость…</small></span>
+   <img src="/static/price_list_andreeva.png" alt="Прайс-лист ANDREEVA HAIR LAB" loading="eager">
    <span class="price-list-caption">PRICE LIST · НАЖМИ, ЧТОБЫ ОТКРЫТЬ</span>
   </button>
   <div class="price-scroll-hint" aria-hidden="true">
@@ -3804,7 +3804,7 @@ body:before{
 </div>
 <div id="priceListViewer" onclick="closePriceList(event)" aria-label="Просмотр прайс-листа">
  <button id="priceListViewerClose" type="button" onclick="closePriceList(event)" aria-label="Закрыть">×</button>
- <div class="price-list-full" id="priceListFull">Загружаем актуальный прайс…</div>
+ <img src="/static/price_list_andreeva.png" alt="Прайс-лист ANDREEVA HAIR LAB" draggable="false">
 </div>
 <div id="celebration"></div>
 <div id="participantConsentOverlay" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(5,2,14,.92);align-items:center;justify-content:center;padding:18px;">
@@ -4412,7 +4412,7 @@ async function loadPriceList(){
 }
 function openPriceList(){
  const viewer=document.getElementById("priceListViewer");
- if(viewer){viewer.classList.add("open");document.body.style.overflow="hidden";loadPriceList();}
+ if(viewer){viewer.classList.add("open");document.body.style.overflow="hidden";}
 }
 function closePriceList(event){
  if(event && event.target!==event.currentTarget && event.target.id!=="priceListViewerClose")return;
