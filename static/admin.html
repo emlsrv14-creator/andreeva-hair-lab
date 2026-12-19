@@ -524,8 +524,7 @@ async function redeemPrize(id){
  if(!confirm("Отметить выигрыш этого участника как использованный?"))return;
  try{
   await api("/api/admin/redeem","POST",{participant_telegram_id:Number(id)});
-  toast("Промокод отмечен использованным");await loadParticipants();await document.getElementById("archiveMonth").value=new Date().toISOString().slice(0,7);
-loadStats();
+  toast("Промокод отмечен использованным");await loadParticipants();await loadStats();
  }catch(e){toast(e.message)}
 }
 
@@ -1160,6 +1159,7 @@ async function loadAll(){
 document.addEventListener("DOMContentLoaded",()=>{
  const now=new Date();
  document.getElementById("slotDate").value=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
+ document.getElementById("archiveMonth").value=now.toISOString().slice(0,7);
  clearServiceForm();loadAll();
 });
 </script>
