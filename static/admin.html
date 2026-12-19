@@ -1159,7 +1159,7 @@ async function loadAll(){
 document.addEventListener("DOMContentLoaded",()=>{
  const now=new Date();
  document.getElementById("slotDate").value=dateKey(now.getFullYear(),now.getMonth(),now.getDate());
- document.getElementById("archiveMonth").value=now.toISOString().slice(0,7);
+ document.getElementById("archiveMonth").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
  clearServiceForm();loadAll();
 });
 </script>
