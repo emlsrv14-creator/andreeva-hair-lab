@@ -1068,18 +1068,35 @@ function formatMonth(date){
  });
 }
 
+let bookingServiceDurations={
+ keratin:210,
+ botox:210,
+ cold_restoration:90,
+ cold:90,
+ spa:90,
+ consultation:60,
+ trimming:30
+};
+
+async function loadBookingServiceDurations(){
+ try{
+  const response=await fetch("/api/booking/services");
+  if(!response.ok)return;
+  const data=await response.json();
+  (data.services||[]).forEach(service=>{
+   const duration=Number(service.duration_minutes);
+   if(service.code&&Number.isFinite(duration)&&duration>0){
+    bookingServiceDurations[service.code]=duration;
+   }
+  });
+ }catch(error){
+  console.warn("Не удалось загрузить длительность услуг, используются значения по умолчанию.",error);
+ }
+}
+
 function getSelectedServiceDurationMinutes(){
- const durations={
-  keratin:210,
-  botox:210,
-  cold_restoration:90,
-  cold:90,
-  spa:90,
-  consultation:60,
-  trimming:30
- };
  return Array.from(document.querySelectorAll('#bookingServices input[type="checkbox"]:checked'))
-  .reduce((total,input)=>total+(durations[input.value]||60),0);
+  .reduce((total,input)=>total+(bookingServiceDurations[input.value]||60),0);
 }
 
 function refreshBookingAvailability(){
@@ -1346,9 +1363,10 @@ async function sendBooking(){
  }
 }
 
-document.addEventListener("DOMContentLoaded",()=>{
+document.addEventListener("DOMContentLoaded",async()=>{
  loadWheelConfig();
  document.querySelectorAll("#bookingServices input[type=\"checkbox\"]").forEach(input=>input.addEventListener("change",refreshBookingAvailability));
+ await loadBookingServiceDurations();
  initBookingCalendar();
 });
 
