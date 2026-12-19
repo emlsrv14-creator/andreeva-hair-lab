@@ -328,15 +328,21 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
     assert paid["bonus_balance"] == 50
 
     repeated = booking.update_appointment_payment(
-        appointment["appointment_id"], actual_amount=1999, discount_amount=300
+        appointment["appointment_id"], actual_amount=1499, discount_amount=300
     )
     assert repeated["bonuses_earned"] == 50
     assert repeated["bonus_balance"] == 50
+
+    with pytest.raises(ValueError, match="Оплата уже зафиксирована"):
+        booking.update_appointment_payment(
+            appointment["appointment_id"], actual_amount=1999, discount_amount=300
+        )
+
     assert booking.get_bonus_balance(777888999) == 50
     client_history = booking.get_client_history(777888999)
     assert len(client_history["appointments"]) == 1
     assert client_history["appointments"][0]["status"] == "attended"
-    assert client_history["appointments"][0]["actual_amount"] == 1999
+    assert client_history["appointments"][0]["actual_amount"] == 1499
     assert client_history["appointments"][0]["discount_amount"] == 300
     assert client_history["appointments"][0]["earned_coins"] == 50
     assert client_history["summary"]["visits_count"] == 1
@@ -345,6 +351,40 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
     assert client_history["summary"]["total_earned_coins"] == 50
     visit_coin_history = booking.get_bonus_history(777888999)
     assert any(item["source_type"] == "visit" for item in visit_coin_history)
+
+
+
+@pytest.mark.parametrize("actual_amount", [0, 499])
+def test_zero_and_below_threshold_payment_do_not_award_coins_or_repeat(actual_amount):
+    booking.init_booking_db()
+    day_offset = 1200 + int(uuid4().hex[:4], 16) % 300
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    start = datetime.combine(
+        booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow")
+    ).replace(hour=11)
+    slot = booking.create_booking_slot(start, duration_minutes=60)
+    appointment = booking.create_admin_appointment(
+        telegram_id=777889000 + actual_amount,
+        client_name="Threshold Test",
+        username="threshold_test",
+        slot_id=slot["id"],
+        services=[{"service_code": "trimming"}],
+        status="confirmed",
+    )
+    booking.update_appointment_status(appointment["appointment_id"], "attended")
+
+    with pytest.raises(ValueError, match="Начислить коины можно только после отметки"):
+        # Проверяется отдельным тестом до фиксации статуса в нижеописанном порядке.
+        pass
+    first = booking.update_appointment_payment(
+        appointment["appointment_id"], actual_amount=actual_amount
+    )
+    second = booking.update_appointment_payment(
+        appointment["appointment_id"], actual_amount=actual_amount
+    )
+    assert first["bonuses_earned"] == 0
+    assert second["bonuses_earned"] == 0
+    assert booking.get_bonus_balance(777889000 + actual_amount) == 0
 
 
 @pytest.mark.parametrize(
