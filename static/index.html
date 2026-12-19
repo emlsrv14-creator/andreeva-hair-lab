@@ -947,41 +947,90 @@ async function openClientCabinet(){
 
  const balance=document.getElementById("cabinetBalance");
  const history=document.getElementById("cabinetBonusHistory");
+ const bookings=document.getElementById("cabinetBookingHistory");
 
  balance.textContent="Загружаем баланс коинов…";
  history.textContent="Загружаем историю…";
+ bookings.textContent="Загружаем записи…";
 
  if(!tg || !tg.initData){
   balance.textContent="Открой приложение через Telegram.";
+  history.textContent="";
+  bookings.textContent="";
   return;
  }
 
+ const requestOptions={
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({init_data:tg.initData})
+ };
+
  try{
-  const response=await fetch("/api/client/bonuses",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({init_data:tg.initData})
-  });
+  const [bonusResponse,bookingResponse]=await Promise.all([
+   fetch("/api/client/bonuses",requestOptions),
+   fetch("/api/client/history",requestOptions)
+  ]);
 
-  if(!response.ok) throw new Error("Не удалось загрузить данные.");
+  if(!bonusResponse.ok) throw new Error("Не удалось загрузить баланс и историю коинов.");
+  if(!bookingResponse.ok) throw new Error("Не удалось загрузить историю записей.");
 
-  const data=await response.json();
+  const data=await bonusResponse.json();
+  const bookingData=await bookingResponse.json();
   balance.textContent="💎 Доступно коинов: "+Number(data.balance||0);
 
   if(!data.history || !data.history.length){
    history.textContent="Пока операций с коинами нет.";
   }else{
-   history.innerHTML=data.history.map(item=>
-    `<div class="notice">
-      ${escapeHtml(item.description||item.transaction_type||"Операция")}
-      — ${Number(item.amount||0)} коинов
-      <br><small>${item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):""}</small>
-     </div>`
-   ).join("");
+   history.innerHTML=data.history.map(item=>{
+    const amount=Math.abs(Number(item.amount||0));
+    const isRedeem=item.transaction_type==="redeem";
+    const sign=isRedeem?"−":"+";
+    const date=item.created_at?new Date(item.created_at).toLocaleDateString("ru-RU"):"";
+    const expiry=item.expires_at && !isRedeem
+     ? " · действуют до "+new Date(item.expires_at).toLocaleDateString("ru-RU")
+     : "";
+    return `<div class="notice">
+      <strong>${sign}${amount} коинов</strong><br>
+      ${escapeHtml(item.description|| (isRedeem?"Списание":"Начисление"))}
+      <br><small>${date}${expiry}</small>
+     </div>`;
+   }).join("");
+  }
+
+  const appointments=bookingData.appointments||[];
+  if(!appointments.length){
+   bookings.textContent="Пока записей нет.";
+  }else{
+   const statusLabels={
+    pending:"Ожидает подтверждения",
+    confirmed:"Подтверждена",
+    attended:"Посещение состоялось",
+    no_show:"Неявка",
+    cancelled:"Отменена",
+    rejected:"Отклонена",
+    expired:"Истекла"
+   };
+   bookings.innerHTML=appointments.map(item=>{
+    const date=item.starts_at?new Date(item.starts_at).toLocaleString("ru-RU",{
+     dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Moscow"
+    }):"Дата не указана";
+    const payment=item.actual_amount===null || item.actual_amount===undefined
+     ? "Оплата ещё не внесена"
+     : "Фактическая оплата: "+Number(item.actual_amount)+" ₽";
+    const services=escapeHtml(item.services||"Услуги не указаны");
+    return `<div class="notice">
+      <strong>${date}</strong><br>
+      ${services}<br>
+      Статус: ${escapeHtml(statusLabels[item.status]||item.status||"Неизвестен")}<br>
+      ${payment}
+     </div>`;
+   }).join("");
   }
  }catch(error){
   balance.textContent=error.message||"Ошибка загрузки.";
-  history.textContent="";
+  history.textContent="Не удалось загрузить историю коинов.";
+  bookings.textContent="Не удалось загрузить историю записей.";
  }
 }
 function openBooking(){
