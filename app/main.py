@@ -44,6 +44,7 @@ from app.booking import (
     get_client_history,
     get_bonus_balance,
     get_bonus_history,
+    get_bonus_history,
     monetary_coupon_coins,
     adjust_client_bonuses,
     redeem_bonuses,
@@ -1776,7 +1777,9 @@ async def admin_adjust_client_bonuses(request: AdminClientBonusAdjustmentRequest
 async def admin_client_history(request: AdminClientHistoryRequest):
     require_admin(request.init_data)
     try:
-        return get_client_history(request.telegram_id)
+        result = get_client_history(request.telegram_id)
+        result["bonus_history"] = get_bonus_history(request.telegram_id)
+        return result
     except Exception:
         raise HTTPException(
             status_code=500,
