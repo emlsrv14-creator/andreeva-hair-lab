@@ -301,7 +301,17 @@ async def accept_consent(callback: CallbackQuery):
 
 @router.chat_member()
 async def track_channel_membership(event: ChatMemberUpdated):
-    if str(event.chat.id) != str(CHANNEL_ID):
+    configured_channel = str(CHANNEL_ID).strip()
+    event_chat_id = str(event.chat.id)
+    event_username = str(getattr(event.chat, "username", "") or "").strip()
+    channel_matches = (
+        event_chat_id == configured_channel
+        or (
+            bool(event_username)
+            and event_username.lower() == configured_channel.lstrip("@").lower()
+        )
+    )
+    if not channel_matches:
         return
 
     old_status = event.old_chat_member.status
