@@ -1248,10 +1248,10 @@ async def spin(request: SpinRequest):
 
         # Денежный купон сразу превращается в коины 1:1.
         # Запись о выигрыше и начисление выполняются в одной транзакции.
-        coupon_match = re.search(r"(\\d[\\d\\s]*)\\s*₽", prize_name)
+        coupon_match = re.search(r"(\d[\d\s]*)\s*₽", prize_name)
         coupon_coins = 0
         if coupon_match:
-            coupon_coins = int(re.sub(r"\\s+", "", coupon_match.group(1)))
+            coupon_coins = int(re.sub(r"\s+", "", coupon_match.group(1)))
             if coupon_coins > 0:
                 conn.execute("""
                     INSERT INTO bonus_transactions (
