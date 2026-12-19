@@ -333,3 +333,23 @@ def test_admin_client_search_finds_wheel_participant_by_username():
     participant = next(item for item in results if int(item['telegram_id']) == telegram_id)
     assert participant['client_name'] == 'Wheel Search Test'
     assert participant['appointments_count'] == 0
+
+
+def test_booking_availability_filters_by_selected_services_duration():
+    booking.init_booking_db()
+    day_offset = 1300 + int(uuid4().hex[:4], 16) % 300
+    booking_day = datetime.now(ZoneInfo('Europe/Moscow')).date() + timedelta(days=day_offset)
+    start = datetime.combine(booking_day, datetime.min.time(), tzinfo=ZoneInfo('Europe/Moscow'))
+    short_slot = booking.create_booking_slot(start.replace(hour=9), duration_minutes=60)
+    long_slot = booking.create_booking_slot(start.replace(hour=12), duration_minutes=210)
+
+    all_slots = booking.get_available_slots(booking_day)
+    assert {slot['id'] for slot in all_slots} >= {short_slot['id'], long_slot['id']}
+
+    filtered_slots = booking.get_available_slots(booking_day, min_duration_minutes=90)
+    filtered_ids = {slot['id'] for slot in filtered_slots}
+    assert short_slot['id'] not in filtered_ids
+    assert long_slot['id'] in filtered_ids
+
+    dates = booking.get_available_dates(booking_day, booking_day, min_duration_minutes=90)
+    assert booking_day.isoformat() in dates
