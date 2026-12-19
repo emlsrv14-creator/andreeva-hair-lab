@@ -1545,38 +1545,6 @@ def update_appointment_payment(
                 "bonus_balance": balance
             }
 
-            # Начисляем бонусы только один раз.
-            # При повторном сохранении оплаты повторного начисления не будет.
-            if int(appointment["bonuses_awarded"] or 0) == 0:
-                paid_amount = max(0, actual_amount - discount_amount)
-                earned = calculate_earned_bonuses(paid_amount)
-                if earned:
-                    expires_at = _add_months(datetime.now(TIMEZONE), BONUS_EXPIRY_MONTHS)
-                    cur.execute("""
-                        INSERT INTO bonus_transactions
-                            (telegram_id, amount, transaction_type,
-                             description, appointment_id, expires_at)
-                        VALUES (%s, %s, 'earn', %s, %s, %s)
-                    """, (
-                        appointment["telegram_id"], earned,
-                        f"Начисление за посещение №{appointment_id}",
-                        appointment_id, expires_at
-                    ))
-                cur.execute("""
-                    UPDATE appointments
-                    SET bonuses_awarded = %s
-                    WHERE id = %s
-                """, (earned if earned else -1, appointment_id))
-
-            return {
-                "success": True,
-                "actual_amount": actual_amount,
-                "discount_amount": discount_amount,
-                "paid_amount": max(0, actual_amount - discount_amount),
-                "earned_bonuses": max(0, int(appointment["bonuses_awarded"] or 0))
-            }
-
-
 def update_appointment_duration(appointment_id, duration_minutes):
     try:
         appointment_id, duration_minutes = int(appointment_id), int(duration_minutes)
