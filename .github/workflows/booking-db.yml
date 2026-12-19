@@ -28,6 +28,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/andreeva_test
+      PYTHONPATH: ${{ github.workspace }}
       BOT_TOKEN: "123456:TEST_TOKEN"
       WEBAPP_URL: https://example.com
     steps:
