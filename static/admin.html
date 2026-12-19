@@ -208,6 +208,93 @@ th{color:#b8d5f2!important}
 .admin-wheel-preview:before{content:"";position:absolute;inset:36%;border-radius:50%;background:radial-gradient(circle,#dff7ff,#6ab6e8 65%,#234c7a);border:3px solid #e8f8ff;box-shadow:0 0 18px #76d0ff;z-index:1}
 .admin-wheel-preview:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;z-index:2;color:#123052;font-size:clamp(20px,6vw,32px);text-shadow:0 1px 2px #fff}
 .admin-wheel-preview-meta{font-size:11px;color:var(--muted);text-align:center}
+
+/* ANDREEVA PURPLE GLASS ADMIN — same visual language as approved client reference */
+:root{
+ --bg:#12091f;--panel:rgba(48,29,69,.82);--panel2:rgba(67,40,91,.76);
+ --line:rgba(190,139,235,.42);--purple:#c58cff;--purple2:#9d61dc;
+ --text:#fff4ff;--muted:#d4c0e5;--green:#69dfaa;--yellow:#f2d18a;
+ --blue:#c39bff;--red:#ff9ecb;
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(139,65,177,.28),transparent 48%),
+  radial-gradient(ellipse at 100% 85%,rgba(111,55,154,.20),transparent 42%),
+  linear-gradient(150deg,#10081b 0%,#241433 55%,#10091c 100%)!important;
+ color:var(--text)!important;
+}
+body:before{opacity:.30!important}
+header{
+ background:linear-gradient(130deg,rgba(65,39,89,.94),rgba(21,11,34,.97))!important;
+ border-bottom:1px solid var(--line)!important;box-shadow:0 8px 30px #0005!important;
+}
+.brand{color:#edceff!important;letter-spacing:3px;text-shadow:0 0 12px #bd77ff66}
+.card,.stat,.modal{
+ background:linear-gradient(145deg,rgba(69,43,91,.78),rgba(28,16,43,.9))!important;
+ border:1px solid var(--line)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 26px rgba(0,0,0,.2),0 0 18px rgba(183,109,255,.10)!important;
+ backdrop-filter:blur(14px);
+}
+.stat b{color:#fff5ff;text-shadow:0 0 12px #cf91ff44}
+input,select,textarea{
+ background:rgba(20,10,31,.88)!important;border-color:rgba(190,139,235,.42)!important;color:#fff4ff!important;
+}
+input::placeholder,textarea::placeholder{color:#bba5ce}
+button{
+ background:linear-gradient(110deg,#a35bb0,#854c9f 48%,#69438e)!important;
+ color:#fff7ff!important;border:1px solid #e5a5e1!important;
+ box-shadow:0 0 12px #d66bff66,inset 0 1px 3px #fff3!important;
+}
+button.secondary{background:rgba(171,122,208,.14)!important;color:#f2e3ff!important;border-color:#ad7bd1!important;box-shadow:none!important}
+button.danger{background:linear-gradient(110deg,#9b5368,#5a293e)!important;color:#fff!important}
+.notice{background:rgba(160,105,203,.13)!important;color:#f0dfff!important;border:1px solid rgba(190,139,235,.26)}
+th,td{border-bottom-color:rgba(190,139,235,.22)!important}
+th{color:#e0c9f3!important}
+.pill{background:#52366a!important;color:#f2e3ff!important}
+.pill.green{background:#174d3d!important;color:#a8ffda!important}
+.pill.yellow{background:#554524!important;color:#ffe7a7!important}
+.pill.blue{background:#443367!important;color:#d9c6ff!important}
+.pill.purple{background:#55366e!important;color:#efd7ff!important}
+.pill.red{background:#572c43!important;color:#ffc2d1!important}
+.pill.gray{background:#44384f!important;color:#e5d7f0!important}
+.day{background:rgba(24,12,38,.88)!important;border-color:rgba(190,139,235,.30)!important}
+.day.today,.day.selected{border-color:#d29bff!important;box-shadow:0 0 12px #b96aff66!important}
+.day.selected{background:#593879!important}
+.day .count{color:#e0baff!important}
+.bottomnav{
+ background:rgba(12,5,21,.97)!important;border-top:1px solid rgba(190,139,235,.42)!important;
+ box-shadow:0 -6px 24px #a84cff33!important;backdrop-filter:blur(18px)!important;
+}
+.navbtn{color:#d1b9e2!important}
+.navbtn.active{background:linear-gradient(135deg,#7a469aaa,#a66ac988)!important;color:#fff!important;box-shadow:inset 0 0 16px #f0c4ff33,0 0 14px #c46bff55!important}
+#toast{background:#3a2452!important;border-color:#d39aff!important;color:#fff7ff!important}
+.modal-backdrop{background:rgba(8,3,15,.86)!important}
+.modal-head h2{color:#fff2ff}
+@media(min-width:900px){
+ body{padding-left:245px;padding-bottom:24px!important}
+ header{position:sticky;top:0;z-index:8;padding:22px 30px 18px!important}
+ main{max-width:1500px!important;padding:24px 30px 40px!important}
+ .bottomnav{
+  position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;
+  width:225px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  align-items:stretch!important;gap:7px!important;padding:34px 14px!important;
+  border-top:0!important;border-right:1px solid rgba(190,139,235,.38)!important;
+  box-shadow:8px 0 30px #0005!important;
+ }
+ .bottomnav:before{
+  content:"ANDREEVA\A HAIR LAB\A Админ-панель";white-space:pre-line;
+  display:block;color:#f2e2ff;font-size:19px;font-weight:800;letter-spacing:1.5px;
+  line-height:1.55;padding:0 12px 26px;margin-bottom:12px;border-bottom:1px solid var(--line);
+  text-shadow:0 0 14px #c078ff66;
+ }
+ .navbtn{
+  flex-direction:row!important;justify-content:flex-start!important;gap:13px!important;
+  min-height:46px!important;padding:10px 13px!important;font-size:13px!important;
+  text-align:left!important;border-radius:12px!important;
+ }
+ .navbtn .ico{font-size:19px!important;width:24px;text-align:center}
+}
+
 </style>
 </head>
 <body>
