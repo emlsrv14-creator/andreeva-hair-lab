@@ -676,6 +676,8 @@ let selectedBookingSlot=null;
 let selectedBookingDate=null;
 let calendarMonthDate=null;
 let availableBookingDates=new Set();
+let bookingDatesRequestId=0;
+let bookingSlotsRequestId=0;
 let wheelSectors=[];
 let wheelEnabled=true;
 let appSettings={};
@@ -1108,6 +1110,7 @@ function refreshBookingAvailability(){
 }
 
 async function loadCalendarDates(){
+ const requestId=++bookingDatesRequestId;
  const year=calendarMonthDate.getFullYear();
  const month=calendarMonthDate.getMonth();
 
@@ -1128,6 +1131,9 @@ async function loadCalendarDates(){
   );
   const data=await response.json();
 
+  // A newer month/service selection supersedes this response.
+  if(requestId!==bookingDatesRequestId)return;
+
   if(!response.ok){
    throw new Error(data.detail||"Не удалось загрузить даты");
   }
@@ -1135,6 +1141,7 @@ async function loadCalendarDates(){
   availableBookingDates=new Set(data.dates||[]);
   renderBookingCalendar();
  }catch(error){
+  if(requestId!==bookingDatesRequestId)return;
   console.error("Calendar:",error);
   daysArea.textContent="Не удалось загрузить календарь. Попробуй обновить страницу.";
  }
@@ -1244,8 +1251,10 @@ function initBookingCalendar(){
 
 
 async function loadBookingSlots(date){
+ const requestId=++bookingSlotsRequestId;
  const area=document.getElementById("bookingSlots");
  const status=document.getElementById("bookingStatus");
+ const minDuration=Math.max(1,getSelectedServiceDurationMinutes());
 
  selectedBookingSlot=null;
  area.innerHTML="";
@@ -1257,10 +1266,13 @@ async function loadBookingSlots(date){
 
  try{
   const response=await fetch(
-   "/api/booking/slots/"+encodeURIComponent(date)+"?min_duration_minutes="+Math.max(1,getSelectedServiceDurationMinutes())
+   "/api/booking/slots/"+encodeURIComponent(date)+"?min_duration_minutes="+minDuration
   );
 
   const data=await response.json();
+
+  // Ignore responses for a date or service selection that is no longer active.
+  if(requestId!==bookingSlotsRequestId||date!==selectedBookingDate||minDuration!==Math.max(1,getSelectedServiceDurationMinutes()))return;
 
   if(!response.ok){
    throw new Error(data.detail||"Ошибка загрузки");
@@ -1308,6 +1320,7 @@ async function loadBookingSlots(date){
   });
 
  }catch(error){
+  if(requestId!==bookingSlotsRequestId)return;
   area.textContent=error.message||"Не удалось загрузить свободное время.";
  }
 }
