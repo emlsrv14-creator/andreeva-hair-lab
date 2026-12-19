@@ -371,11 +371,12 @@ def test_zero_and_below_threshold_payment_do_not_award_coins_or_repeat(actual_am
         services=[{"service_code": "trimming"}],
         status="confirmed",
     )
-    booking.update_appointment_status(appointment["appointment_id"], "attended")
-
     with pytest.raises(ValueError, match="Начислить коины можно только после отметки"):
-        # Проверяется отдельным тестом до фиксации статуса в нижеописанном порядке.
-        pass
+        booking.update_appointment_payment(
+            appointment["appointment_id"], actual_amount=actual_amount
+        )
+
+    booking.update_appointment_status(appointment["appointment_id"], "attended")
     first = booking.update_appointment_payment(
         appointment["appointment_id"], actual_amount=actual_amount
     )
