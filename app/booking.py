@@ -672,6 +672,12 @@ def get_bonus_history(telegram_id, limit=50):
                     transaction_type,
                     description,
                     appointment_id,
+                    CASE
+                        WHEN appointment_id IS NOT NULL THEN 'visit'
+                        WHEN description LIKE 'Денежный купон с колеса:%' THEN 'wheel_coupon'
+                        WHEN description LIKE 'Ручное начисление администратором:%' THEN 'manual'
+                        ELSE 'other'
+                    END AS source_type,
                     expires_at,
                     created_at
                 FROM bonus_transactions
