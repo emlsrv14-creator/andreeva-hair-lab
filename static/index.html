@@ -993,8 +993,13 @@ async function openClientCabinet(){
     const expiry=item.expires_at && !isRedeem
      ? " · действуют до "+new Date(item.expires_at).toLocaleDateString("ru-RU")
      : "";
+    const sourceLabel={
+     wheel_coupon:"Денежный купон колеса",
+     visit:"За посещение",
+     manual:"Ручная операция"
+    }[item.source_type]||"Операция";
     return `<div class="notice">
-      <strong>${sign}${amount} коинов</strong><br>
+      <strong>${sign}${amount} коинов</strong> · <small>${sourceLabel}</small><br>
       ${escapeHtml(item.description|| (isRedeem?"Списание":"Начисление"))}
       <br><small>${date}${expiry}</small>
      </div>`;
