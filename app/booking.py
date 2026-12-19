@@ -583,9 +583,20 @@ def calculate_service_price(service_code, hair_length=None, hair_thickness=None)
 
 # -------------------- БОНУСЫ / ANDREEVA COINS --------------------
 
+def monetary_coupon_coins(prize_name):
+    """Return the face value of a monetary wheel coupon as coins."""
+    match = re.search(r"(\d[\d\s]*)\s*₽", str(prize_name or ""))
+    if not match:
+        return 0
+    try:
+        return int(re.sub(r"\s+", "", match.group(1)))
+    except (TypeError, ValueError):
+        return 0
+
+
 def calculate_earned_bonuses(actual_amount):
     """
-    50 коинов за каждые полные 500 рублей фактической оплаты.
+    25 коинов за каждые полные 500 рублей фактической оплаты.
     Скидка отдельно не вычитается.
     """
     try:
