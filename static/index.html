@@ -4415,6 +4415,7 @@ function formatMonth(date){
 async function loadCalendarDates(){
  const year=calendarMonthDate.getFullYear();
  const month=calendarMonthDate.getMonth();
+ const requestId=++bookingDatesRequestId;
 
  const startDate=dateKey(year,month,1);
  const endDate=dateKey(year,month,
@@ -4428,7 +4429,6 @@ async function loadCalendarDates(){
  daysArea.innerHTML="Загрузка…";
 
  try{
-  const requestId=++bookingDatesRequestId;
   const minDuration=getSelectedBookingDurationMinutes();
   const response=await fetch(
    `/api/booking/dates?start_date=${startDate}&end_date=${endDate}&min_duration_minutes=${minDuration}&init_data=${encodeURIComponent(tg?.initData||"")}`
@@ -4443,10 +4443,10 @@ async function loadCalendarDates(){
   availableBookingDates=new Set(data.dates||[]);
   renderBookingCalendar();
  }catch(error){
+  if(requestId!==bookingDatesRequestId)return;
   console.error("Calendar:",error);
   daysArea.textContent="Не удалось загрузить календарь. Попробуй обновить страницу.";
- }
-}
+ }}
 
 function renderBookingCalendar(){
  const area=document.getElementById("calendarDays");
@@ -4505,9 +4505,13 @@ function renderBookingCalendar(){
   year===Number(today.slice(0,4))&&
   month===Number(today.slice(5,7))-1;
 
+ const lastBookableMonth=new Date(
+  Number(today.slice(0,4)),
+  Number(today.slice(5,7))-1+12,
+  1
+ );
  document.getElementById("calendarNext").disabled=
-  year===Number(today.slice(0,4))&&
-  month===Number(today.slice(5,7))-1+1;
+  new Date(year,month,1)>=lastBookableMonth;
 }
 
 function changeCalendarMonth(direction){
@@ -4523,10 +4527,22 @@ function changeCalendarMonth(direction){
   calendarMonthDate.getMonth()+direction,
   1
  );
+ const lastBookableMonth=new Date(
+  currentMonth.getFullYear(),
+  currentMonth.getMonth()+12,
+  1
+ );
 
- if(nextMonth<currentMonth)return;
+ if(nextMonth<currentMonth||nextMonth>lastBookableMonth)return;
 
  calendarMonthDate=nextMonth;
+ selectedBookingDate=null;
+ selectedBookingSlot=null;
+ bookingSlotsRequestId++;
+ const slots=document.getElementById("bookingSlots");
+ const status=document.getElementById("bookingStatus");
+ if(slots)slots.innerHTML="";
+ if(status)status.textContent="";
  loadCalendarDates();
 }
 
@@ -4554,6 +4570,7 @@ function initBookingCalendar(){
 async function loadBookingSlots(date){
  const area=document.getElementById("bookingSlots");
  const status=document.getElementById("bookingStatus");
+ const requestId=++bookingSlotsRequestId;
 
  selectedBookingSlot=null;
  area.innerHTML="";
@@ -4564,7 +4581,6 @@ async function loadBookingSlots(date){
  area.textContent="Загружаем свободное время…";
 
  try{
-  const requestId=++bookingSlotsRequestId;
   const minDuration=getSelectedBookingDurationMinutes();
   const response=await fetch(
    "/api/booking/slots/"+encodeURIComponent(date)+"?min_duration_minutes="+minDuration+"&init_data="+encodeURIComponent(tg?.initData||"")
@@ -4615,6 +4631,7 @@ async function loadBookingSlots(date){
   });
 
  }catch(error){
+  if(requestId!==bookingSlotsRequestId)return;
   area.textContent=error.message||"Не удалось загрузить свободное время.";
  }
 }
