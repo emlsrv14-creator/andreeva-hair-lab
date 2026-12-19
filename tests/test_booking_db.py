@@ -382,6 +382,21 @@ def test_admin_manual_coin_credit_and_debit_are_recorded():
     assert len(history) == 2
     assert history[0]['transaction_type'] == 'redeem'
     assert history[1]['transaction_type'] == 'earn'
+    assert history[1]['source_type'] == 'manual'
+
+    with booking.get_connection() as conn:
+        conn.execute("""
+            INSERT INTO bonus_transactions (
+                telegram_id, amount, transaction_type, description,
+                expires_at
+            )
+            VALUES (%s, 500, 'earn', %s, NOW() + INTERVAL '6 months')
+        """, (telegram_id, 'Денежный купон с колеса: Купон на 500 ₽'))
+    client_history = booking.get_client_history(telegram_id)
+    assert client_history["summary"]["wheel_coupon_coins"] == 500
+    bonus_history = booking.get_bonus_history(telegram_id)
+    wheel_credit = next(item for item in bonus_history if item["source_type"] == "wheel_coupon")
+    assert wheel_credit["amount"] == 500
 
     with pytest.raises(ValueError, match='Недостаточно коинов'):
         booking.adjust_client_bonuses(
