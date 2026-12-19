@@ -1705,6 +1705,12 @@ def get_client_history(telegram_id, limit=100):
                     a.created_at,
                     a.actual_amount,
                     a.discount_amount,
+                    COALESCE((
+                        SELECT SUM(bt.amount)
+                        FROM bonus_transactions bt
+                        WHERE bt.appointment_id = a.id
+                          AND bt.transaction_type = 'earn'
+                    ), 0)::integer AS earned_coins,
                     a.estimated_min,
                     a.estimated_max,
                     a.needs_consultation,
