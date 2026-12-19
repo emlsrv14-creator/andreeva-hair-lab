@@ -3279,6 +3279,124 @@ button:active,.landing-card:active{filter:brightness(1.15)}
 #subscriptionGate #subscriptionGateStatus{color:#dfb8f5 !important}
 </style>
 
+
+<style id="andreeva-unified-violet-theme">
+/* ANDREEVA HAIR LAB — единая палитра dark plum / neon violet / lilac / rose */
+:root{
+ --ahl-bg:#090510;--ahl-plum:#1a0d25;--ahl-panel:#241331;
+ --ahl-line:rgba(202,151,239,.58);--ahl-lilac:#d8b5ff;
+ --ahl-pink:#f09adf;--ahl-text:#f8efff;--ahl-muted:#d1bddf;
+ --ahl-glow:rgba(177,91,231,.34);
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(130,61,169,.25),transparent 48%),
+  radial-gradient(ellipse at 8% 78%,rgba(164,63,143,.14),transparent 42%),
+  radial-gradient(ellipse at 92% 70%,rgba(91,48,125,.16),transparent 45%),
+  linear-gradient(150deg,#07040d 0%,#180d22 52%,#090510 100%)!important;
+ color:var(--ahl-text)!important;
+}
+body:before{
+ background-image:
+  radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),
+  radial-gradient(2px 2px at 80px 120px,#e6c8ff 98%,transparent),
+  radial-gradient(3px 3px at 150px 70px,#fff 98%,transparent),
+  radial-gradient(2px 2px at 220px 170px,#e69bdc 98%,transparent)!important;
+ opacity:.28!important;
+}
+#homeScreen{background:transparent!important;color:var(--ahl-text)!important}
+#homeScreen h1{color:#f3ddff!important;text-shadow:0 0 8px rgba(205,145,255,.55),0 0 20px rgba(170,86,220,.35)!important}
+#homeScreen .subtitle,#homeScreen .subtitle-intro,#homeScreen .subtitle-prompt{color:#ead9f5!important;text-shadow:0 0 8px rgba(194,130,236,.22)!important}
+#homeScreen .ornaments{color:#d7a8f4!important;text-shadow:0 0 9px rgba(205,120,255,.58)!important}
+#homeScreen .garland{border-color:rgba(198,145,238,.72)!important}
+#homeScreen .wheel-wrap{filter:drop-shadow(0 0 10px rgba(177,91,231,.55)) drop-shadow(0 0 22px rgba(217,89,181,.24))!important}
+#homeScreen .wheel-frame{
+ background:linear-gradient(#100818,#100818) padding-box,
+ conic-gradient(from 0deg,#9d55c9,#e17bc9,#a77ae0,#d8a4f0,#8d4eaa,#9d55c9) border-box!important;
+ box-shadow:0 0 0 2px rgba(15,7,23,.96),0 0 9px rgba(190,105,245,.78),0 0 22px rgba(191,85,198,.36),0 0 34px rgba(115,66,156,.22),0 8px 24px rgba(0,0,0,.62)!important;
+}
+#homeScreen #wheel .sector{stroke:rgba(236,211,250,.78)!important;filter:drop-shadow(0 0 3px rgba(193,129,231,.5)) drop-shadow(0 0 6px rgba(223,130,201,.22))!important}
+#homeScreen #wheel .center{fill:#21102f!important;stroke:#e2a8f2!important;filter:drop-shadow(0 0 6px rgba(205,115,255,.82)) drop-shadow(0 0 14px rgba(226,111,200,.35))!important}
+#homeScreen .pointer{border-top-color:#e8c9ff!important;filter:drop-shadow(0 0 5px rgba(204,139,255,.8))!important}
+#homeScreen #spinButton,#homeScreen #openBookingButton,#homeScreen #shareButton,
+#bookingSection #sendBookingButton,#bookingSection #bookingSlots button,
+.primary-button{
+ border:1px solid rgba(238,174,231,.88)!important;
+ background:linear-gradient(110deg,rgba(170,104,197,.92),rgba(139,76,166,.94) 52%,rgba(104,67,145,.96))!important;
+ color:#fff6ff!important;
+ box-shadow:0 0 9px rgba(220,117,214,.48),0 0 20px rgba(164,91,218,.32),inset 0 1px 4px rgba(255,255,255,.32)!important;
+}
+#homeScreen #shareButton{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#ead8f7!important}
+.bottom-nav{
+ background:rgba(10,5,17,.96)!important;border-top:1px solid rgba(193,132,230,.52)!important;
+ box-shadow:0 -5px 25px rgba(132,67,171,.22)!important;backdrop-filter:blur(18px)!important;
+}
+.bottom-nav button{background:transparent!important;color:#d4c0e4!important}
+.bottom-nav button .nav-icon{color:#d8a5f2!important;filter:drop-shadow(0 0 6px rgba(193,111,239,.55))!important}
+.bottom-nav button.active{
+ color:#fff0ff!important;background:linear-gradient(135deg,rgba(125,65,158,.42),rgba(75,38,103,.36))!important;
+ border-color:rgba(205,145,239,.55)!important;box-shadow:0 0 13px rgba(178,91,220,.26),inset 0 0 14px rgba(207,145,245,.12)!important;
+ text-shadow:0 0 9px rgba(235,163,232,.55)!important;
+}
+#bookingSection{
+ background:radial-gradient(ellipse at 50% 8%,rgba(104,60,137,.32),transparent 48%),linear-gradient(155deg,#160d20 0%,#21132e 52%,#0b0712 100%)!important;
+ color:#f8efff!important;
+}
+#bookingSection h2,#bookingSection h3{color:#f5e5ff!important;text-shadow:0 0 10px rgba(195,130,239,.35)!important}
+#bookingSection p,#bookingSection label:not(.service-option),#bookingSection .booking-section-title{color:#dfcce9!important}
+#bookingSection .booking-section-title small{color:#bda6ce!important}
+#bookingSection .service-option,#bookingSection .booking-calendar,#bookingSection #bookingSlots{
+ border-color:rgba(191,139,226,.48)!important;
+ background:linear-gradient(145deg,rgba(73,45,94,.48),rgba(23,13,34,.88))!important;
+ box-shadow:inset 0 0 16px rgba(190,125,231,.08)!important;color:#f2e7fa!important;
+}
+#bookingSection .service-option:has(input:checked){border-color:#e0a9ef!important;background:linear-gradient(135deg,rgba(137,82,170,.56),rgba(71,39,94,.72))!important;box-shadow:0 0 11px rgba(202,123,229,.24)!important}
+#bookingSection .service-option input{accent-color:#d39bea!important}
+#bookingSection .booking-field select,#bookingSection select,#bookingSection input[type="date"],#bookingSection input,#bookingSection textarea{
+ background:#21142d!important;color:#f8efff!important;border-color:rgba(196,145,226,.62)!important;
+}
+#bookingSection .calendar-header button{background:#39244b!important;color:#f4e5ff!important;border-color:#bb8bd8!important}
+#bookingSection #calendarMonth,#bookingSection .calendar-weekdays{color:#e5d2f2!important}
+#bookingSection .calendar-day{background:rgba(190,145,215,.10)!important;color:#f2e7fa!important;border-color:rgba(191,139,226,.22)!important}
+#bookingSection .calendar-day.available{background:linear-gradient(145deg,rgba(53,125,91,.38),rgba(32,79,61,.48))!important;color:#c5ffdf!important;border-color:rgba(113,225,164,.75)!important;box-shadow:0 0 8px rgba(73,209,139,.22)!important}
+#bookingSection .calendar-day.selected{background:linear-gradient(135deg,#d0a1ec,#9565b9)!important;color:#241331!important;border-color:#f0d7ff!important;box-shadow:0 0 12px rgba(206,147,238,.46)!important}
+#bookingSection #bookingSlots button{background:linear-gradient(110deg,#8e58a8,#694184)!important;color:#fff5ff!important;border-color:#d69be8!important}
+#bookingSection #bookingStatus{color:#ead9f5!important}
+#clientCabinet{
+ background:radial-gradient(ellipse at 50% 0%,rgba(130,68,162,.27),transparent 50%),linear-gradient(155deg,#160d20 0%,#21132e 58%,#0b0712 100%)!important;
+ color:#f8efff!important;
+}
+#clientCabinet .cabinet-heading h2,#clientCabinet .cabinet-section-heading h3{color:#f2ddff!important;text-shadow:0 0 9px rgba(193,125,234,.3)!important}
+#clientCabinet .cabinet-eyebrow,#clientCabinet .cabinet-card-label,#clientCabinet .cabinet-card-footnote,#clientCabinet .cabinet-heading p{color:#d5bde7!important}
+#clientCabinet .cabinet-balance-card,#clientCabinet .cabinet-section,#clientCabinet .notice{
+ background:linear-gradient(145deg,rgba(67,42,87,.78),rgba(24,14,37,.94))!important;
+ border:1px solid rgba(190,139,226,.48)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 20px rgba(158,86,202,.13)!important;color:#f6edfb!important;
+}
+#clientCabinet .cabinet-balance-value{color:#f7eaff!important;text-shadow:0 0 12px rgba(195,128,235,.35)!important}
+#clientCabinet .cabinet-info-button,#clientCabinet .cabinet-back{background:rgba(119,74,151,.2)!important;color:#f0dfff!important;border:1px solid rgba(196,145,226,.56)!important;box-shadow:0 0 12px rgba(166,93,207,.14)!important}
+#informationSection{
+ background:radial-gradient(ellipse at 50% 8%,rgba(130,68,162,.28),transparent 48%),linear-gradient(155deg,#160d20,#0b0712 78%)!important;color:#f8efff!important;
+}
+#informationSection .information-eyebrow,#informationSection .information-intro,#informationSection .information-footer{color:#d0b9e0!important}
+#informationSection .information-inner h2{color:#f2e1ff!important;text-shadow:0 0 11px rgba(192,127,231,.35)!important}
+#informationSection .information-item,#informationSection .price-list-preview,#informationSection .price-list-full{
+ background:linear-gradient(145deg,rgba(68,43,88,.78),rgba(24,14,37,.94))!important;
+ border-color:rgba(190,139,226,.48)!important;box-shadow:0 0 18px rgba(158,86,202,.13)!important;color:#f7efff!important;
+}
+#informationSection .information-icon,#informationSection .information-arrow,#informationSection .price-service-value{color:#e1b5f5!important}
+#informationSection .information-item small,#informationSection .price-list-preview small,#informationSection .price-list-note{color:#d0b9e0!important}
+#informationSection .price-list-full{border-color:#d29be9!important}
+#priceListViewer,#priceListViewerClose,.coin-info-overlay{background:rgba(8,3,14,.94)!important}
+#priceListViewerClose{border-color:#c18cdb!important;color:#f8efff!important}
+.modal,.coin-info-modal,.cabinet-card{
+ background:radial-gradient(ellipse at top,#57366f,#2b183f 56%,#150b23)!important;
+ border-color:#d39aff!important;box-shadow:0 0 30px rgba(179,92,255,.4)!important;
+}
+.modal h2,.modal .prize,.modal p,.cabinet-heading h2{color:#fff2ff!important;text-shadow:0 0 10px rgba(215,140,255,.38)!important}
+.code{border-color:#d39aff!important;color:#fff0ff!important}
+@media(prefers-reduced-motion:reduce){#homeScreen .wheel-wrap{filter:none!important}}
+</style>
+
 </head>
 <body>
 <section id="landingScreen" aria-label="Главная страница ANDREEVA HAIR LAB">
