@@ -225,6 +225,54 @@ def test_client_booking_checks_combined_service_duration_and_reserves_slot():
         )
 
 
+
+def test_rejected_and_cancelled_bookings_release_their_time_slots():
+    booking.init_booking_db()
+    day_offset = 950 + int(uuid4().hex[:4], 16) % 250
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    day = datetime.combine(
+        booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow")
+    )
+
+    rejected_slot = booking.create_booking_slot(
+        day.replace(hour=9), duration_minutes=90
+    )
+    rejected_booking = booking.create_appointment(
+        333444555, "Reject Test", "reject_test",
+        rejected_slot["id"], [{"service_code": "trimming"}],
+    )
+    assert rejected_slot["id"] not in {
+        slot["id"] for slot in booking.get_available_slots(booking_day)
+    }
+
+    booking.update_appointment_status(
+        rejected_booking["appointment_id"], "rejected"
+    )
+    available_after_rejection = {
+        slot["id"] for slot in booking.get_available_slots(booking_day)
+    }
+    assert rejected_slot["id"] in available_after_rejection
+
+    cancelled_slot = booking.create_booking_slot(
+        day.replace(hour=12), duration_minutes=90
+    )
+    cancelled_booking = booking.create_appointment(
+        444555666, "Cancel Test", "cancel_test",
+        cancelled_slot["id"], [{"service_code": "trimming"}],
+    )
+    booking.update_appointment_status(
+        cancelled_booking["appointment_id"], "confirmed"
+    )
+    booking.update_appointment_status(
+        cancelled_booking["appointment_id"], "cancelled"
+    )
+
+    available_after_cancellation = {
+        slot["id"] for slot in booking.get_available_slots(booking_day)
+    }
+    assert cancelled_slot["id"] in available_after_cancellation
+
+
 def test_actual_payment_awards_25_coins_per_full_500_once():
     booking.init_booking_db()
     day_offset = 800 + int(uuid4().hex[:4], 16) % 300
