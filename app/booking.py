@@ -1685,11 +1685,11 @@ def search_clients(query, limit=50):
                 LEFT JOIN appointment_stats a ON a.telegram_id = ids.telegram_id
                 WHERE COALESCE(p.name, a.client_name, '') ILIKE %s
                    OR COALESCE(p.username, a.username, '') ILIKE %s
-                   OR (%s IS NOT NULL AND ids.telegram_id = %s)
+                   OR ids.telegram_id = COALESCE(%s::BIGINT, -1)
                 ORDER BY COALESCE(a.last_visit, p.created_at) DESC NULLS LAST
                 LIMIT %s
             """, (
-                pattern, pattern, telegram_id, telegram_id,
+                pattern, pattern, telegram_id,
                 max(1, min(int(limit), 100))
             ))
             return [dict(row) for row in cur.fetchall()]
