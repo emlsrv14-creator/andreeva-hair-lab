@@ -273,6 +273,36 @@ def test_rejected_and_cancelled_bookings_release_their_time_slots():
     assert cancelled_slot["id"] in available_after_cancellation
 
 
+def test_confirmation_keeps_slot_reserved_and_rejects_invalid_transitions():
+    booking.init_booking_db()
+    day_offset = 1500 + int(uuid4().hex[:4], 16) % 300
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    start = datetime.combine(
+        booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow")
+    ).replace(hour=11)
+    slot = booking.create_booking_slot(start, duration_minutes=90)
+    appointment = booking.create_appointment(
+        555666777, "Confirm Test", "confirm_test",
+        slot["id"], [{"service_code": "trimming"}],
+    )
+
+    booking.update_appointment_status(appointment["appointment_id"], "confirmed")
+    assert slot["id"] not in {
+        item["id"] for item in booking.get_available_slots(booking_day)
+    }
+
+    with pytest.raises(ValueError, match="Нельзя изменить этот статус"):
+        booking.update_appointment_status(appointment["appointment_id"], "rejected")
+
+    with pytest.raises(ValueError, match="Нельзя изменить этот статус"):
+        booking.update_appointment_status(appointment["appointment_id"], "confirmed")
+
+    booking.update_appointment_status(appointment["appointment_id"], "attended")
+    assert slot["id"] not in {
+        item["id"] for item in booking.get_available_slots(booking_day)
+    }
+
+
 def test_actual_payment_awards_25_coins_per_full_500_once():
     booking.init_booking_db()
     day_offset = 800 + int(uuid4().hex[:4], 16) % 300
