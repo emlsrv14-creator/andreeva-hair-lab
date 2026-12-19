@@ -643,3 +643,60 @@ def test_reschedule_request_validates_slot_duration_at_request_and_approval():
     assert saved["slot_id"] == original_slot["id"]
     assert saved["status"] == "confirmed"
 
+@pytest.mark.parametrize(
+    ("length", "thickness", "expected_min", "expected_max", "needs_consultation"),
+    [
+        (35, 8, 3000, 3500, False),
+        (36, 9, 4000, 4500, False),
+        (55, 10, 4500, 5500, False),
+        (75, 12, 7500, 8500, False),
+        (76, 8, None, None, True),
+        (35, 13, 3000, 3000, True),
+        (None, 8, None, None, True),
+        (35, None, 2500, 3000, True),
+    ],
+)
+def test_hair_price_calculation_respects_length_and_thickness_boundaries(
+    monkeypatch, length, thickness, expected_min, expected_max, needs_consultation
+):
+    service = {
+        "code": "keratin",
+        "pricing_type": "hair",
+        "pricing": {
+            "length_tiers": [
+                {"max": 35, "min_price": 2500, "max_price": 3000},
+                {"max": 45, "min_price": 3000, "max_price": 3500},
+                {"max": 55, "min_price": 3500, "max_price": 4500},
+                {"max": 65, "min_price": 4500, "max_price": 5500},
+                {"max": 75, "min_price": 5500, "max_price": 6500},
+            ],
+            "thickness_surcharges": [
+                {"max": 8, "amount": 500},
+                {"max": 10, "amount": 1000},
+                {"max": 11, "amount": 1500},
+                {"max": 12, "amount": 2000},
+            ],
+        },
+    }
+    monkeypatch.setattr(booking, "get_service", lambda code, active_only=False: service)
+    result = booking.calculate_service_price("keratin", length, thickness)
+    assert result == {
+        "min": expected_min,
+        "max": expected_max,
+        "needs_consultation": needs_consultation,
+    }
+
+
+def test_fixed_service_price_does_not_depend_on_hair_measurements(monkeypatch):
+    service = {
+        "code": "spa",
+        "pricing_type": "fixed",
+        "pricing": {"min_price": 1500, "max_price": 3000},
+    }
+    monkeypatch.setattr(booking, "get_service", lambda code, active_only=False: service)
+    assert booking.calculate_service_price("spa", 80, 13) == {
+        "min": 1500,
+        "max": 3000,
+        "needs_consultation": False,
+    }
+
