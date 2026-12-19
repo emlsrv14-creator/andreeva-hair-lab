@@ -3148,6 +3148,96 @@ button{border-color:#a8dcff!important;background:linear-gradient(135deg,#d9f3ff,
 @media(max-width:390px){.landing-card-hero{min-height:165px}.landing-grid .landing-card{min-height:130px;padding:14px 12px}.landing-grid .landing-card-title{font-size:17px}}
 
 .home-brand-link{cursor:pointer;user-select:none}.home-brand-link:active{opacity:.78}
+
+/* ANDREEVA PURPLE NEON REFERENCE — matches approved wheel screenshot */
+:root{
+ --ref-bg:#10091d;--ref-bg2:#211333;--ref-panel:rgba(39,23,58,.84);
+ --ref-pink:#ff8cde;--ref-pink2:#ffb0e8;--ref-lilac:#cda4ff;
+ --ref-purple:#9c61e8;--ref-text:#fff5ff;--ref-muted:#d8c6e8;
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(128,58,170,.34),transparent 44%),
+  radial-gradient(ellipse at 15% 65%,rgba(70,39,119,.32),transparent 48%),
+  radial-gradient(ellipse at 85% 85%,rgba(105,44,138,.25),transparent 42%),
+  linear-gradient(160deg,#12091f 0%,#211333 48%,#10091d 100%)!important;
+ color:var(--ref-text)!important;
+}
+body:before{opacity:.30!important}
+h1,.landing-brand-name{
+ color:#f8eaff!important;
+ text-shadow:0 0 8px #d8a2ff,0 0 18px #a84cff,0 0 32px #ff78d7!important;
+}
+.subtitle,.landing-tagline{color:#ead9ff!important;text-shadow:0 0 9px #b66cff88!important}
+.garland{border-top-color:#bd79ff!important;filter:drop-shadow(0 0 6px #b65bff)}
+.bulb{background:#ffcf74!important;box-shadow:0 0 7px #ffb84d,0 0 16px #ff8a43!important}
+.bulb:nth-child(2n){background:#ff82d2!important;box-shadow:0 0 9px #ff69c7,0 0 17px #e948b7!important}
+.bulb:nth-child(3n){background:#b88cff!important;box-shadow:0 0 9px #b88cff,0 0 17px #8e55ff!important}
+.decor,.ornaments{filter:drop-shadow(0 0 8px #e0a2ff) drop-shadow(0 0 15px #a34dff)!important}
+.wheel-wrap{filter:drop-shadow(0 0 10px #d66bff99) drop-shadow(0 0 23px #9a55ff77)!important}
+.wheel-frame{
+ background:linear-gradient(#21152f,#21152f) padding-box,
+ conic-gradient(from 0deg,#ff9bdf,#a96aff,#e0b5ff,#ff67cb,#8b5cff,#ff9bdf) border-box!important;
+ box-shadow:0 0 0 3px #332044,0 0 10px #ff8cde,0 0 22px #b05bff,0 0 34px #ff69ce66!important;
+}
+#wheel{filter:drop-shadow(0 0 3px #d7aaff55)}
+.sector{stroke:#b99aca!important}
+.center{fill:#b98ce8!important;stroke:#f3d9ff!important;filter:drop-shadow(0 0 9px #d99aff)!important}
+.pointer{border-top-color:#e7c7ff!important;filter:drop-shadow(0 0 9px #e2a2ff)!important}
+button,.landing-card{
+ border-color:#ff9bdf!important;
+ background:linear-gradient(115deg,rgba(166,84,171,.94),rgba(112,60,145,.96) 52%,rgba(88,52,133,.98))!important;
+ color:#fff6ff!important;
+ box-shadow:0 0 8px #ff8bd6aa,0 0 18px #b95dff77,inset 0 1px 3px #ffffff66!important;
+}
+button:active,.landing-card:active{filter:brightness(1.15)}
+#spinButton,#openBookingButton,#sendBookingButton,.primary-button{
+ background:linear-gradient(110deg,#8c4f9d 0%,#a65a9e 48%,#7248a2 100%)!important;
+ color:#fff8ff!important;border:2px solid #ff9bdf!important;
+ box-shadow:0 0 9px #ff8bd6,0 0 21px #ce69ff99,inset 0 1px 4px #ffffff66!important;
+}
+#shareButton{background:transparent!important;color:#efdfff!important;border-color:transparent!important;box-shadow:none!important}
+.bottom-nav{
+ background:rgba(9,5,17,.97)!important;
+ border-top:1px solid rgba(183,120,255,.55)!important;
+ box-shadow:0 -5px 25px rgba(151,70,211,.28)!important;
+ backdrop-filter:blur(18px)!important;
+}
+.bottom-nav button{background:transparent!important;color:#d4b8e9!important;border:1px solid transparent!important;box-shadow:none!important}
+.bottom-nav button .nav-icon{color:#d39cff!important;filter:drop-shadow(0 0 6px #c46bff88)!important}
+.bottom-nav button.active{
+ color:#fff2ff!important;background:linear-gradient(135deg,rgba(121,54,164,.48),rgba(75,35,111,.42))!important;
+ border-color:#a86bdf!important;box-shadow:0 0 13px #a94dff55,inset 0 0 14px #c78aff22!important;
+ text-shadow:0 0 10px #ff9be2!important;
+}
+#bookingSection,.booking-screen{
+ background:radial-gradient(ellipse at 50% 8%,#493064 0%,#241433 48%,#10091c 100%)!important;
+ color:#fff!important;
+}
+#bookingSection h2,#bookingSection h3,.booking-screen h2{color:#fff1ff!important;text-shadow:0 0 10px #d78cff!important}
+#bookingSection p,#bookingSection label:not(.service-option),.booking-screen p{color:#eadbfa!important}
+#bookingSection .service-option,.booking-calendar,.calendar-card,.cabinet-balance-card,.cabinet-section,.info-card{
+ border-color:#b77ae6!important;background:linear-gradient(145deg,rgba(77,47,105,.78),rgba(28,16,45,.92))!important;
+ box-shadow:inset 0 0 18px rgba(202,144,255,.10),0 8px 26px rgba(0,0,0,.24)!important;
+}
+#bookingSection select,#bookingSection input[type="date"],#bookingSection input,#bookingSection textarea{
+ background:#f6edff!important;color:#28143a!important;border-color:#c49ae8!important;
+}
+.calendar-header button{background:#553575!important;color:#fff!important;border-color:#d29bff!important}
+#calendarMonth,.calendar-weekdays{color:#f4e8ff!important}
+.calendar-day{background:rgba(205,166,235,.12)!important;color:#f4eaff!important}
+.calendar-day.available{background:#174d3c!important;color:#b9ffda!important;border-color:#58f0a3!important;box-shadow:0 0 8px #38d98b66!important}
+.calendar-day.selected{background:#bd8be8!important;color:#251237!important;border-color:#ffe6ff!important;box-shadow:0 0 12px #dc9cff!important}
+#bookingSlots button{background:linear-gradient(135deg,#a65caa,#75469b)!important;color:#fff!important;border-color:#ff9bdf!important}
+.overlay,.modal-backdrop{background:#08030fe8!important}
+.modal,.coin-info-modal,.cabinet-card{
+ background:radial-gradient(ellipse at top,#57366f,#2b183f 56%,#150b23)!important;
+ border-color:#d39aff!important;box-shadow:0 0 30px #b35cff88!important;
+}
+.modal h2,.modal .prize,.modal p,.cabinet-heading h2{color:#fff2ff!important;text-shadow:0 0 10px #d78cff66!important}
+.code{border-color:#d39aff!important;color:#fff0ff!important}
+.cabinet-eyebrow,.cabinet-card-label,.cabinet-balance-value,.cabinet-card-footnote{color:#ecd9ff!important}
+
 </style>
 </head>
 <body>
