@@ -604,6 +604,7 @@ a{color:#f2d69e}
   <div id="bookingServices">
    <label class="service-option"><input type="checkbox" value="keratin">Кератин / Ботокс</label>
    <label class="service-option"><input type="checkbox" value="cold_restoration">Холодное восстановление</label>
+   <label class="service-option"><input type="checkbox" value="total_reconstruction">Тотальная реконструкция</label>
    <label class="service-option"><input type="checkbox" value="spa">SPA-уход</label>
    <label class="service-option"><input type="checkbox" value="consultation">Консультация</label>
    <label class="service-option"><input type="checkbox" value="trimming">Подравнивание кончиков</label>
@@ -1343,7 +1344,7 @@ async function sendBooking(){
  const lengthValue=document.getElementById("hairLength").value;
  const thicknessValue=document.getElementById("hairThickness").value;
  const services=selected.map(option=>{
-  const treatment=["keratin","cold_restoration","cold"].includes(option.value);
+  const treatment=["keratin","cold_restoration","cold","total_reconstruction"].includes(option.value);
   return {
    service_code:option.value,
    hair_length:treatment&&lengthValue&&Number(lengthValue)>0?Number(lengthValue):null,
