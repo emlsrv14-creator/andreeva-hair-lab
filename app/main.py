@@ -761,9 +761,14 @@ async def lifespan(app):
         init_booking_db()
         init_wheel_db()
 
+    # Polling is optional so a test web service can use the Bot API
+    # without competing with the production webhook for the same token.
+    enable_bot_polling = os.getenv("ENABLE_BOT_POLLING", "true").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
     polling_task = (
         asyncio.create_task(dp.start_polling(bot))
-        if bot else None
+        if bot and enable_bot_polling else None
     )
     reminders_task = (
         asyncio.create_task(reminder_worker())
