@@ -274,3 +274,31 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
 )
 def test_monetary_wheel_coupon_converts_face_value_to_coins(prize, expected):
     assert booking.monetary_coupon_coins(prize) == expected
+
+
+def test_admin_manual_coin_credit_and_debit_are_recorded():
+    booking.init_booking_db()
+    telegram_id = 800000000 + int(uuid4().hex[:7], 16)
+
+    credited = booking.adjust_client_bonuses(
+        telegram_id, 100, 'credit', 'Тестовое начисление'
+    )
+    assert credited['balance'] == 100
+    assert booking.get_bonus_balance(telegram_id) == 100
+
+    debited = booking.adjust_client_bonuses(
+        telegram_id, 40, 'debit', 'Тестовое списание'
+    )
+    assert debited['balance'] == 60
+    assert booking.get_bonus_balance(telegram_id) == 60
+
+    history = booking.get_bonus_history(telegram_id)
+    assert len(history) == 2
+    assert history[0]['transaction_type'] == 'redeem'
+    assert history[1]['transaction_type'] == 'earn'
+
+    with pytest.raises(ValueError, match='Недостаточно коинов'):
+        booking.adjust_client_bonuses(
+            telegram_id, 61, 'debit', 'Списание сверх баланса'
+        )
+    assert booking.get_bonus_balance(telegram_id) == 60
