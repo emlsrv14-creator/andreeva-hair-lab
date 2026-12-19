@@ -343,6 +343,8 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
     assert client_history["summary"]["total_paid"] == 1999
     assert client_history["summary"]["total_discount"] == 300
     assert client_history["summary"]["total_earned_coins"] == 50
+    visit_coin_history = booking.get_bonus_history(777888999)
+    assert any(item["source_type"] == "visit" for item in visit_coin_history)
 
 
 @pytest.mark.parametrize(
