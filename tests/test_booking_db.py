@@ -160,3 +160,34 @@ def test_legacy_schema_migration_preserves_existing_booking(monkeypatch):
     finally:
         with psycopg.connect(database_url) as admin:
             admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+
+
+def test_admin_duration_change_updates_occupied_time_and_blocks_conflicts():
+    booking.init_booking_db()
+    tomorrow = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=1)
+    day = datetime.combine(tomorrow, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow"))
+    first_start = day.replace(hour=10)
+    second_start = day.replace(hour=13)
+
+    first_slot = booking.create_booking_slot(first_start, duration_minutes=180)
+    booking.create_booking_slot(second_start, duration_minutes=60)
+    appointment = booking.create_admin_appointment(
+        telegram_id=987654321,
+        client_name="Test Client",
+        username="test_client",
+        slot_id=first_slot["id"],
+        services=[{"service_code": "trimming"}],
+        status="confirmed",
+    )
+
+    with pytest.raises(ValueError, match="пересекается"):
+        booking.update_appointment_duration(appointment["appointment_id"], 210)
+
+    changed = booking.update_appointment_duration(appointment["appointment_id"], 150)
+    assert changed["success"] is True
+    assert changed["duration_minutes"] == 150
+    assert changed["ends_at"] == (first_start + timedelta(minutes=150)).isoformat()
+
+    calendar = booking.get_admin_calendar(tomorrow, tomorrow)
+    event = next(item for item in calendar if item.get("appointment_id") == appointment["appointment_id"])
+    assert event["duration_minutes"] == 150
