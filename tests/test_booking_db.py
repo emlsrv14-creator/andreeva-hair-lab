@@ -651,7 +651,7 @@ def test_reschedule_request_validates_slot_duration_at_request_and_approval():
         (55, 10, 4500, 5500, False),
         (75, 12, 7500, 8500, False),
         (76, 8, None, None, True),
-        (35, 13, 3000, 3000, True),
+        (35, 13, 2500, 3000, True),
         (None, 8, None, None, True),
         (35, None, 2500, 3000, True),
     ],
