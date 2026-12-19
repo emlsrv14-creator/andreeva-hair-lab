@@ -375,6 +375,8 @@ def test_admin_manual_coin_credit_and_debit_are_recorded():
     )
     assert debited['balance'] == 60
     assert booking.get_bonus_balance(telegram_id) == 60
+    client_history = booking.get_client_history(telegram_id)
+    assert client_history["summary"]["total_earned_coins"] == 0
 
     history = booking.get_bonus_history(telegram_id)
     assert len(history) == 2
