@@ -255,3 +255,18 @@ def test_actual_payment_awards_25_coins_per_full_500_once():
     assert repeated["bonuses_earned"] == 50
     assert repeated["bonus_balance"] == 50
     assert booking.get_bonus_balance(777888999) == 50
+
+
+@pytest.mark.parametrize(
+    ("prize", "expected"),
+    [
+        ("Купон на 500 ₽", 500),
+        ("Купон на 1 000 ₽", 1000),
+        ("Купон на 2 500₽", 2500),
+        ("Холодный уход", 0),
+        ("Скидка 20%", 0),
+        ("", 0),
+    ],
+)
+def test_monetary_wheel_coupon_converts_face_value_to_coins(prize, expected):
+    assert booking.monetary_coupon_coins(prize) == expected
