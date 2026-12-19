@@ -1454,7 +1454,8 @@ def update_appointment_payment(
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT id, telegram_id, status, bonuses_awarded
+                SELECT id, telegram_id, status, bonuses_awarded,
+                       actual_amount, discount_amount
                 FROM appointments
                 WHERE id = %s
                 FOR UPDATE
@@ -1493,6 +1494,18 @@ def update_appointment_payment(
             previous_awarded = int(
                 appointment["bonuses_awarded"] or 0
             )
+
+            # После первой фиксации начисления финансовые суммы неизменяемы.
+            # Исправление количества коинов выполняется отдельной ручной
+            # операцией администратора с причиной, чтобы не менять историю.
+            if previous_awarded != 0 and (
+                int(appointment["actual_amount"] or 0) != actual_amount
+                or int(appointment["discount_amount"] or 0) != discount_amount
+            ):
+                raise ValueError(
+                    "Оплата уже зафиксирована. Для исправления коинов "
+                    "используй ручную корректировку баланса клиента."
+                )
 
             earned = 0
 
