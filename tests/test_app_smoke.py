@@ -109,7 +109,7 @@ def make_telegram_init_data(user):
         f"{key}={value}" for key, value in sorted(values.items())
     )
     secret_key = hmac.new(
-        b"WebAppData", main.BOT_TOKEN.encode(), hashlib.sha256
+        main.BOT_TOKEN.encode(), b"WebAppData", hashlib.sha256
     ).digest()
     values["hash"] = hmac.new(
         secret_key, data_check_string.encode(), hashlib.sha256
