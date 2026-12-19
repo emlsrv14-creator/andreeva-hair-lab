@@ -402,9 +402,9 @@ def test_admin_manual_coin_credit_and_debit_are_recorded():
 
     with pytest.raises(ValueError, match='Недостаточно коинов'):
         booking.adjust_client_bonuses(
-            telegram_id, 61, 'debit', 'Списание сверх баланса'
+            telegram_id, 561, 'debit', 'Списание сверх баланса'
         )
-    assert booking.get_bonus_balance(telegram_id) == 60
+    assert booking.get_bonus_balance(telegram_id) == 560
 
 
 def test_admin_client_search_finds_wheel_participant_by_username():
