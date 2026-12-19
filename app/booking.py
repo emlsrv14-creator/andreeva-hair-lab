@@ -685,6 +685,96 @@ def get_bonus_history(telegram_id, limit=50):
 
             return [dict(row) for row in cur.fetchall()]
 
+
+def adjust_client_bonuses(telegram_id, amount, action, reason=""):
+    """Admin-only manual coin credit/debit with an auditable transaction."""
+    try:
+        telegram_id = int(telegram_id)
+        amount = int(amount)
+    except (ValueError, TypeError):
+        raise ValueError("Укажи корректный Telegram ID и количество коинов")
+
+    action = str(action or "").lower().strip()
+    if telegram_id <= 0 or amount <= 0:
+        raise ValueError("Telegram ID и количество коинов должны быть больше нуля")
+    if action not in ("credit", "debit"):
+        raise ValueError("Неизвестная операция")
+
+    reason = str(reason or "").strip()[:250]
+    if not reason:
+        raise ValueError("Укажи причину операции")
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", (telegram_id,))
+            balance = _get_bonus_balance_cursor(cur, telegram_id)
+
+            if action == "credit":
+                cur.execute("""
+                    INSERT INTO bonus_transactions (
+                        telegram_id, amount, transaction_type,
+                        description, expires_at
+                    )
+                    VALUES (%s, %s, 'earn', %s, NOW() + INTERVAL '6 months')
+                """, (
+                    telegram_id, amount,
+                    f"Ручное начисление администратором: {reason}"
+                ))
+                new_balance = balance + amount
+            else:
+                if amount > balance:
+                    raise ValueError(f"Недостаточно коинов. Доступно: {balance}")
+
+                cur.execute("""
+                    SELECT e.id, e.amount,
+                        COALESCE((
+                            SELECT SUM(ABS(r.amount))
+                            FROM bonus_transactions r
+                            WHERE r.transaction_type = 'redeem'
+                              AND r.source_transaction_id = e.id
+                        ), 0) AS already_redeemed
+                    FROM bonus_transactions e
+                    WHERE e.telegram_id = %s
+                      AND e.transaction_type = 'earn'
+                      AND (e.expires_at IS NULL OR e.expires_at > NOW())
+                    ORDER BY e.created_at ASC, e.id ASC
+                    FOR UPDATE
+                """, (telegram_id,))
+
+                remaining = amount
+                for lot in cur.fetchall():
+                    available = max(0, int(lot["amount"]) - int(lot["already_redeemed"]))
+                    take = min(available, remaining)
+                    if take <= 0:
+                        continue
+                    cur.execute("""
+                        INSERT INTO bonus_transactions (
+                            telegram_id, amount, transaction_type,
+                            description, source_transaction_id
+                        )
+                        VALUES (%s, %s, 'redeem', %s, %s)
+                    """, (
+                        telegram_id, take,
+                        f"Ручное списание администратором: {reason}",
+                        lot["id"]
+                    ))
+                    remaining -= take
+                    if remaining == 0:
+                        break
+
+                if remaining:
+                    raise ValueError("Не удалось списать указанное количество коинов")
+                new_balance = balance - amount
+
+            return {
+                "success": True,
+                "telegram_id": telegram_id,
+                "action": action,
+                "amount": amount,
+                "balance": new_balance,
+            }
+
+
 def redeem_bonuses(appointment_id, bonus_amount):
     """
     Ручное списание коинов администратором.
