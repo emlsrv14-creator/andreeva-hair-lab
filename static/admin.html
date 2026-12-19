@@ -351,6 +351,21 @@ th{color:#b8d5f2!important}
   <div class="actions"><button onclick="createSlot()">Создать слот</button></div>
   <div class="smalltext">Рабочее время студии: с 08:00 до 20:00. Время вводится по Москве.</div>
  </div>
+
+ <div class="card" id="visitArchiveCard">
+  <div class="monthbar">
+   <strong>Архив посещений</strong>
+   <span class="pill purple">История</span>
+  </div>
+  <div class="smalltext">Завершённые визиты за выбранный месяц. Фактическая оплата и скидка отображаются отдельно.</div>
+  <label>Месяц архива</label>
+  <div class="actions" style="align-items:center">
+   <input id="archiveMonth" type="month" style="flex:1;min-width:150px">
+   <button type="button" onclick="loadVisitArchive()">Показать архив</button>
+  </div>
+  <div id="visitArchiveSummary" class="notice">Выбери месяц и загрузи посещения.</div>
+  <div id="visitArchiveList"><div class="empty">Архив ещё не загружен.</div></div>
+ </div>
 </section>
 
 <section class="page" id="page-clients">
@@ -509,7 +524,8 @@ async function redeemPrize(id){
  if(!confirm("Отметить выигрыш этого участника как использованный?"))return;
  try{
   await api("/api/admin/redeem","POST",{participant_telegram_id:Number(id)});
-  toast("Промокод отмечен использованным");await loadParticipants();await loadStats();
+  toast("Промокод отмечен использованным");await loadParticipants();await document.getElementById("archiveMonth").value=new Date().toISOString().slice(0,7);
+loadStats();
  }catch(e){toast(e.message)}
 }
 
@@ -659,6 +675,56 @@ async function cancelSlot(slotId){
  if(!confirm("Удалить это свободное окно?"))return;
  try{await api("/api/admin/slots/cancel","POST",{slot_id:Number(slotId)});toast("Окно удалено");await loadCalendar()}
  catch(e){toast(e.message)}
+}
+
+
+/* АРХИВ ФАКТИЧЕСКИХ ПОСЕЩЕНИЙ */
+async function loadVisitArchive(){
+ const input=document.getElementById("archiveMonth");
+ const summary=document.getElementById("visitArchiveSummary");
+ const target=document.getElementById("visitArchiveList");
+ const value=input?.value||"";
+ if(!/^\\d{4}-\\d{2}$/.test(value)){toast("Выбери месяц архива");return;}
+ const [year,month]=value.split("-").map(Number);
+ target.innerHTML='<div class="empty">Загружаем архив…</div>';
+ try{
+  const data=await api("/api/admin/calendar","POST",{year,month});
+  const visits=arr(data,"events","items","appointments","data")
+   .filter(item=>String(item.status||"").toLowerCase()==="attended")
+   .sort((a,b)=>String(b.starts_at||"").localeCompare(String(a.starts_at||"")));
+  const totalPaid=visits.reduce((sum,item)=>sum+Math.max(0,Number(item.actual_amount)||0),0);
+  const totalDiscount=visits.reduce((sum,item)=>sum+Math.max(0,Number(item.discount_amount)||0),0);
+  summary.textContent="Посещений: "+visits.length+" · Фактически оплачено: "+rub(totalPaid)+" · Скидки: "+rub(totalDiscount);
+  if(!visits.length){
+   target.innerHTML='<div class="empty">За этот месяц завершённых посещений нет.</div>';
+   return;
+  }
+  target.innerHTML=visits.map(item=>{
+   const date=String(item.starts_at||"").slice(0,10);
+   const time=localTime(item.starts_at)||"—";
+   const name=item.client_name||item.name||item.username||("Клиент "+fmt(item.telegram_id));
+   const username=item.username?"@"+item.username:"";
+   const paid=Number(item.actual_amount)||0;
+   const discount=Number(item.discount_amount)||0;
+   return `<div class="card" style="margin:8px 0;padding:12px">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+     <b>${escapeHtml(date)} · ${escapeHtml(time)}</b>
+     <span class="pill green">Посетил</span>
+    </div>
+    <div style="margin-top:7px;font-weight:650">${escapeHtml(name)}</div>
+    ${username?'<div class="smalltext">'+escapeHtml(username)+'</div>':""}
+    ${item.telegram_id?'<div class="smalltext">Telegram ID: '+escapeHtml(item.telegram_id)+'</div>':""}
+    <div class="smalltext" style="margin-top:6px">${escapeHtml(item.services||"Услуги не указаны")}</div>
+    <div class="setting-row"><span>Фактическая оплата</span><b>${rub(paid)}</b></div>
+    <div class="setting-row"><span>Скидка</span><b>${rub(discount)}</b></div>
+    ${item.notes?'<div class="smalltext">Комментарий: '+escapeHtml(item.notes)+'</div>':""}
+    ${item.appointment_id?'<div class="actions"><button class="small secondary" onclick="openAppointment('+Number(item.appointment_id)+')">Открыть запись</button></div>':""}
+   </div>`;
+  }).join("");
+ }catch(error){
+  summary.textContent="Не удалось загрузить архив.";
+  target.innerHTML='<div class="empty">'+escapeHtml(error.message||"Ошибка загрузки")+'</div>';
+ }
 }
 
 // КАРТОЧКА ЗАПИСИ И ОПЛАТА
