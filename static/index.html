@@ -1371,6 +1371,7 @@ async function sendBooking(){
   selectedBookingSlot=null;
   document.getElementById("bookingSlots").innerHTML="";
   document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>item.checked=false);
+  refreshBookingAvailability();
  }catch(error){
   status.textContent=error.message;
  }finally{
