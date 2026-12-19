@@ -239,6 +239,18 @@ def init_booking_db():
 
             cur.execute("ALTER TABLE service_catalog ADD COLUMN IF NOT EXISTS duration_minutes INTEGER NOT NULL DEFAULT 60")
             cur.execute("ALTER TABLE appointments ADD COLUMN IF NOT EXISTS duration_minutes INTEGER")
+            # Ensure the slot duration column exists before appointment backfill.
+            # Older production schemas only had duration_hours.
+            cur.execute("ALTER TABLE booking_slots ADD COLUMN IF NOT EXISTS duration_minutes INTEGER")
+            cur.execute("ALTER TABLE booking_slots ADD COLUMN IF NOT EXISTS ends_at TIMESTAMPTZ")
+            cur.execute("""
+                UPDATE booking_slots
+                SET duration_minutes = COALESCE(duration_minutes, duration_hours * 60),
+                    ends_at = COALESCE(ends_at, starts_at + make_interval(hours => duration_hours))
+                WHERE duration_minutes IS NULL OR ends_at IS NULL
+            """)
+            cur.execute("ALTER TABLE booking_slots ALTER COLUMN duration_minutes SET DEFAULT 180")
+            cur.execute("ALTER TABLE booking_slots ALTER COLUMN duration_minutes SET NOT NULL")
             # Apply legacy service defaults once only. Running startup migrations
             # must never overwrite a duration subsequently edited by the admin.
             cur.execute("""
@@ -315,16 +327,7 @@ def init_booking_db():
             """)
             # Backward-compatible migration: preserve existing slots and derive
             # precise duration/end time from the legacy hours column.
-            cur.execute("ALTER TABLE booking_slots ADD COLUMN IF NOT EXISTS ends_at TIMESTAMPTZ")
-            cur.execute("ALTER TABLE booking_slots ADD COLUMN IF NOT EXISTS duration_minutes INTEGER")
-            cur.execute("""
-                UPDATE booking_slots
-                SET duration_minutes = COALESCE(duration_minutes, duration_hours * 60),
-                    ends_at = COALESCE(ends_at, starts_at + make_interval(hours => duration_hours))
-                WHERE duration_minutes IS NULL OR ends_at IS NULL
-            """)
-            cur.execute("ALTER TABLE booking_slots ALTER COLUMN duration_minutes SET DEFAULT 180")
-            cur.execute("ALTER TABLE booking_slots ALTER COLUMN duration_minutes SET NOT NULL")
+
 
             for index, service in enumerate(DEFAULT_SERVICES):
                 cur.execute("""
