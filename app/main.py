@@ -749,10 +749,10 @@ app = FastAPI(
 # ---------------------------------------------------------
 
 @app.get("/api/booking/slots/{booking_date}")
-def booking_slots(booking_date: str):
+def booking_slots(booking_date: str, min_duration_minutes: int = 1):
     try:
         selected_date = date.fromisoformat(booking_date)
-        return {"slots": get_available_slots(selected_date)}
+        return {"slots": get_available_slots(selected_date, min_duration_minutes)}
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
     except Exception:
@@ -762,7 +762,7 @@ def booking_slots(booking_date: str):
         )
 
 @app.get("/api/booking/dates")
-def booking_dates(start_date: str, end_date: str):
+def booking_dates(start_date: str, end_date: str, min_duration_minutes: int = 1):
     try:
         selected_start = date.fromisoformat(start_date)
         selected_end = date.fromisoformat(end_date)
@@ -774,7 +774,7 @@ def booking_dates(start_date: str, end_date: str):
             )
 
         return {
-            "dates": get_available_dates(selected_start, selected_end)
+            "dates": get_available_dates(selected_start, selected_end, min_duration_minutes)
         }
 
     except ValueError as error:
