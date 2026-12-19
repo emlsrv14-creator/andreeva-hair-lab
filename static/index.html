@@ -4386,6 +4386,7 @@ function closeCoinInfo(event){
 }
 let bookingCalendarInitialized=false;
 let bookingServiceDurations={};
+let bookingServiceDurationsLoaded=false;
 let bookingDatesRequestId=0;
 let bookingSlotsRequestId=0;
 let bookingServiceListenersBound=false;
@@ -4397,9 +4398,11 @@ async function loadBookingServiceDurations(){
   bookingServiceDurations=Object.fromEntries((data.services||[]).map(service=>[
    service.code,Math.max(1,Number(service.duration_minutes||60))
   ]));
+  bookingServiceDurationsLoaded=true;
  }catch(error){
   console.warn("Service durations:",error);
   bookingServiceDurations={};
+  bookingServiceDurationsLoaded=false;
  }
 }
 function getSelectedBookingDurationMinutes(){
@@ -4423,7 +4426,12 @@ function openBooking(){
  if(!hasAppAccess())return;
  document.getElementById("landingScreen").style.display="none";
  document.body.classList.remove("profile-open");
- if(!bookingCalendarInitialized){bookingCalendarInitialized=true;initBookingCalendar();}
+ if(!bookingCalendarInitialized){
+  bookingCalendarInitialized=true;
+  initBookingCalendar();
+ }else if(!bookingServiceDurationsLoaded){
+  loadBookingServiceDurations().finally(()=>loadCalendarDates());
+ }
  document.getElementById("overlay").style.display="none";
  document.getElementById("homeScreen").style.display="none";
  document.getElementById("clientCabinet").style.display="none";
@@ -4704,6 +4712,11 @@ async function sendBooking(){
   return;
  }
  const selected=Array.from(document.querySelectorAll('#bookingServices input[type="checkbox"]:checked'));
+ if(!bookingServiceDurationsLoaded){
+  status.textContent="Не удалось загрузить длительность услуг. Повтори попытку, открыв раздел записи ещё раз.";
+  showBookingNotice("Не удалось загрузить услуги","Проверь подключение к интернету и повторно открой раздел записи.");
+  return;
+ }
  if(!selected.length){
   status.textContent="Сначала выберите услугу.";
   showBookingNotice("Сначала выберите услугу","Отметьте хотя бы одну услугу, чтобы продолжить запись.");
