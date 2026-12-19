@@ -2161,6 +2161,34 @@ body{
 .bottom-nav button .nav-icon{width:26px;height:26px;color:#bd91ed;filter:drop-shadow(0 0 4px rgba(188,104,255,.35));transition:color .35s ease,filter .35s ease,transform .35s ease}
 .bottom-nav button.active{color:#fff0ff;background:transparent!important;text-shadow:0 0 9px rgba(205,125,255,.55);transform:translateY(-1px)}
 .bottom-nav button.active .nav-icon{color:#f0c5ff;filter:drop-shadow(0 0 7px #d65cff) drop-shadow(0 0 13px #4c9dff);transform:scale(1.06)}
+
+/* Refined client coin cabinet */
+#clientCabinet .cabinet-inner{max-width:480px;gap:14px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+#clientCabinet .cabinet-heading{padding:4px 0 0}
+#clientCabinet .cabinet-heading h2{font-size:27px;margin:6px 0}
+#clientCabinet .cabinet-heading p{margin:5px 0;color:#c8b7d7}
+#clientCabinet .cabinet-balance-card{
+ padding:20px 18px 17px;border-radius:22px;border:1px solid rgba(198,151,255,.48);
+ background:radial-gradient(ellipse at 50% 0%,rgba(166,104,255,.22),transparent 60%),linear-gradient(145deg,#30203f,#171020 78%);
+ box-shadow:0 10px 28px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.07),0 0 18px rgba(157,93,255,.12);
+}
+#clientCabinet .cabinet-card-label{font-size:11px;letter-spacing:2px;color:#d9c2f4}
+#clientCabinet .cabinet-balance-icon{margin:8px auto;width:30px;height:30px;color:#e8caff}
+#clientCabinet .cabinet-balance-value{font-family:inherit;font-size:clamp(28px,8vw,36px);font-weight:750;color:#fff0ff;text-shadow:0 0 16px rgba(197,134,255,.28)}
+#clientCabinet .cabinet-card-footnote{margin-top:7px;color:#d6c3e9;font-size:12px}
+#clientCabinet .cabinet-earn-note{display:inline-flex;margin-top:12px;padding:7px 12px;border:1px solid rgba(196,151,255,.3);border-radius:999px;background:rgba(151,93,210,.13);color:#e5ccff;font-size:11px}
+#clientCabinet .cabinet-section{padding:13px;border:1px solid rgba(183,139,220,.19);border-radius:18px;background:rgba(30,20,42,.58)}
+#clientCabinet .cabinet-section-heading{margin:0 0 12px}
+#clientCabinet .cabinet-section-heading h3{font-family:inherit;font-size:14px;color:#e8d5fa}
+#clientCabinet #cabinetBonusHistory .notice,#clientCabinet #cabinetBookingHistory .notice{
+ padding:12px 13px;border:1px solid rgba(186,142,225,.2);border-radius:14px;
+ background:linear-gradient(135deg,rgba(67,43,86,.52),rgba(22,16,31,.86));font-size:13px;line-height:1.55;
+}
+#clientCabinet #cabinetBonusHistory .notice strong,#clientCabinet #cabinetBookingHistory .notice strong{color:#f1ddff}
+#clientCabinet #cabinetBonusHistory small{display:inline-block;margin-top:3px;color:#c6a9e5}
+#clientCabinet .cabinet-info-button{min-height:48px;border-radius:15px;background:linear-gradient(110deg,rgba(102,61,142,.48),rgba(46,45,91,.48));border:1px solid rgba(192,148,239,.35);color:#f4e8ff}
+.information-list a.information-item[href^="tel:"]{cursor:pointer}
+
 /* Price List inside Information */
 .price-list-entry{display:block;width:100%;margin:0 0 18px;padding:0;border:1px solid rgba(174,125,230,.38);border-radius:16px;overflow:hidden;background:linear-gradient(120deg,rgba(55,34,78,.58),rgba(18,12,30,.88));box-shadow:0 6px 20px rgba(0,0,0,.24);cursor:zoom-in}
 .price-list-entry img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
@@ -3780,7 +3808,7 @@ body:before{
   <h2>Контакты и информация</h2>
   <p class="information-intro">Будем рады видеть тебя! Свяжись с нами удобным способом.</p>
   <div class="information-list">
-   <a class="information-item" href="tel:+79965632950">
+   <a class="information-item" href="tel:+79965632950" onclick="copyContactPhone(event)" aria-label="Скопировать номер телефона">
     <span class="information-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a15 15 0 0 0 6 6L16 13l5 2v4c0 1.1-.9 2-2 2C10 21 3 14 3 5c0-1.1.9-2 2-2Z"/></svg></span><span><small>Телефон</small><strong>8 996 563-29-50</strong></span><span class="information-arrow"><svg class="external-link-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6"/><path d="M19 5 10 14"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
    </a>
    <div class="information-item information-static">
@@ -4410,6 +4438,20 @@ async function loadPriceList(){
   if(preview)preview.innerHTML='<strong>Прайс-лист ANDREEVA HAIR LAB</strong><small>Нажми, чтобы попробовать загрузить актуальные услуги ещё раз.</small>';
  }
 }
+async function copyContactPhone(event){
+ if(event){event.preventDefault();event.stopPropagation();}
+ const phone="8 996 563-29-50";
+ try{
+  if(navigator.clipboard?.writeText){
+   await navigator.clipboard.writeText(phone);
+  }else{
+   const field=document.createElement("textarea");field.value=phone;field.style.position="fixed";field.style.opacity="0";
+   document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();
+  }
+  const link=event?.currentTarget;
+  if(link){const strong=link.querySelector("strong");if(strong){const old=strong.textContent;strong.textContent="Номер скопирован ✓";setTimeout(()=>{strong.textContent=old;},1600);}}
+ }catch(error){alert("Номер телефона: "+phone);}
+}
 function openPriceList(){
  const viewer=document.getElementById("priceListViewer");
  if(viewer){viewer.classList.add("open");document.body.style.overflow="hidden";}
@@ -4439,15 +4481,7 @@ function setActiveNav(activeId){
  if(indicator&&!activeId)indicator.style.opacity="0";
 }
 function showHome(){
- if(!hasAppAccess())return;
- document.body.classList.remove("profile-open");
- document.getElementById("overlay").style.display="none";
- document.getElementById("homeScreen").style.display="none";
- document.getElementById("bookingSection").style.display="none";
- document.getElementById("clientCabinet").style.display="none";
- document.getElementById("informationSection").style.display="none";
- document.getElementById("landingScreen").style.display="block";
- setActiveNav(null);
+ showPrizes();
 }
 function showPrizes(){
  if(!hasAppAccess())return;
