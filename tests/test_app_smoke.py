@@ -1,4 +1,9 @@
 from contextlib import asynccontextmanager
+import hashlib
+import hmac
+import json
+import time
+from urllib.parse import urlencode
 
 import pytest
 from fastapi.testclient import TestClient
@@ -94,11 +99,41 @@ def test_booking_dates_and_slots_routes_use_requested_duration(client, monkeypat
     assert calls["slots"] == (__import__("datetime").date(2026, 12, 22), 210)
 
 
-def test_client_booking_endpoint_passes_telegram_identity_and_services(client, monkeypatch):
-    monkeypatch.setattr(
-        main, "verify_telegram_data",
-        lambda init_data: {"id": 123456789, "first_name": "Test Client", "username": "test_client"},
+def make_telegram_init_data(user):
+    values = {
+        "auth_date": str(int(time.time())),
+        "query_id": "test-query",
+        "user": json.dumps(user, separators=(",", ":")),
+    }
+    data_check_string = "\\n".join(
+        f"{key}={value}" for key, value in sorted(values.items())
     )
+    secret_key = hmac.new(
+        b"WebAppData", main.BOT_TOKEN.encode(), hashlib.sha256
+    ).digest()
+    values["hash"] = hmac.new(
+        secret_key, data_check_string.encode(), hashlib.sha256
+    ).hexdigest()
+    return urlencode(values)
+
+
+def test_telegram_init_data_signature_is_verified():
+    user = {"id": 123456789, "first_name": "Test Client", "username": "test_client"}
+    init_data = make_telegram_init_data(user)
+
+    assert main.verify_telegram_data(init_data) == user
+
+
+def test_telegram_init_data_rejects_tampered_signature():
+    from fastapi import HTTPException
+
+    init_data = make_telegram_init_data({"id": 123456789, "first_name": "Test"})
+    with pytest.raises(HTTPException) as error:
+        main.verify_telegram_data(init_data + "x")
+    assert error.value.status_code == 401
+
+
+def test_client_booking_endpoint_passes_telegram_identity_and_services(client, monkeypatch):
     captured = {}
     monkeypatch.setattr(
         main, "create_appointment",
@@ -106,8 +141,9 @@ def test_client_booking_endpoint_passes_telegram_identity_and_services(client, m
     )
     monkeypatch.setattr(main, "bot", None)
 
+    user = {"id": 123456789, "first_name": "Test Client", "username": "test_client"}
     response = client.post("/api/booking/create", json={
-        "init_data": "test-init-data",
+        "init_data": make_telegram_init_data(user),
         "slot_id": 7,
         "services": [{"service_code": "keratin", "hair_length": 45, "hair_thickness": 10}],
     })
