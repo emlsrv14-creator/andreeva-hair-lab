@@ -135,21 +135,18 @@ def test_admin_services_endpoint_requires_admin_and_returns_catalog(client, monk
     assert response.json() == {"services": [service]}
 
 
-def test_admin_services_endpoint_rejects_non_admin(client):
+def test_admin_services_endpoint_rejects_non_admin(client, monkeypatch):
     from fastapi import HTTPException
 
     def reject(_):
         raise HTTPException(status_code=403, detail="Access denied")
 
     # The route must not expose the admin catalog when authorization fails.
-    main.require_admin = reject
-    try:
-        response = client.post(
-            "/api/admin/services/list",
-            json={"init_data": "not-an-admin"},
-        )
-    finally:
-        main.require_admin = lambda init_data: {"id": 123456789}
+    monkeypatch.setattr(main, "require_admin", reject)
+    response = client.post(
+        "/api/admin/services/list",
+        json={"init_data": "not-an-admin"},
+    )
 
     assert response.status_code == 403
     assert response.json()["detail"] == "Access denied"
