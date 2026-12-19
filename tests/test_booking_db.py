@@ -164,7 +164,7 @@ def test_legacy_schema_migration_preserves_existing_booking(monkeypatch):
 
 def test_admin_duration_change_updates_occupied_time_and_blocks_conflicts():
     booking.init_booking_db()
-    tomorrow = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=1)
+    tomorrow = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=2 + int(uuid4().hex[:4], 16) % 300)
     day = datetime.combine(tomorrow, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow"))
     first_start = day.replace(hour=10)
     second_start = day.replace(hour=13)
