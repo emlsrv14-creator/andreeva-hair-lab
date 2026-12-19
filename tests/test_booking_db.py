@@ -191,3 +191,35 @@ def test_admin_duration_change_updates_occupied_time_and_blocks_conflicts():
     calendar = booking.get_admin_calendar(tomorrow.year, tomorrow.month)
     event = next(item for item in calendar["events"] if item.get("appointment_id") == appointment["appointment_id"])
     assert event["duration_minutes"] == 150
+
+
+def test_client_booking_checks_combined_service_duration_and_reserves_slot():
+    booking.init_booking_db()
+    day_offset = 400 + int(uuid4().hex[:4], 16) % 300
+    booking_day = datetime.now(ZoneInfo("Europe/Moscow")).date() + timedelta(days=day_offset)
+    day = datetime.combine(booking_day, datetime.min.time(), tzinfo=ZoneInfo("Europe/Moscow"))
+    too_short = booking.create_booking_slot(day.replace(hour=9), duration_minutes=60)
+    valid = booking.create_booking_slot(day.replace(hour=12), duration_minutes=120)
+    selected_services = [
+        {"service_code": "trimming"},
+        {"service_code": "consultation"},
+    ]
+
+    with pytest.raises(ValueError, match="занимают 90 минут"):
+        booking.create_appointment(222333444, "Test Client", "test_client", too_short["id"], selected_services)
+
+    appointment = booking.create_appointment(
+        222333444, "Test Client", "test_client", valid["id"], selected_services
+    )
+    assert appointment["duration_minutes"] == 90
+    assert appointment["status"] == "pending"
+
+    saved = booking.get_appointment(appointment["appointment_id"])
+    assert saved["duration_minutes"] == 90
+    assert len(saved["services"]) == 2
+
+    with pytest.raises(ValueError, match="уже занято"):
+        booking.create_appointment(
+            555666777, "Second Client", "second_client", valid["id"],
+            [{"service_code": "trimming"}],
+        )
