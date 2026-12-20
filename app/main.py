@@ -2148,24 +2148,13 @@ async def admin_requests_decide(request: AdminRequestDecision):
 
         with psycopg.connect(DATABASE_URL) as conn:
             row = conn.execute("""
-                SELECT telegram_id, request_type
+                SELECT telegram_id, request_type, appointment_id
                 FROM appointment_requests
                 WHERE id = %s
             """, (request.request_id,)).fetchone()
 
         if row:
-            appointment = get_appointment(
-                conn.execute("SELECT appointment_id FROM appointment_requests WHERE id = %s", (request.request_id,)).fetchone()[0]
-            ) if False else None
-            if row[1] == "reschedule":
-                appointment = get_appointment(
-                    psycopg.connect(DATABASE_URL).execute(
-                        "SELECT appointment_id FROM appointment_requests WHERE id = %s",
-                        (request.request_id,)
-                    ).fetchone()[0]
-                )
-            else:
-                appointment = None
+            appointment = get_appointment(row[2])
             if result["status"] == "approved":
                 if row[1] == "cancel":
                     message = "💛 Твой запрос на отмену записи одобрен. Запись отменена."
