@@ -2956,6 +2956,30 @@ body.profile-open .christmas-item:nth-child(even){
 #subscriptionGateStatus{min-height:20px;margin:14px 0 0;color:#d9b56d;font-size:12px;line-height:1.4}
 
 
+/* Не показываем пустое колесо и навигацию до завершения загрузки настроек. */
+#homeScreen{display:none}
+body:not(.app-ready) .bottom-nav{display:none!important}
+#appBootScreen{
+ position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:18px;padding:28px;
+ background:
+  radial-gradient(ellipse at 50% 38%,rgba(145,75,205,.28),transparent 48%),
+  linear-gradient(145deg,#05020c 0%,#10051e 52%,#030612 100%);
+ color:#f8eaff;text-align:center;
+}
+#appBootScreen[hidden]{display:none!important}
+.boot-brand{
+ font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,8vw,40px);
+ letter-spacing:2px;line-height:1.05;text-shadow:0 0 18px rgba(205,137,255,.55);
+}
+.boot-subtitle{font-size:13px;color:#d9c4e8;letter-spacing:1px}
+.boot-spinner{
+ width:34px;height:34px;border:2px solid rgba(215,175,255,.22);
+ border-top-color:#e2a8ff;border-right-color:#8ecbff;border-radius:50%;
+ animation:bootSpin .85s linear infinite;box-shadow:0 0 15px rgba(190,115,255,.25);
+}
+@keyframes bootSpin{to{transform:rotate(360deg)}}
+
 /* Единая главная страница ANDREEVA HAIR LAB — glass / dark violet */
 #landingScreen{
  display:none;position:fixed;inset:0;z-index:2;overflow-y:auto;
@@ -3487,6 +3511,11 @@ body:before{
 
 </head>
 <body>
+<div id="appBootScreen" role="status" aria-live="polite">
+ <div class="boot-brand">ANDREEVA<br>HAIR LAB</div>
+ <div class="boot-spinner" aria-hidden="true"></div>
+ <div class="boot-subtitle">ОТКРЫВАЕМ ТВОЁ КОЛЕСО ПОДАРКОВ…</div>
+</div>
 <section id="landingScreen" aria-label="Главная страница ANDREEVA HAIR LAB">
  <div class="landing-shell">
   <header class="landing-brand">
@@ -4187,6 +4216,8 @@ async function registerMiniAppParticipant(){
  }catch(error){
   appAccessGranted=false;
   gate.hidden=false;
+  const bootScreen=document.getElementById("appBootScreen");
+  if(bootScreen)bootScreen.hidden=true;
   status.textContent=error.message||"Не удалось открыть приложение. Попробуй позже.";
   console.error("Participant access:",error);
  }finally{button.disabled=false;}
@@ -4488,6 +4519,9 @@ function showHome(){
 }
 function showPrizes(){
  if(!hasAppAccess())return;
+ document.body.classList.add("app-ready");
+ const bootScreen=document.getElementById("appBootScreen");
+ if(bootScreen)bootScreen.hidden=true;
  document.body.classList.remove("profile-open");
  document.getElementById("landingScreen").style.display="none";
  document.getElementById("bookingSection").style.display="none";
