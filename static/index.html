@@ -4194,7 +4194,12 @@ async function registerMiniAppParticipant(){
  const status=document.getElementById("subscriptionGateStatus");
  const button=document.getElementById("subscriptionCheckButton");
  gate.hidden=false;
- if(!tg||!tg.initData){status.textContent="Открой приложение через Telegram-бота.";return;}
+ if(!tg||!tg.initData){
+  const bootScreen=document.getElementById("appBootScreen");
+  if(bootScreen)bootScreen.hidden=true;
+  status.textContent="Открой приложение через Telegram-бота.";
+  return;
+ }
  button.disabled=true;
  status.textContent="Подготавливаем приложение…";
  try{
