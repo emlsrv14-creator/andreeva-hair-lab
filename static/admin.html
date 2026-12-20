@@ -522,6 +522,44 @@ th{color:#bdbdbd!important}
 }
 </style>
 
+
+<style id="andreeva-admin-mobile-nav-v2">
+/* Four clear destinations on mobile; desktop keeps the full side navigation. */
+@media(max-width:899px){
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ .bottomnav{
+  left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  width:auto!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;padding:7px!important;
+  border:1px solid #494949!important;border-radius:20px!important;
+  background:rgba(18,18,18,.97)!important;
+  box-shadow:0 10px 32px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)!important;
+ }
+ .navbtn{
+  min-height:58px!important;padding:7px 3px!important;border-radius:14px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;font-size:11px!important;line-height:1.15!important;
+  color:#999!important;background:transparent!important;border:1px solid transparent!important;
+  box-shadow:none!important;white-space:nowrap!important;
+ }
+ .navbtn .ico{font-size:22px!important;line-height:1!important;width:auto!important}
+ .navbtn.active{
+  color:#fff!important;background:linear-gradient(145deg,#393939,#242424)!important;
+  border-color:#666!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.25)!important;
+ }
+ .navbtn:active{transform:scale(.96)!important}
+ .more-menu{
+  right:12px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;
+  width:min(250px,calc(100vw - 24px))!important;
+  border:1px solid #555!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#292929,#151515)!important;
+ }
+}
+@media(min-width:900px){
+ .bottomnav .navbtn[data-page="wheel"]{display:flex!important}
+}
+</style>
+
 </head>
 <body>
 <div id="toast"></div>
@@ -770,11 +808,10 @@ th{color:#bdbdbd!important}
  <button type="button" role="menuitem" onclick="showPage('membership')"><span class="more-ico">↗</span>История подписок<span class="more-hint">›</span></button>
 </div>
 <nav class="bottomnav" aria-label="Основная навигация админ-панели">
- <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span><span>Главная</span></button>
- <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico">▦</span><span>Записи</span></button>
- <button class="navbtn" data-page="clients" onclick="showPage('clients')"><span class="ico">♙</span><span>Клиенты</span></button>
- <button class="navbtn" data-page="wheel" onclick="showPage('wheel')"><span class="ico">◉</span><span>Колесо</span></button>
- <button class="navbtn" data-more="true" id="adminMoreButton" aria-haspopup="menu" aria-expanded="false" onclick="toggleAdminMoreMenu()"><span class="ico">☰</span><span>Ещё</span></button>
+ <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico" aria-hidden="true">⌂</span><span>Главная</span></button>
+ <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico" aria-hidden="true">▦</span><span>Записи</span></button>
+ <button class="navbtn" data-page="clients" onclick="showPage('clients')"><span class="ico" aria-hidden="true">♙</span><span>Клиенты</span></button>
+ <button class="navbtn" data-more="true" id="adminMoreButton" aria-haspopup="menu" aria-expanded="false" onclick="toggleAdminMoreMenu()"><span class="ico" aria-hidden="true">☰</span><span>Ещё</span></button>
 </nav>
 
 <script>
