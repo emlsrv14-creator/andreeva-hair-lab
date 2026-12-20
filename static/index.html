@@ -4305,15 +4305,8 @@ async function refreshSubscriptionAccess(showGate=false){
    if(showGate)document.getElementById("subscriptionGate").hidden=false;
    return false;
   }
-  const registration=await fetch("/api/participant/register",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({init_data:tg.initData})
-  });
-  const registered=await registration.json();
-  if(!registration.ok)throw new Error(registered.detail||"Не удалось обновить доступ");
-  subscriptionActive=Boolean(registered.subscribed);
-  participantConsentGiven=Boolean(registered.consent);
-  await loadWheelConfig();
+  // /api/participant/access уже вернул актуальный статус и consent.
+  // Не вызываем регистрацию повторно: она не выполняет проверку подписки.
   updateWheelSubscriptionNotice();
   if(!participantConsentGiven)document.getElementById("participantConsentOverlay").style.display="flex";
   document.getElementById("subscriptionGate").hidden=true;
