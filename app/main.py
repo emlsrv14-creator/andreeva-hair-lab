@@ -127,9 +127,12 @@ async def require_active_channel_subscription(telegram_id):
             detail="Проверка подписки временно недоступна",
         )
     try:
-        member = await bot.get_chat_member(
-            chat_id=CHANNEL_ID,
-            user_id=int(telegram_id),
+        member = await asyncio.wait_for(
+            bot.get_chat_member(
+                chat_id=CHANNEL_ID,
+                user_id=int(telegram_id),
+            ),
+            timeout=8,
         )
     except Exception:
         raise HTTPException(
