@@ -4253,10 +4253,10 @@ async function registerMiniAppParticipant(){
   gate.hidden=true;
   const bootScreen=document.getElementById("appBootScreen");
   if(bootScreen)bootScreen.hidden=true;
-  // First render the app; subscription check runs in the background.
-  await loadWheelConfig();
+  // Open the wheel immediately; load data and verify subscription in background.
   showPrizes();
   updateWheelSubscriptionNotice();
+  loadWheelConfig().catch(error=>console.warn("Wheel config:",error));
   refreshSubscriptionAccess().catch(error=>console.warn("Background subscription check:",error));
  }catch(error){
   appAccessGranted=false;
