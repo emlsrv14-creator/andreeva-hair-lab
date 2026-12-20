@@ -257,8 +257,7 @@ async def start(message: Message):
 
     save_participant(message.from_user)
     await message.answer(
-        "💜 Сейчас откроем приложение. Если оно не появится сразу, "
-        "просто нажми кнопку ещё раз."
+        "💜 Приложение скоро откроется, просто дождись загрузки."
     )
     await message.answer(
         "Привет, красавица! 💛\n\n"
