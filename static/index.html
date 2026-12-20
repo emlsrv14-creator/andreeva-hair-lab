@@ -4248,14 +4248,16 @@ async function registerMiniAppParticipant(){
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось открыть приложение");
   appAccessGranted=true;
-  subscriptionActive=Boolean(data.subscribed);
+  subscriptionActive=false;
   participantConsentGiven=Boolean(data.consent);
   gate.hidden=true;
+  const bootScreen=document.getElementById("appBootScreen");
+  if(bootScreen)bootScreen.hidden=true;
+  // First render the app; subscription check runs in the background.
   await loadWheelConfig();
-  // Always land on the wheel after access is registered; never restore a stale tab.
   showPrizes();
   updateWheelSubscriptionNotice();
-  if(subscriptionActive&&!participantConsentGiven)document.getElementById("participantConsentOverlay").style.display="flex";
+  refreshSubscriptionAccess().catch(error=>console.warn("Background subscription check:",error));
  }catch(error){
   appAccessGranted=false;
   gate.hidden=false;
