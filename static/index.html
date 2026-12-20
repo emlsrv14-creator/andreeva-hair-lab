@@ -4836,9 +4836,8 @@ async function loadCalendarDates(){
  daysArea.innerHTML="Загрузка…";
 
  try{
-  const minDuration=getSelectedBookingDurationMinutes();
   const response=await fetch(
-   `/api/booking/dates?start_date=${startDate}&end_date=${endDate}&min_duration_minutes=${minDuration}&init_data=${encodeURIComponent(tg?.initData||"")}`
+   `/api/booking/dates?start_date=${startDate}&end_date=${endDate}&min_duration_minutes=1&init_data=${encodeURIComponent(tg?.initData||"")}`
   );
   const data=await response.json();
   if(requestId!==bookingDatesRequestId)return;
@@ -4988,9 +4987,8 @@ async function loadBookingSlots(date){
  area.textContent="Загружаем свободное время…";
 
  try{
-  const minDuration=getSelectedBookingDurationMinutes();
   const response=await fetch(
-   "/api/booking/slots/"+encodeURIComponent(date)+"?min_duration_minutes="+minDuration+"&init_data="+encodeURIComponent(tg?.initData||"")
+   "/api/booking/slots/"+encodeURIComponent(date)+"?min_duration_minutes=1&init_data="+encodeURIComponent(tg?.initData||"")
   );
 
   const data=await response.json();
