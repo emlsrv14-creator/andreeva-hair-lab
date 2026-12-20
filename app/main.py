@@ -71,18 +71,18 @@ WEBAPP_URL = os.getenv("WEBAPP_URL", "https://graceful-sparkle-production-573e58
 TIMEZONE = ZoneInfo("Europe/Moscow")
 
 DEFAULT_WHEEL_PRIZES = [
-    {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 2, "name": "Купон на 1 000 ₽", "code": "ЛЕПЕСТОК1000", "weight": 14, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 3, "name": "Холодный уход", "code": "ШЁЛК", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 4, "name": "Скидка 10%", "code": "КОМЕТА10", "weight": 18, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 5, "name": "Скидка 15%", "code": "ЖЕМЧУГ15", "weight": 18, "max_wins": None, "is_active": True, "color": "#D9B56D"},
-    {"sector_index": 6, "name": "Скидка 20%", "code": "МАГИЯ20", "weight": 14, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
-    {"sector_index": 7, "name": "Новый подарок 7", "code": "ПОДАРОК7", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
-    {"sector_index": 8, "name": "Новый подарок 8", "code": "ПОДАРОК8", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
-    {"sector_index": 9, "name": "Новый подарок 9", "code": "ПОДАРОК9", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
-    {"sector_index": 10, "name": "Новый подарок 10", "code": "ПОДАРОК10", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
-    {"sector_index": 11, "name": "Новый подарок 11", "code": "ПОДАРОК11", "weight": 0, "max_wins": None, "is_active": False, "color": "#D9B56D"},
-    {"sector_index": 12, "name": "Новый подарок 12", "code": "ПОДАРОК12", "weight": 0, "max_wins": None, "is_active": False, "color": "#8C6BB1"},
+    {"sector_index": 1, "name": "Купон на 500 ₽", "code": "ЗОЛОТО500", "weight": 12, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 2, "name": "Купон на 1 000 ₽", "code": "ЛЕПЕСТОК1000", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 3, "name": "Холодный уход", "code": "ШЁЛК", "weight": 12, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 4, "name": "Скидка 10%", "code": "КОМЕТА10", "weight": 12, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 5, "name": "Скидка 15%", "code": "ЖЕМЧУГ15", "weight": 7, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 6, "name": "Скидка 20%", "code": "МАГИЯ20", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 7, "name": "Бесплатная услуга", "code": "БЕСПЛАТНАЯУСЛУГА", "weight": 1, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 8, "name": "Шампунь Tefia", "code": "TEFIAШАМПУНЬ", "weight": 6, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 9, "name": "Маска Tefia", "code": "TEFIAМАСКА", "weight": 6, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 10, "name": "Расчёска Zinger", "code": "ZINGERРАСЧЁСКА", "weight": 10, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
+    {"sector_index": 11, "name": "Набор резинок", "code": "НАБОРРЕЗИНОК", "weight": 13, "max_wins": None, "is_active": True, "color": "#D9B56D"},
+    {"sector_index": 12, "name": "Скидка 5%", "code": "СКИДКА5", "weight": 9, "max_wins": None, "is_active": True, "color": "#8C6BB1"},
 ]
 
 DEFAULT_APP_SETTINGS = {
@@ -625,6 +625,31 @@ def init_wheel_db():
                 prize["weight"], prize["max_wins"],
                 prize["is_active"], prize["color"],
             ))
+
+        # One-time restoration of the original 12-sector wheel and its exact weights.
+        # The marker prevents overwriting subsequent administrator edits on restarts.
+        migrated = conn.execute("""
+            SELECT 1 FROM app_settings
+            WHERE setting_key = 'wheel_prizes_restored_12_v1'
+        """).fetchone()
+        if not migrated:
+            for prize in DEFAULT_WHEEL_PRIZES:
+                conn.execute("""
+                    UPDATE wheel_prizes
+                    SET name = %s, code = %s, weight = %s,
+                        max_wins = %s, is_active = %s, color = %s,
+                        updated_at = NOW()
+                    WHERE sector_index = %s
+                """, (
+                    prize["name"], prize["code"], prize["weight"],
+                    prize["max_wins"], prize["is_active"], prize["color"],
+                    prize["sector_index"],
+                ))
+            conn.execute("""
+                INSERT INTO app_settings (setting_key, setting_value)
+                VALUES ('wheel_prizes_restored_12_v1', 'true'::jsonb)
+                ON CONFLICT (setting_key) DO NOTHING
+            """)
 
         for key, value in DEFAULT_APP_SETTINGS.items():
             conn.execute("""
@@ -1480,6 +1505,22 @@ async def spin(request: SpinRequest):
                     coupon_coins,
                     f"Денежный купон с колеса: {prize_name}",
                 ))
+
+    if bot and coupon_coins > 0:
+        try:
+            await bot.send_message(
+                telegram_id,
+                "🎉 Ура! Ты выиграла купон на "
+                f"{prize_name.replace('Купон на ', '')}! 💎\n\n"
+                f"На твой счёт уже начислено {coupon_coins:,} коинов "
+                "(1 коин = 1 ₽).\n"
+                "Используй их в счёт оплаты своей процедуры "
+                "в ANDREEVA HAIR LAB! 💜",
+            )
+        except Exception:
+            # The prize and coin credit are already committed; notification
+            # failure must not undo the win.
+            pass
 
     if bot:
         for admin_id in admin_ids():
