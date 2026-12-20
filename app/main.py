@@ -1031,14 +1031,10 @@ async def client_history(request: AdminRequest):
 
 @app.post("/api/participant/register")
 async def register_mini_app_participant(request: AdminRequest):
+    # Не блокируем открытие приложения сетевым запросом к Telegram.
+    # Фактическая подписка проверяется отдельно перед вращением колеса.
     user = verify_telegram_data(request.init_data)
     telegram_id = int(user["id"])
-    try:
-        subscribed = await require_active_channel_subscription(telegram_id)
-    except HTTPException as error:
-        if error.status_code != 503:
-            raise
-        subscribed = False
     full_name = " ".join(
         part for part in (user.get("first_name"), user.get("last_name"))
         if part
@@ -1056,7 +1052,7 @@ async def register_mini_app_participant(request: AdminRequest):
             (telegram_id,),
         ).fetchone()
     return {
-        "subscribed": subscribed,
+        "subscribed": False,
         "consent": bool(row and row[0]),
     }
 
