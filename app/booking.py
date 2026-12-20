@@ -973,14 +973,13 @@ def get_available_slots(booking_date, min_duration_minutes=1):
                 WHERE s.status = 'available'
                   AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow') = %s
                   AND s.starts_at > NOW()
-                  AND COALESCE(s.duration_minutes, s.duration_hours * 60) >= %s
                   AND NOT EXISTS (
                       SELECT 1 FROM appointments a
                       WHERE a.slot_id = s.id
                         AND a.status IN ('pending', 'confirmed')
                   )
                 ORDER BY s.starts_at
-            """, (booking_date, max(1, int(min_duration_minutes))))
+            """, (booking_date,))
             return [{
                 "id": row["id"],
                 "starts_at": row["starts_at"].isoformat(),
@@ -1018,7 +1017,7 @@ def get_available_dates(start_date, end_date, min_duration_minutes=1):
                         AND a.status IN ('pending', 'confirmed')
                   )
                 ORDER BY booking_date
-            """, (start_date, end_date, max(1, int(min_duration_minutes))))
+            """, (start_date, end_date))
 
             return [
                 row["booking_date"].isoformat()
@@ -1063,16 +1062,6 @@ def create_booking_slot(starts_at, duration_hours=None, duration_minutes=None):
     legacy_hours = max(1, (duration_minutes + 59) // 60)
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(741852)")
-            cur.execute("""
-                SELECT id FROM booking_slots
-                WHERE starts_at < %s AND ends_at > %s
-                  AND status != 'cancelled'
-                LIMIT 1
-            """, (local_end, local_start))
-            if cur.fetchone():
-                raise ValueError("Это время пересекается с другим окном")
-
             cur.execute("""
                 INSERT INTO booking_slots (
                     starts_at, ends_at, duration_hours, duration_minutes, status
@@ -1811,7 +1800,6 @@ def create_appointment_request(
                     WHERE s.starts_at = %s
                       AND s.status = 'available'
                       AND s.starts_at > NOW()
-                      AND COALESCE(s.duration_minutes, s.duration_hours * 60) >= %s
                       AND NOT EXISTS (
                           SELECT 1 FROM appointments a
                           WHERE a.slot_id = s.id
@@ -1819,7 +1807,7 @@ def create_appointment_request(
                       )
                     LIMIT 1
                     FOR UPDATE OF s
-                """, (requested_starts_at, appointment["duration_minutes"]))
+                """, (requested_starts_at,))
                 if not cur.fetchone():
                     raise ValueError(
                         "Выбранное время больше недоступно или не подходит по длительности"
