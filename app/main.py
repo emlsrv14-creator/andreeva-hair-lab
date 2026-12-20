@@ -257,6 +257,12 @@ async def start(message: Message):
 
     save_participant(message.from_user)
     await message.answer(
+        "ANDREEVA HAIR LAB 💜\\n\\n"
+        "Приложение может запускаться после перерыва. Пожалуйста, "
+        "подожди немного и не закрывай его — загрузка скоро завершится.\\n\\n"
+        "Если экран не открылся сразу, нажми кнопку приложения ещё раз."
+    )
+    await message.answer(
         "Привет, красавица! 💛\n\n"
         "Добро пожаловать в ANDREEVA HAIR LAB!\n\n"
         "Здесь ты можешь записаться на процедуры по уходу "
