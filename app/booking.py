@@ -972,7 +972,7 @@ def get_available_slots(booking_date, min_duration_minutes=1):
                 FROM booking_slots s
                 WHERE s.status = 'available'
                   AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow') = %s
-                  AND s.starts_at > NOW()
+                  AND s.starts_at > NOW() + INTERVAL '5 hours'
                   AND NOT EXISTS (
                       SELECT 1 FROM appointments a
                       WHERE a.slot_id = s.id
@@ -1047,15 +1047,6 @@ def create_booking_slot(starts_at, duration_hours=None, duration_minutes=None):
 
     if local_start <= datetime.now(TIMEZONE):
         raise ValueError("Нельзя создать окно в прошлом")
-
-    if local_start.second != 0 or local_start.minute % 15:
-        raise ValueError("Время начала должно быть кратно 15 минутам")
-
-    if local_start.hour < WORK_START:
-        raise ValueError("Рабочий день начинается в 08:00")
-
-    if local_end.hour > WORK_END or (local_end.hour == WORK_END and local_end.minute > 0):
-        raise ValueError("Рабочий день заканчивается в 20:00")
 
     # Keep duration_hours for older clients; duration_minutes is authoritative.
     legacy_hours = max(1, (duration_minutes + 59) // 60)
@@ -1236,7 +1227,7 @@ def update_appointment_status(appointment_id, new_status):
             return {"success": True, "status": new_status}
 
 
-def create_appointment(telegram_id, client_name, username, slot_id, services):
+def create_appointment(telegram_id, client_name, username, slot_id, services, allow_late_booking=False):
     if not telegram_id:
         raise ValueError("Не удалось определить Telegram ID")
     if not services or not isinstance(services, list):
@@ -1302,6 +1293,8 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
                 raise ValueError("Время не найдено")
             if slot["status"] != "available":
                 raise ValueError("Это время уже занято")
+            if not allow_late_booking and slot["starts_at"] <= datetime.now(TIMEZONE) + timedelta(hours=5):
+                raise ValueError("Запись закрывается за 5 часов до начала окна")
             cur.execute("""
                 SELECT id FROM appointments
                 WHERE slot_id = %s AND status IN ('pending', 'confirmed')
@@ -1364,7 +1357,8 @@ def create_admin_appointment(
     notes=None, status="confirmed"
 ):
     result = create_appointment(
-        telegram_id, client_name, username, slot_id, services
+        telegram_id, client_name, username, slot_id, services,
+        allow_late_booking=True
     )
     appointment_id = result["appointment_id"]
 
@@ -1558,9 +1552,6 @@ def update_appointment_duration(appointment_id, duration_minutes):
             if a["status"] not in ("pending", "confirmed"):
                 raise ValueError("Длительность можно менять только у активной записи")
             end = a["starts_at"] + timedelta(minutes=duration_minutes)
-            local_start, local_end = a["starts_at"].astimezone(TIMEZONE), end.astimezone(TIMEZONE)
-            if local_end.date() != local_start.date() or local_end.hour > WORK_END or (local_end.hour == WORK_END and local_end.minute > 0):
-                raise ValueError("Запись выходит за пределы рабочего дня (08:00–20:00)")
             cur.execute("""UPDATE booking_slots SET ends_at=%s, duration_minutes=%s,
                 duration_hours=GREATEST(1, CEIL(%s / 60.0)::integer) WHERE id=%s""",
                 (end, duration_minutes, duration_minutes, a["slot_id"]))
@@ -1907,7 +1898,7 @@ def decide_appointment_request(request_id, approve):
                     FROM booking_slots
                     WHERE status = 'available'
                       AND starts_at = %s
-                      AND starts_at > NOW()
+                      AND starts_at > NOW() + INTERVAL '5 hours'
                       AND NOT EXISTS (
                           SELECT 1 FROM appointments
                           WHERE slot_id = booking_slots.id
