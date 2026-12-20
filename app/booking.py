@@ -1561,10 +1561,6 @@ def update_appointment_duration(appointment_id, duration_minutes):
             local_start, local_end = a["starts_at"].astimezone(TIMEZONE), end.astimezone(TIMEZONE)
             if local_end.date() != local_start.date() or local_end.hour > WORK_END or (local_end.hour == WORK_END and local_end.minute > 0):
                 raise ValueError("Запись выходит за пределы рабочего дня (08:00–20:00)")
-            cur.execute("""SELECT id FROM booking_slots WHERE id != %s AND status != 'cancelled'
-                AND starts_at < %s AND ends_at > %s LIMIT 1""", (a["slot_id"], end, a["starts_at"]))
-            if cur.fetchone():
-                raise ValueError("Новое время пересекается с другим окном")
             cur.execute("""UPDATE booking_slots SET ends_at=%s, duration_minutes=%s,
                 duration_hours=GREATEST(1, CEIL(%s / 60.0)::integer) WHERE id=%s""",
                 (end, duration_minutes, duration_minutes, a["slot_id"]))
@@ -1912,7 +1908,6 @@ def decide_appointment_request(request_id, approve):
                     WHERE status = 'available'
                       AND starts_at = %s
                       AND starts_at > NOW()
-                      AND COALESCE(duration_minutes, duration_hours * 60) >= %s
                       AND NOT EXISTS (
                           SELECT 1 FROM appointments
                           WHERE slot_id = booking_slots.id
@@ -1920,7 +1915,7 @@ def decide_appointment_request(request_id, approve):
                       )
                     LIMIT 1
                     FOR UPDATE
-                """, (new_start, request["appointment_duration"]))
+                """, (new_start,))
                 new_slot = cur.fetchone()
                 if not new_slot:
                     raise ValueError(
