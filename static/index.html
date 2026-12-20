@@ -4275,10 +4275,16 @@ async function refreshSubscriptionAccess(){
  if(status)status.textContent="Проверяем подписку…";
  if(wheelStatus)wheelStatus.textContent="Проверяем подписку…";
  try{
-  const response=await fetch("/api/participant/access",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({init_data:tg.initData})
-  });
+  const controller=new AbortController();
+  const timeoutId=setTimeout(()=>controller.abort(),12000);
+  let response;
+  try{
+   response=await fetch("/api/participant/access",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({init_data:tg.initData}),
+    signal:controller.signal,cache:"no-store"
+   });
+  }finally{clearTimeout(timeoutId);}
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось проверить подписку");
   subscriptionActive=Boolean(data.subscribed);
@@ -4304,8 +4310,11 @@ async function refreshSubscriptionAccess(){
   if(status)status.textContent="Подписка подтверждена. Колесо доступно!";
  }catch(error){
   subscriptionActive=false;
-  updateWheelSubscriptionNotice(error.message||"Не удалось проверить подписку.");
-  if(status)status.textContent=error.message||"Проверка временно недоступна. Запись остаётся доступна.";
+  const message=error.name==="AbortError"
+   ?"Проверка заняла слишком много времени. Попробуй ещё раз."
+   :(error.message||"Проверка временно недоступна. Запись остаётся доступна.");
+  updateWheelSubscriptionNotice(message);
+  if(status)status.textContent=message;
  }finally{if(button)button.disabled=false;}
 }
 
