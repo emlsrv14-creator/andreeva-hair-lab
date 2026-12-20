@@ -744,23 +744,33 @@ th{color:#bdbdbd!important}
 </section>
 
 <section class="page" id="page-clients">
- <h2>Клиенты и ANDREEVA COINS</h2>
- <div class="card"><h3>Поиск клиента</h3>
- <label>Имя, Telegram username или Telegram ID</label>
- <input id="clientSearchQuery" placeholder="Например, @username или 123456789">
- <div class="actions"><button onclick="searchAdminClients()">Найти клиента</button></div>
- <div id="clientSearchResults" class="smalltext"></div></div>
- <div class="card"><h3>Карточка клиента</h3>
- <div id="adminClientDetails" class="empty">Найди клиента, чтобы открыть баланс и историю.</div>
- <div id="adminCoinControls" class="hidden">
- <div class="notice" id="adminClientBalance"></div>
- <label>Количество коинов</label><input id="adminCoinAmount" type="number" min="1" step="1">
- <label>Причина операции</label><input id="adminCoinReason" maxlength="250" placeholder="Например, компенсация клиенту">
- <div class="actions"><button onclick="adjustAdminClientCoins('credit')">Начислить коины</button><button class="danger" onclick="adjustAdminClientCoins('debit')">Списать коины</button></div>
- <div id="adminCoinResult" class="smalltext"></div>
- <h3 style="margin-top:16px">История коинов</h3><div id="adminClientCoinHistory"></div>
- <h3 style="margin-top:16px">История посещений</h3><div id="adminClientVisitHistory"></div>
- </div></div></section>
+ <h2>Клиенты</h2>
+ <div class="card">
+  <div class="monthbar"><strong>Участники колеса и клиенты</strong><button class="secondary small" onclick="loadAdminClients()">Обновить</button></div>
+  <div class="grid" style="margin-bottom:12px">
+   <div class="stat"><b id="adminClientsTotal">—</b><span>Всего клиентов</span></div>
+   <div class="stat"><b id="adminWheelOnlyTotal">—</b><span>Только участники колеса</span></div>
+  </div>
+  <label>Поиск по имени, @username или Telegram ID</label>
+  <input id="clientSearchQuery" placeholder="Начни вводить имя или ID" oninput="filterAdminClients()">
+  <div id="clientSearchResults"><div class="empty">Загрузка списка клиентов…</div></div>
+ </div>
+ <div class="card" id="adminClientCard">
+  <div class="monthbar"><strong>Карточка клиента</strong><button class="secondary small" onclick="closeAdminClient()">Закрыть</button></div>
+  <div id="adminClientDetails" class="empty">Нажми на клиента в списке, чтобы посмотреть всю информацию.</div>
+  <div id="adminCoinControls" class="hidden">
+   <div class="notice" id="adminClientBalance"></div>
+   <label>Количество коинов</label><input id="adminCoinAmount" type="number" min="1" step="1">
+   <label>Причина операции</label><input id="adminCoinReason" maxlength="250" placeholder="Например, компенсация клиенту">
+   <div class="actions"><button onclick="adjustAdminClientCoins('credit')">Начислить коины</button><button class="danger" onclick="adjustAdminClientCoins('debit')">Списать коины</button></div>
+   <div id="adminCoinResult" class="smalltext"></div>
+   <h3 style="margin-top:16px">История коинов</h3><div id="adminClientCoinHistory"></div>
+   <h3 style="margin-top:16px">Подарок и купон колеса</h3><div id="adminClientGiftHistory"></div>
+   <h3 style="margin-top:16px">История посещений и записей</h3><div id="adminClientVisitHistory"></div>
+   <h3 style="margin-top:16px">История подписки</h3><div id="adminClientMembershipHistory"></div>
+  </div>
+ </div>
+</section>
 <section class="page" id="page-services">
  <h2>Услуги</h2>
  <div class="card"><h3>Список услуг</h3><div id="servicesList" class="empty">Загрузка…</div></div>
@@ -864,7 +874,7 @@ function showPage(name){
  if(name==="bookings"){loadCalendar();loadAppointmentRequests();}
  if(name==="winners")loadParticipants();
  if(name==="services")loadServices();
- if(name==="clients")document.getElementById("clientSearchQuery")?.focus();
+ if(name==="clients"){loadAdminClients();document.getElementById("clientSearchQuery")?.focus();}
  if(name==="membership")loadMembershipEvents();
 }
 document.addEventListener("click",event=>{
@@ -1369,21 +1379,56 @@ async function redeemAppointmentCoins(){
 
 // КЛИЕНТЫ И РУЧНОЕ УПРАВЛЕНИЕ COINS
 let selectedAdminClientId=null;
+let adminClientsCache=[];
+async function loadAdminClients(){
+ const box=document.getElementById('clientSearchResults');
+ box.innerHTML='<div class="empty">Загружаем клиентов…</div>';
+ try{
+  const data=await api('/api/admin/clients/list','POST',{});
+  adminClientsCache=data.clients||[];
+  document.getElementById('adminClientsTotal').textContent=adminClientsCache.length;
+  document.getElementById('adminWheelOnlyTotal').textContent=adminClientsCache.filter(c=>c.wheel_only).length;
+  renderAdminClients(adminClientsCache);
+ }catch(e){box.innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';toast(e.message);}
+}
+function renderAdminClients(clients){
+ const box=document.getElementById('clientSearchResults');
+ if(!clients.length){box.innerHTML='<div class="empty">Клиенты не найдены.</div>';return;}
+ box.innerHTML=clients.map(client=>{
+  const id=Number(client.telegram_id), name=client.client_name||'Без имени';
+  const gift=client.prize_name||'Без выигрыша';
+  const used=client.coupon_used===true;
+  return '<button class="secondary" style="display:block;width:100%;text-align:left;margin:7px 0;padding:13px" onclick="openAdminClient('+id+')">'+
+   '<strong>'+escapeHtml(name)+'</strong> '+(client.username?' · @'+escapeHtml(client.username):'')+
+   '<br><small>ID: '+id+' · '+(client.wheel_only?'Участник колеса':'Записей: '+Number(client.appointments_count||0))+
+   ' · Подарок: '+escapeHtml(gift)+' · '+(used?'Погашен':'Не погашен')+
+   ' · Оплачено: '+rub(client.total_paid)+'</small></button>';
+ }).join('');
+}
+function filterAdminClients(){
+ const query=document.getElementById('clientSearchQuery').value.trim().toLowerCase().replace(/^@/,'');
+ if(!query){renderAdminClients(adminClientsCache);return;}
+ renderAdminClients(adminClientsCache.filter(c=>
+  String(c.client_name||'').toLowerCase().includes(query)||
+  String(c.username||'').toLowerCase().includes(query)||
+  String(c.telegram_id||'').includes(query)
+ ));
+}
 async function searchAdminClients(){
  const query=document.getElementById('clientSearchQuery').value.trim();
+ if(!query){filterAdminClients();return;}
  const box=document.getElementById('clientSearchResults');
- if(!query)return toast('Введи имя, username или Telegram ID');
  box.textContent='Ищем клиентов…';
  try{
   const data=await api('/api/admin/clients/search','POST',{query});
-  const clients=data.clients||[];
-  if(!clients.length){box.innerHTML='<div class="empty">Клиенты не найдены.</div>';return;}
-  box.innerHTML=clients.map(client=>{
-   const id=Number(client.telegram_id);
-   const wheelOnly=Boolean(client.wheel_only);
-   return '<button class="secondary" style="display:block;width:100%;text-align:left;margin:7px 0" onclick="openAdminClient('+id+')"><strong>'+escapeHtml(client.client_name||'Без имени')+'</strong> '+(client.username?' · @'+escapeHtml(client.username):'')+'<br><small>ID: '+id+' · '+(wheelOnly?'Только участник колеса':'Записей: '+Number(client.appointments_count||0))+' · Оплачено: '+rub(client.total_paid)+'</small></button>';
-  }).join('');
+  adminClientsCache=data.clients||[];
+  renderAdminClients(adminClientsCache);
  }catch(e){box.textContent=e.message;toast(e.message);}
+}
+function closeAdminClient(){
+ selectedAdminClientId=null;
+ document.getElementById('adminClientDetails').innerHTML='Нажми на клиента в списке, чтобы посмотреть всю информацию.';
+ document.getElementById('adminCoinControls').classList.add('hidden');
 }
 async function openAdminClient(telegramId){
  selectedAdminClientId=Number(telegramId);
@@ -1394,11 +1439,37 @@ async function openAdminClient(telegramId){
   const data=await api('/api/admin/clients/history','POST',{telegram_id:selectedAdminClientId});
   const visits=data.appointments||[];
   const summary=data.summary||{};
-  details.innerHTML='Telegram ID: <strong>'+selectedAdminClientId+'</strong><br>Посещений: '+Number(summary.visits_count||visits.filter(a=>a.status==='attended').length)+'<br>Всего записей: '+visits.length+'<br>Всего оплачено: <strong>'+rub(summary.total_paid||0)+'</strong><br>Скидок предоставлено: '+rub(summary.total_discount||0)+'<br>Коины за визиты: '+Number(summary.total_earned_coins||0)+'<br>Коины за денежные купоны колеса: '+Number(summary.wheel_coupon_coins||0)+'<br>Последний визит: '+(summary.last_visit?new Date(summary.last_visit).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'}):'—');
+  const profile=data.profile||{};
+  details.innerHTML='<div class="grid">'+
+   '<div class="stat"><b>'+Number(data.bonus_balance||0)+'</b><span>Доступно коинов</span></div>'+
+   '<div class="stat"><b>'+Number(summary.visits_count||0)+'</b><span>Посещений</span></div>'+
+   '<div class="stat"><b>'+rub(summary.total_paid||0)+'</b><span>Оплачено всего</span></div>'+
+   '<div class="stat"><b>'+rub(summary.total_discount||0)+'</b><span>Скидок выдано</span></div></div>'+
+   '<div class="detail-line"><span>Имя</span><strong>'+escapeHtml(profile.name||'—')+'</strong></div>'+
+   '<div class="detail-line"><span>Username</span><strong>'+(profile.username?'@'+escapeHtml(profile.username):'—')+'</strong></div>'+
+   '<div class="detail-line"><span>Телефон</span><strong>'+escapeHtml(profile.phone||'Не указан')+'</strong></div>'+
+   '<div class="detail-line"><span>Telegram ID</span><strong>'+selectedAdminClientId+'</strong></div>'+
+   '<div class="detail-line"><span>Участие в колесе</span><strong>'+(profile.created_at?'Да':'Нет данных')+'</strong></div>'+
+   '<div class="detail-line"><span>Дата регистрации</span><strong>'+(profile.created_at?new Date(profile.created_at).toLocaleString('ru-RU'):'—')+'</strong></div>'+
+   '<div class="detail-line"><span>Согласие</span><strong>'+(profile.consent_at?'Получено':'Не отмечено')+'</strong></div>'+
+   '<div class="detail-line"><span>Коины за визиты</span><strong>'+Number(summary.total_earned_coins||0)+'</strong></div>'+
+   '<div class="detail-line"><span>Коины за денежные купоны</span><strong>'+Number(summary.wheel_coupon_coins||0)+'</strong></div>'+
+   '<div class="detail-line"><span>Последний визит</span><strong>'+(summary.last_visit?new Date(summary.last_visit).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'}):'—')+'</strong></div>';
   document.getElementById('adminClientBalance').textContent='Доступно коинов: '+Number(data.bonus_balance||0);
   const history=data.bonus_history||[];
   document.getElementById('adminClientCoinHistory').innerHTML=history.length?history.map(item=>'<div class="notice"><strong>'+(item.transaction_type==='redeem'?'−':'+')+Math.abs(Number(item.amount||0))+' коинов</strong> · '+(item.source_type==='wheel_coupon'?'Купон колеса':item.source_type==='visit'?'За визит':item.source_type==='manual'?'Ручная операция':'Операция')+'<br>'+escapeHtml(item.description||'Операция')+'<br><small>'+(item.created_at?new Date(item.created_at).toLocaleString('ru-RU'):'')+'</small></div>').join(''):'<div class="empty">Операций пока нет.</div>';
   document.getElementById('adminClientVisitHistory').innerHTML=visits.length?visits.map(item=>'<div class="notice"><strong>'+(item.starts_at?new Date(item.starts_at).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'}):'Дата не указана')+'</strong><br>'+escapeHtml(item.services||'Услуги не указаны')+'<br>Статус: '+escapeHtml(item.status||'—')+' · Оплата: '+(item.actual_amount===null||item.actual_amount===undefined?'—':rub(item.actual_amount))+' · Скидка: '+(item.discount_amount===null||item.discount_amount===undefined?'—':rub(item.discount_amount))+' · Начислено: '+Number(item.earned_coins||0)+' коинов</div>').join(''):'<div class="empty">Записей пока нет.</div>';
+  document.getElementById('adminClientGiftHistory').innerHTML=profile.prize?
+   '<div class="notice"><strong>'+escapeHtml(profile.prize)+'</strong><br>Код: '+escapeHtml(profile.code||'—')+
+   '<br>Статус: '+(profile.coupon_used?'Погашен':'Ожидает использования')+
+   '<br>Дата участия: '+(profile.created_at?new Date(profile.created_at).toLocaleString('ru-RU'):'—')+'</div>':
+   '<div class="empty">Выигранных подарков пока нет.</div>';
+  const membership=data.membership_events||[];
+  document.getElementById('adminClientMembershipHistory').innerHTML=membership.length?membership.map(item=>
+   '<div class="notice"><strong>'+(item.event_type==='subscribed'?'Подписался на канал':'Отписался от канала')+'</strong><br>'+
+   escapeHtml(item.old_status||'—')+' → '+escapeHtml(item.new_status||'—')+
+   '<br><small>'+new Date(item.event_at).toLocaleString('ru-RU')+'</small></div>').join(''):
+   '<div class="empty">Событий подписки нет.</div>';
   document.getElementById('adminCoinAmount').value='';document.getElementById('adminCoinReason').value='';
   controls.classList.remove('hidden');
  }catch(e){details.textContent=e.message;toast(e.message);}
