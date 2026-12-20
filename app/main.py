@@ -2138,6 +2138,23 @@ async def admin_client_history(request: AdminClientHistoryRequest):
     try:
         result = get_client_history(request.telegram_id)
         result["bonus_history"] = get_bonus_history(request.telegram_id)
+        with psycopg.connect(DATABASE_URL, row_factory=dict_row) as conn:
+            participant = conn.execute("""
+                SELECT telegram_id, name, username, phone, prize, code,
+                       coupon_used, created_at, consent_at
+                FROM participants
+                WHERE telegram_id = %s
+            """, (request.telegram_id,)).fetchone()
+            result["profile"] = dict(participant) if participant else {
+                "telegram_id": request.telegram_id
+            }
+            result["membership_events"] = conn.execute("""
+                SELECT event_type, old_status, new_status, event_at
+                FROM channel_membership_events
+                WHERE telegram_id = %s
+                ORDER BY event_at DESC
+                LIMIT 50
+            """, (request.telegram_id,)).fetchall()
         return result
     except Exception:
         raise HTTPException(
