@@ -526,6 +526,7 @@ th{color:#bdbdbd!important}
 <style id="andreeva-admin-mobile-nav-v2">
 /* Four clear destinations on mobile; desktop keeps the full side navigation. */
 @media(max-width:899px){
+ .bottomnav .navbtn[data-page="wheel"]{display:none!important}
  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
  .bottomnav{
   left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
@@ -811,6 +812,7 @@ th{color:#bdbdbd!important}
  <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico" aria-hidden="true">⌂</span><span>Главная</span></button>
  <button class="navbtn" data-page="bookings" onclick="showPage('bookings')"><span class="ico" aria-hidden="true">▦</span><span>Записи</span></button>
  <button class="navbtn" data-page="clients" onclick="showPage('clients')"><span class="ico" aria-hidden="true">♙</span><span>Клиенты</span></button>
+ <button class="navbtn" data-page="wheel" onclick="showPage('wheel')"><span class="ico" aria-hidden="true">◉</span><span>Колесо</span></button>
  <button class="navbtn" data-more="true" id="adminMoreButton" aria-haspopup="menu" aria-expanded="false" onclick="toggleAdminMoreMenu()"><span class="ico" aria-hidden="true">☰</span><span>Ещё</span></button>
 </nav>
 
