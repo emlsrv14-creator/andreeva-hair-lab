@@ -1008,7 +1008,7 @@ def get_available_dates(start_date, end_date, min_duration_minutes=1):
                 WHERE s.status = 'available'
                   AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow')
                       BETWEEN %s AND %s
-                  AND s.starts_at > NOW()
+                  AND s.starts_at > NOW() + INTERVAL '5 hours'
                   AND NOT EXISTS (
                       SELECT 1
                       FROM appointments a
@@ -1785,7 +1785,7 @@ def create_appointment_request(
                     FROM booking_slots s
                     WHERE s.starts_at = %s
                       AND s.status = 'available'
-                      AND s.starts_at > NOW()
+                      AND s.starts_at > NOW() + INTERVAL '5 hours'
                       AND NOT EXISTS (
                           SELECT 1 FROM appointments a
                           WHERE a.slot_id = s.id
