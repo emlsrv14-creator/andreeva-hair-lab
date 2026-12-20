@@ -886,8 +886,24 @@ function fmt(v){return v===null||v===undefined||v===""?"—":v}
 function rub(v){const n=Number(v);return Number.isFinite(n)?n.toLocaleString("ru-RU")+" ₽":"—"}
 function arr(d,...keys){if(Array.isArray(d))return d;for(const k of keys)if(Array.isArray(d?.[k]))return d[k];return []}
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function localDateKey(v){return v?String(v).slice(0,10):""}
-function localTime(v){return v?String(v).slice(11,16):""}
+function moscowDateTimeParts(v){
+ if(!v)return null;
+ const d=new Date(v);
+ if(Number.isNaN(d.getTime()))return null;
+ const parts=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit",
+  hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+ }).formatToParts(d);
+ return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+}
+function localDateKey(v){
+ const p=moscowDateTimeParts(v);
+ return p?(`${p.year}-${p.month}-${p.day}`):"";
+}
+function localTime(v){
+ const p=moscowDateTimeParts(v);
+ return p?(`${p.hour}:${p.minute}`):"";
+}
 
 // ГЛАВНАЯ
 async function loadStats(){
