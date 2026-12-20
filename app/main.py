@@ -212,6 +212,43 @@ async def notify_appointment(telegram_id, message):
         return False
 
 
+async def notify_admins(message):
+    if not bot:
+        return
+    for admin_id in admin_ids():
+        try:
+            await bot.send_message(int(admin_id), message)
+        except Exception as error:
+            print(f"ADMIN_NOTIFICATION_FAILED:{type(error).__name__}", flush=True)
+
+
+def appointment_notification_text(appointment, heading="Запись"):
+    starts_at = appointment.get("starts_at")
+    if starts_at:
+        if starts_at.tzinfo is None:
+            starts_at = starts_at.replace(tzinfo=TIMEZONE)
+        starts_text = starts_at.astimezone(TIMEZONE).strftime("%d.%m.%Y в %H:%M")
+    else:
+        starts_text = "время уточняется"
+    services = appointment.get("services") or []
+    if isinstance(services, str):
+        try:
+            services = json.loads(services)
+        except (TypeError, ValueError):
+            services = []
+    service_names = [
+        str(item.get("service_name") or item.get("name") or item.get("service_code") or "Услуга")
+        for item in services if isinstance(item, dict)
+    ]
+    service_text = ", ".join(service_names) if service_names else "Уточняется"
+    return (
+        f"{heading} №{appointment.get('id', appointment.get('appointment_id', '—'))} "
+        f"в ANDREEVA HAIR LAB\n"
+        f"Услуги: {service_text}\n"
+        f"Дата и время: {starts_text}"
+    )
+
+
 @router.message(CommandStart())
 async def start(message: Message):
     if not DATABASE_URL:
@@ -352,6 +389,17 @@ async def track_channel_membership(event: ChatMemberUpdated):
         ))
 
     print("MEMBERSHIP_EVENT:", event_type, flush=True)
+    label = "подписался на канал" if is_subscribed else "отписался от канала"
+    await notify_admins(
+        "📣 Изменение подписки ANDREEVA HAIR LAB\n\n"
+        f"Клиент: {event.from_user.full_name or 'Без имени'}\n"
+        f"Telegram: @{event.from_user.username or 'не указан'}\n"
+        f"Telegram ID: {event.from_user.id}\n"
+        f"Событие: {label}\n"
+        f"Время: {datetime.now(TIMEZONE).strftime('%d.%m.%Y %H:%M')}"
+    )
+
+
 @router.callback_query(F.data == "decline_consent")
 async def decline_consent(callback: CallbackQuery):
     await callback.answer("Без согласия участие невозможно.")
@@ -900,21 +948,23 @@ async def booking_create(request: BookingRequest):
             services=request.services,
         )
 
-        if bot:
-            for admin_id in admin_ids():
-                try:
-                    await bot.send_message(
-                        int(admin_id),
-                        "📅 Новая заявка на запись!\n\n"
-                        f"Клиент: {user.get('first_name', 'Не указано')}\n"
-                        f"Username: @{user.get('username') or 'не указан'}\n"
-                        f"Telegram ID: {user['id']}\n"
-                        f"Номер заявки: {result['appointment_id']}\n\n"
-                        "Открой админ-панель, чтобы обработать заявку.",
-                    )
-                except Exception:
-                    import traceback
-                    traceback.print_exc()
+        appointment = get_appointment(result["appointment_id"])
+        if appointment:
+            details = appointment_notification_text(appointment, "Новая заявка")
+            await notify_admins(
+                "📅 Новая заявка на запись!\n\n"
+                f"Клиент: {user.get('first_name', 'Не указано')}\n"
+                f"Username: @{user.get('username') or 'не указан'}\n"
+                f"Telegram ID: {user['id']}\n"
+                f"{details}\n\n"
+                "Открой админ-панель, чтобы обработать заявку."
+            )
+            await notify_appointment(
+                int(user["id"]),
+                "💛 Мы получили твою заявку на запись!\n\n"
+                + appointment_notification_text(appointment, "Твоя заявка")
+                + "\n\nМастер скоро подтвердит запись. До подтверждения время ожидает согласования."
+            )
 
         return result
 
@@ -1061,22 +1111,20 @@ async def client_appointment_request(request: ClientAppointmentRequest):
                 part for part in (user.get("first_name"), user.get("last_name"))
                 if part
             ).strip() or "Не указано"
+            appointment = get_appointment(request.appointment_id)
+            current_details = appointment_notification_text(appointment or {}, "Текущая запись")
             requested_time = request.requested_starts_at or "—"
             message = (
                 "📩 Новый запрос клиента в ANDREEVA HAIR LAB\n\n"
                 f"Клиент: {client_name}\n"
                 f"Telegram: @{user.get('username') or 'не указан'}\n"
                 f"Telegram ID: {user['id']}\n"
-                f"Запись №: {request.appointment_id}\n"
+                f"{current_details}\n"
                 f"Действие: {request_label}\n"
-                f"Новое время: {requested_time}\n"
+                f"Желаемое новое время: {requested_time}\n"
                 f"Заявка №: {result.get('request_id', '—')}"
             )
-            for admin_id in admin_ids():
-                try:
-                    await bot.send_message(int(admin_id), message)
-                except Exception:
-                    pass
+            await notify_admins(message)
         return result
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
@@ -1836,10 +1884,19 @@ async def admin_create_appointment(request: AdminCreateAppointmentRequest):
             status=request.status,
         )
 
-        await notify_appointment(
-            request.telegram_id,
-            "💛 Для тебя создана запись в ANDREEVA HAIR LAB. "
-            "Подробности можно уточнить у мастера.",
+        appointment = get_appointment(result["appointment_id"])
+        if appointment:
+            await notify_appointment(
+                request.telegram_id,
+                "💛 Для тебя создана запись!\n\n"
+                + appointment_notification_text(appointment, "Твоя запись")
+                + "\n\nЕсли понадобится изменить запись, отправь запрос через личный кабинет."
+            )
+        await notify_admins(
+            "🗓 Администратор создал запись\n"
+            f"Клиент: {client_name or 'Клиент'}\n"
+            f"Telegram ID: {request.telegram_id}\n"
+            + appointment_notification_text(appointment or {}, "Запись")
         )
         return result
 
@@ -1959,26 +2016,21 @@ async def admin_update_appointment(request: AdminAppointmentStatusRequest):
         if appointment and request.status in (
             "confirmed", "rejected", "cancelled", "attended", "no_show"
         ):
+            details = appointment_notification_text(appointment, "Твоя запись")
             messages = {
-                "confirmed": (
-                    "💛 Твоя запись подтверждена! "
-                    "Ждём тебя в ANDREEVA HAIR LAB."
-                ),
-                "rejected": (
-                    "К сожалению, мастер не смог подтвердить "
-                    "это время. Пожалуйста, выбери другое."
-                ),
-                "cancelled": "Твоя запись отменена.",
-                "attended": "Спасибо за визит в ANDREEVA HAIR LAB! 💛",
-                "no_show": (
-                    "Мы не увидели тебя на записи. "
-                    "Если хочешь записаться снова, будем рады помочь."
-                ),
+                "confirmed": "💛 Запись подтверждена! Ждём тебя.\n\n" + details,
+                "rejected": "К сожалению, мастер не смог подтвердить выбранное время. Пожалуйста, выбери другое время в приложении.\n\n" + details,
+                "cancelled": "Твоя запись отменена. Освободившееся время снова доступно для записи.\n\n" + details,
+                "attended": "Спасибо за визит в ANDREEVA HAIR LAB! 💛\n\n" + details,
+                "no_show": "Мы не увидели тебя на записи. Если захочешь записаться снова, будем рады помочь.\n\n" + details,
             }
-            await notify_appointment(
-                appointment["telegram_id"],
-                messages[request.status],
-            )
+            await notify_appointment(appointment["telegram_id"], messages[request.status])
+            if request.status in ("confirmed", "rejected", "cancelled"):
+                await notify_admins(
+                    f"🔔 Статус записи №{request.appointment_id}: "
+                    f"{ {'confirmed':'подтверждена','rejected':'отклонена','cancelled':'отменена'}[request.status] }\n"
+                    f"Клиент: {appointment.get('client_name') or 'Клиент'}"
+                )
         return result
 
     except ValueError as error:
@@ -2102,15 +2154,30 @@ async def admin_requests_decide(request: AdminRequestDecision):
             """, (request.request_id,)).fetchone()
 
         if row:
-            if result["status"] == "approved":
-                message = (
-                    "💛 Твой запрос на изменение записи одобрен "
-                    "администратором."
+            appointment = get_appointment(
+                conn.execute("SELECT appointment_id FROM appointment_requests WHERE id = %s", (request.request_id,)).fetchone()[0]
+            ) if False else None
+            if row[1] == "reschedule":
+                appointment = get_appointment(
+                    psycopg.connect(DATABASE_URL).execute(
+                        "SELECT appointment_id FROM appointment_requests WHERE id = %s",
+                        (request.request_id,)
+                    ).fetchone()[0]
                 )
             else:
+                appointment = None
+            if result["status"] == "approved":
+                if row[1] == "cancel":
+                    message = "💛 Твой запрос на отмену записи одобрен. Запись отменена."
+                else:
+                    message = (
+                        "💛 Перенос записи одобрен!\n\n"
+                        + appointment_notification_text(appointment or {}, "Новая запись")
+                    )
+            else:
                 message = (
-                    "Твой запрос на изменение записи не был одобрен. "
-                    "Пожалуйста, свяжись с мастером."
+                    "Твой запрос на изменение записи отклонён. "
+                    "Текущая запись остаётся без изменений. Если нужна помощь, свяжись с мастером."
                 )
             await notify_appointment(row[0], message)
 
