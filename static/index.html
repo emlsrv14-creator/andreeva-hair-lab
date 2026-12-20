@@ -5128,7 +5128,8 @@ async function sendBooking(){
   });
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку");
-  status.textContent="Заявка №"+data.appointment_id+" отправлена мастеру.";\n  openBookingSuccess();
+  status.textContent="Заявка №"+data.appointment_id+" отправлена мастеру.";
+  openBookingSuccess();
   selectedBookingSlot=null;
   document.getElementById("bookingSlots").innerHTML="";
   document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>item.checked=false);
