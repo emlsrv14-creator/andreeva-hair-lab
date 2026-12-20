@@ -4231,7 +4231,7 @@ async function registerMiniAppParticipant(){
  const gate=document.getElementById("subscriptionGate");
  const status=document.getElementById("subscriptionGateStatus");
  const button=document.getElementById("subscriptionCheckButton");
- gate.hidden=false;
+ gate.hidden=true;
  if(!tg||!tg.initData){
   const bootScreen=document.getElementById("appBootScreen");
   if(bootScreen)bootScreen.hidden=true;
@@ -4274,7 +4274,7 @@ async function registerMiniAppParticipant(){
  }finally{button.disabled=false;}
 }
 
-async function refreshSubscriptionAccess(){
+async function refreshSubscriptionAccess(showGate=false){
  const status=document.getElementById("subscriptionGateStatus");
  const button=document.getElementById("subscriptionCheckButton");
  const wheelStatus=document.getElementById("wheelSubscriptionStatus");
@@ -4300,9 +4300,10 @@ async function refreshSubscriptionAccess(){
   appAccessGranted=true;
   document.getElementById("subscriptionGate").hidden=true;
   if(!subscriptionActive){
-   updateWheelSubscriptionNotice("Подписка пока не найдена. Запись и профиль доступны; для колеса подпишись на канал.");
-   if(status)status.textContent="Подписка пока не найдена. Запись остаётся доступна.";
-   return;
+   updateWheelSubscriptionNotice("Для вращения нужна подписка на @andreevahairlab. Запись и профиль доступны без неё.");
+   if(status)status.textContent="Подписка не найдена. Подпишись на канал и нажми «Проверить подписку».";
+   if(showGate)document.getElementById("subscriptionGate").hidden=false;
+   return false;
   }
   const registration=await fetch("/api/participant/register",{
    method:"POST",headers:{"Content-Type":"application/json"},
@@ -4315,7 +4316,9 @@ async function refreshSubscriptionAccess(){
   await loadWheelConfig();
   updateWheelSubscriptionNotice();
   if(!participantConsentGiven)document.getElementById("participantConsentOverlay").style.display="flex";
+  document.getElementById("subscriptionGate").hidden=true;
   if(status)status.textContent="Подписка подтверждена. Колесо доступно!";
+  return true;
  }catch(error){
   subscriptionActive=false;
   const message=error.name==="AbortError"
@@ -4323,6 +4326,8 @@ async function refreshSubscriptionAccess(){
    :(error.message||"Проверка временно недоступна. Запись остаётся доступна.");
   updateWheelSubscriptionNotice(message);
   if(status)status.textContent=message;
+  if(showGate)document.getElementById("subscriptionGate").hidden=false;
+  return false;
  }finally{if(button)button.disabled=false;}
 }
 
@@ -4366,13 +4371,11 @@ async function spin(){
   setStatus("Открой колесо через Telegram-бота @andreevawheelbot.");
   return;
  }
- if(!subscriptionActive){
-  await recheckActiveSubscription();
-  if(!subscriptionActive){
-   updateWheelSubscriptionNotice("Для вращения нужна действующая подписка. Запись и профиль доступны без неё.");
-   setStatus("Подпишись на @andreevahairlab, чтобы крутить колесо.");
-   return;
-  }
+ // Проверяем подписку именно в момент нажатия кнопки вращения.
+ const hasSubscription=await refreshSubscriptionAccess(true);
+ if(!hasSubscription){
+  setStatus("Подпишись на @andreevahairlab, чтобы крутить колесо.");
+  return;
  }
  if(!participantConsentGiven){
   document.getElementById("participantConsentOverlay").style.display="flex";
@@ -5164,9 +5167,8 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(status)status.textContent="Открой приложение через Telegram-бота.";
   }
  }
- window.addEventListener("focus",recheckActiveSubscription);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)recheckActiveSubscription();});
- setInterval(recheckActiveSubscription,30000);
+ // Подписку не проверяем при открытии и не блокируем интерфейс.
+ // Проверка запускается только при нажатии «Крутить колесо».
 });
 
 </script>
