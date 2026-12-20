@@ -1314,13 +1314,6 @@ def create_appointment(telegram_id, client_name, username, slot_id, services):
                 raise ValueError("Время не найдено")
             if slot["status"] != "available":
                 raise ValueError("Это время уже занято")
-            slot_duration = int(slot.get("duration_minutes") or slot["duration_hours"] * 60)
-            if total_duration_minutes > slot_duration:
-                raise ValueError(
-                    f"Выбранные услуги занимают {total_duration_minutes} минут, "
-                    f"а доступное окно — {slot_duration} минут. Выберите более длинное окно."
-                )
-
             cur.execute("""
                 SELECT id FROM appointments
                 WHERE slot_id = %s AND status IN ('pending', 'confirmed')
