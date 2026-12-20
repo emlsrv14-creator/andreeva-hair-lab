@@ -1116,7 +1116,7 @@ function renderDay(key){
   if(aid)buttons+=`<button class="small" onclick="openAppointment(${Number(aid)})">Подробнее</button>`;
   if(status==="pending"&&aid)buttons+=`<button class="small" onclick="setBookingStatus('${aid}','confirmed')">Подтвердить</button><button class="small danger" onclick="setBookingStatus('${aid}','rejected')">Отклонить</button>`;
   if(status==="confirmed"&&aid)buttons+=`<button class="small" onclick="setBookingStatus('${aid}','attended')">Пришёл</button><button class="small danger" onclick="setBookingStatus('${aid}','no_show')">Неявка</button><button class="small secondary" onclick="setBookingStatus('${aid}','cancelled')">Отменить</button>`;
-  if(status==="available"&&sid)buttons+=`<button class="small danger" onclick="cancelSlot('${sid}')">Удалить окно</button>`;
+  if(["available","cancelled","rejected","expired"].includes(status)&&sid)buttons+=`<button class="small danger" onclick="cancelSlot('${sid}')">Удалить окно</button>`;
   return `<div class="card" style="margin:8px 0;padding:12px">
    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${escapeHtml(time)} · ${escapeHtml(name)}</b><span class="pill ${cls}">${label}</span></div>
    ${service?`<div class="smalltext" style="margin-top:5px">${escapeHtml(service)}</div>`:""}
