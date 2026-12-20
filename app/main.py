@@ -120,32 +120,53 @@ def require_admin(init_data):
     return user
 
 
+# Короткий кэш положительного результата ускоряет повторные проверки
+# при открытии приложения и нажатии «Проверить подписку».
+_subscription_cache = {}
+_SUBSCRIPTION_CACHE_TTL = 20
+
+
 async def require_active_channel_subscription(telegram_id):
     if not bot:
         raise HTTPException(
             status_code=503,
             detail="Проверка подписки временно недоступна",
         )
+
+    telegram_id = int(telegram_id)
+    now = time.monotonic()
+    cached = _subscription_cache.get(telegram_id)
+    if cached and now - cached[1] < _SUBSCRIPTION_CACHE_TTL:
+        return cached[0]
+
     try:
         member = await asyncio.wait_for(
             bot.get_chat_member(
                 chat_id=CHANNEL_ID,
-                user_id=int(telegram_id),
+                user_id=telegram_id,
             ),
-            timeout=8,
+            timeout=4,
         )
     except Exception:
         raise HTTPException(
             status_code=503,
-            detail="Не удалось проверить подписку. Попробуй позже.",
+            detail="Не удалось проверить подписку. Попробуй ещё раз.",
         )
-    return (
+
+    subscribed = (
         member.status in ("creator", "administrator", "member")
         or (
             member.status == "restricted"
             and getattr(member, "is_member", False)
         )
     )
+    # Кэшируем только активную подписку: после подписки пользователь
+    # не ждёт истечения кэша с отрицательным результатом.
+    if subscribed:
+        _subscription_cache[telegram_id] = (True, now)
+    else:
+        _subscription_cache.pop(telegram_id, None)
+    return subscribed
 
 
 # ---------------------------------------------------------
