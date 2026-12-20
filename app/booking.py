@@ -1009,7 +1009,6 @@ def get_available_dates(start_date, end_date, min_duration_minutes=1):
                   AND DATE(s.starts_at AT TIME ZONE 'Europe/Moscow')
                       BETWEEN %s AND %s
                   AND s.starts_at > NOW()
-                  AND COALESCE(s.duration_minutes, s.duration_hours * 60) >= %s
                   AND NOT EXISTS (
                       SELECT 1
                       FROM appointments a
