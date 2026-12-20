@@ -410,6 +410,118 @@ th{color:#d4c0e5!important}
 @media(min-width:900px){.bottomnav{border-right-color:rgba(190,139,235,.34)!important}.bottomnav:before{color:#f0ddff!important;text-shadow:0 0 14px rgba(190,120,255,.3)!important}}
 </style>
 
+
+<style id="andreeva-admin-monochrome-theme">
+/* ANDREEVA HAIR LAB — monochrome graphite admin */
+:root{
+ --bg:#090909;
+ --panel:#171717;
+ --panel2:#202020;
+ --line:#393939;
+ --purple:#eeeeee;
+ --purple2:#bdbdbd;
+ --text:#f5f5f5;
+ --muted:#a5a5a5;
+ --green:#dedede;
+ --yellow:#c9c9c9;
+ --blue:#d8d8d8;
+ --red:#bdbdbd;
+ color-scheme:dark;
+}
+html,body{background:#090909!important;color:#f5f5f5!important}
+body{
+ background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.055),transparent 48%),linear-gradient(145deg,#080808 0%,#151515 55%,#090909 100%)!important;
+}
+body:before{display:none!important;animation:none!important}
+header{
+ background:linear-gradient(135deg,#242424,#101010)!important;
+ border-bottom:1px solid #444!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.4)!important;
+}
+.brand{color:#f2f2f2!important;text-shadow:none!important;letter-spacing:3px}
+h1,h2,h3,.modal-head h2{color:#f7f7f7!important}
+.sub,.muted,.smalltext,label,.stat span,.legend span,.empty{color:#a6a6a6!important}
+.card,.stat,.modal{
+ background:linear-gradient(145deg,#202020,#151515)!important;
+ border:1px solid #383838!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 8px 24px rgba(0,0,0,.24)!important;
+ backdrop-filter:blur(12px);
+}
+.stat b{color:#fafafa!important;text-shadow:none!important}
+input,select,textarea{
+ background:#101010!important;border:1px solid #414141!important;color:#f4f4f4!important;
+}
+input::placeholder,textarea::placeholder{color:#777!important}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#c9c9c9!important;box-shadow:0 0 0 2px rgba(255,255,255,.08)!important}
+input[type=checkbox]{accent-color:#e5e5e5!important}
+button{
+ background:linear-gradient(135deg,#f1f1f1,#cfcfcf)!important;
+ color:#111!important;border:1px solid #fff!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+button.secondary,.modal-close{
+ background:linear-gradient(135deg,#303030,#242424)!important;
+ color:#ededed!important;border:1px solid #505050!important;box-shadow:none!important;
+}
+button.danger{
+ background:linear-gradient(135deg,#555,#303030)!important;
+ color:#fff!important;border:1px solid #777!important;box-shadow:none!important;
+}
+button:disabled{opacity:.45!important}
+.notice{
+ background:#252525!important;color:#e5e5e5!important;
+ border:1px solid #414141!important;
+}
+th,td{border-bottom-color:#363636!important}
+th{color:#bdbdbd!important}
+.pill,.pill.green,.pill.yellow,.pill.blue,.pill.purple,.pill.red,.pill.gray{
+ background:#303030!important;color:#e2e2e2!important;border:1px solid #494949!important;
+}
+.day{background:#141414!important;border-color:#383838!important;color:#eee!important}
+.day.today,.day.selected{border-color:#d0d0d0!important;box-shadow:0 0 0 1px rgba(255,255,255,.12)!important}
+.day.selected{background:#383838!important}
+.day .count{color:#d0d0d0!important}
+.bottomnav{
+ background:rgba(12,12,12,.97)!important;border-color:#444!important;
+ box-shadow:0 -6px 24px rgba(0,0,0,.45)!important;backdrop-filter:blur(18px)!important;
+}
+.navbtn{color:#999!important}
+.navbtn.active{
+ background:linear-gradient(135deg,#393939,#242424)!important;
+ border-color:#777!important;color:#fff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 12px rgba(0,0,0,.28)!important;
+}
+.more-menu{
+ background:linear-gradient(145deg,#292929,#151515)!important;
+ border-color:#555!important;box-shadow:0 16px 48px rgba(0,0,0,.6)!important;
+}
+.more-menu button{background:transparent!important;color:#eee!important;border:0!important}
+.more-menu button:active,.more-menu button:focus-visible{background:#383838!important}
+.more-menu .more-ico,.more-menu .more-hint{color:#bdbdbd!important}
+#toast{background:#292929!important;border:1px solid #777!important;color:#fff!important}
+.modal-backdrop{background:rgba(0,0,0,.82)!important}
+.modal-close{background:#303030!important}
+.detail-line span:first-child{color:#aaa!important}
+.price-row{background:#171717!important;border-color:#3c3c3c!important}
+.price-section{border-top-color:#3c3c3c!important}
+.sector .number{color:#eee!important}
+.admin-wheel-preview{
+ border-color:#dedede!important;
+ box-shadow:0 0 0 3px #444,0 0 20px rgba(255,255,255,.12)!important;
+ background:conic-gradient(#292929 0deg 30deg,#555 30deg 60deg,#383838 60deg 90deg,#777 90deg 120deg,#292929 120deg 150deg,#555 150deg 180deg,#383838 180deg 210deg,#777 210deg 240deg,#292929 240deg 270deg,#555 270deg 300deg,#383838 300deg 330deg,#777 330deg 360deg)!important;
+}
+.admin-wheel-preview:before{
+ background:radial-gradient(circle,#f5f5f5,#aaa 65%,#333)!important;
+ border-color:#fff!important;box-shadow:0 0 14px rgba(255,255,255,.25)!important;
+}
+.admin-wheel-preview:after{color:#171717!important;text-shadow:0 1px 2px #fff!important}
+.admin-wheel-preview-meta{color:#aaa!important}
+@media(min-width:900px){
+ .bottomnav{border-right-color:#444!important;box-shadow:8px 0 30px rgba(0,0,0,.4)!important}
+ .bottomnav:before{color:#eee!important;text-shadow:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="toast"></div>
