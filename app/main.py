@@ -1525,7 +1525,15 @@ def privacy():
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(ROOT, "static", "index.html"))
+    # Telegram Mini Apps may keep an older WebView document; force a fresh entry page.
+    return FileResponse(
+        os.path.join(ROOT, "static", "index.html"),
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
 
 
 # ---------------------------------------------------------
