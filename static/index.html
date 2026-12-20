@@ -2895,7 +2895,33 @@ body.profile-open .christmas-item:nth-child(even){
  z-index:1000;opacity:0;visibility:hidden;pointer-events:none;
  transition:opacity .2s ease,transform .2s ease,visibility .2s;
 }
+
 .booking-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+/* Подтверждение отправки заявки на запись */
+.booking-success-overlay{
+ position:fixed;inset:0;z-index:10010;display:none;align-items:center;justify-content:center;
+ padding:22px;background:rgba(5,2,14,.78);backdrop-filter:blur(9px);
+}
+.booking-success-overlay.open{display:flex}
+.booking-success-card{
+ width:min(100%,360px);padding:27px 22px 22px;text-align:center;position:relative;
+ border:1px solid rgba(226,194,139,.65);border-radius:22px;
+ background:radial-gradient(ellipse at top,rgba(91,59,111,.98),rgba(22,15,32,.99) 72%);
+ box-shadow:0 12px 45px rgba(0,0,0,.48),0 0 24px rgba(184,139,226,.2);
+}
+.booking-success-mark{
+ width:48px;height:48px;margin:0 auto 13px;border-radius:50%;display:grid;place-items:center;
+ color:#f0d7a2;font-size:25px;border:1px solid rgba(240,215,162,.7);
+ background:rgba(240,215,162,.09);box-shadow:0 0 18px rgba(240,215,162,.16);
+}
+.booking-success-card h2{margin:0 0 12px;color:#f5e4c4;font:600 20px/1.25 Georgia,serif}
+.booking-success-card p{margin:8px 0;color:#eee1f3;font:14px/1.55 Arial,sans-serif}
+.booking-success-card a{color:#f0d7a2;text-decoration:none;font-weight:700}
+.booking-success-card button{
+ width:100%;margin-top:15px;padding:11px 16px;border-radius:12px;
+ color:#211526;background:linear-gradient(135deg,#e8d2a4,#b58a54);
+ border:1px solid #f1d9a8;font-size:13px;
+}
 .booking-toast strong{display:block;color:#e3c5ff;font-size:15px;margin-bottom:3px}
 /* FIX: восстановление кнопки профиля */
 .bottom-nav #navCabinet{
@@ -3748,6 +3774,18 @@ body:before{
  </div>
 </div>
 
+
+<div class="booking-success-overlay" id="bookingSuccessModal" onclick="closeBookingSuccess(event)" aria-hidden="true">
+ <div class="booking-success-card" role="dialog" aria-modal="true" aria-labelledby="bookingSuccessTitle">
+  <div class="booking-success-mark" aria-hidden="true">✓</div>
+  <h2 id="bookingSuccessTitle">Заявка на запись принята</h2>
+  <p>Мастер скоро её подтвердит.</p>
+  <p>Если мы не ответили в течение 30 минут, напиши нам:
+   <a href="https://t.me/nastaybluu" target="_blank" rel="noopener noreferrer">@nastaybluu</a>
+  </p>
+  <button type="button" onclick="closeBookingSuccess()">Хорошо</button>
+ </div>
+</div>
 
 <div id="bookingSection">
  <div class="booking-inner">
@@ -4992,6 +5030,20 @@ async function loadBookingSlots(date){
  }
 }
 
+function openBookingSuccess(){
+ const modal=document.getElementById("bookingSuccessModal");
+ if(!modal)return;
+ modal.classList.add("open");
+ modal.setAttribute("aria-hidden","false");
+}
+function closeBookingSuccess(event){
+ if(event&&event.target!==event.currentTarget)return;
+ const modal=document.getElementById("bookingSuccessModal");
+ if(!modal)return;
+ modal.classList.remove("open");
+ modal.setAttribute("aria-hidden","true");
+}
+
 function showBookingNotice(title,message){
  let notice=document.getElementById("bookingToast");
  if(!notice){
@@ -5063,7 +5115,7 @@ async function sendBooking(){
   });
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку");
-  status.textContent="Заявка №"+data.appointment_id+" отправлена! Мастер подтвердит запись. 💜"+(data.client_notification_sent===false?" Не удалось отправить сообщение в Telegram — проверь, что ты запускала бота командой /start.":"");
+  status.textContent="Заявка №"+data.appointment_id+" отправлена мастеру.";\n  openBookingSuccess();
   selectedBookingSlot=null;
   document.getElementById("bookingSlots").innerHTML="";
   document.querySelectorAll('#bookingServices input[type="checkbox"]').forEach(item=>item.checked=false);
