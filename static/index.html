@@ -4344,7 +4344,7 @@ async function spin(){
   const coinsAwarded=Number(data.coins_awarded||0);
   couponCoinsNotice.hidden=coinsAwarded<=0;
   couponCoinsNotice.textContent=coinsAwarded>0
-   ? "💎 На твой баланс сразу начислено "+coinsAwarded.toLocaleString("ru-RU")+" коинов. 1 коин = 1 ₽."
+   ? "🎉 Ура! Ты выиграла "+(data.prize||sector.name)+"! 💎 На твой счёт уже начислено "+coinsAwarded.toLocaleString("ru-RU")+" коинов (1 коин = 1 ₽). Используй их в счёт оплаты своей процедуры в ANDREEVA HAIR LAB! 💜"
    : "";
   document.getElementById("overlay").style.display="flex";
   celebrate();
