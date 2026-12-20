@@ -4241,10 +4241,16 @@ async function registerMiniAppParticipant(){
  button.disabled=true;
  status.textContent="Подготавливаем приложение…";
  try{
-  const response=await fetch("/api/participant/register",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({init_data:tg.initData})
-  });
+  const controller=new AbortController();
+  const timeoutId=setTimeout(()=>controller.abort(),6000);
+  let response;
+  try{
+   response=await fetch("/api/participant/register",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({init_data:tg.initData}),
+    signal:controller.signal,cache:"no-store"
+   });
+  }finally{clearTimeout(timeoutId);}
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||"Не удалось открыть приложение");
   appAccessGranted=true;
@@ -4259,12 +4265,12 @@ async function registerMiniAppParticipant(){
   loadWheelConfig().catch(error=>console.warn("Wheel config:",error));
   refreshSubscriptionAccess().catch(error=>console.warn("Background subscription check:",error));
  }catch(error){
-  appAccessGranted=false;
-  gate.hidden=false;
+  // Не блокируем интерфейс из-за временной ошибки регистрации.
+  // Сервер всё равно проверяет Telegram initData для защищённых действий.
+  gate.hidden=true;
   const bootScreen=document.getElementById("appBootScreen");
   if(bootScreen)bootScreen.hidden=true;
-  status.textContent=error.message||"Не удалось открыть приложение. Попробуй позже.";
-  console.error("Participant access:",error);
+  console.error("Participant registration:",error);
  }finally{button.disabled=false;}
 }
 
@@ -5140,9 +5146,24 @@ async function sendBooking(){
 
 document.addEventListener("DOMContentLoaded",()=>{
  const gate=document.getElementById("subscriptionGate");
- if(gate)gate.hidden=false;
+ if(gate)gate.hidden=true;
  if(tg?.ready)tg.ready();
- registerMiniAppParticipant();
+ const bootScreen=document.getElementById("appBootScreen");
+ if(tg?.initData){
+  // Показываем интерфейс сразу, регистрацию и подписку проверяем в фоне.
+  appAccessGranted=true;
+  if(bootScreen)bootScreen.hidden=true;
+  showPrizes();
+  loadWheelConfig().catch(error=>console.warn("Wheel config:",error));
+  registerMiniAppParticipant();
+ }else{
+  if(bootScreen)bootScreen.hidden=true;
+  if(gate){
+   gate.hidden=false;
+   const status=document.getElementById("subscriptionGateStatus");
+   if(status)status.textContent="Открой приложение через Telegram-бота.";
+  }
+ }
  window.addEventListener("focus",recheckActiveSubscription);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)recheckActiveSubscription();});
  setInterval(recheckActiveSubscription,30000);
